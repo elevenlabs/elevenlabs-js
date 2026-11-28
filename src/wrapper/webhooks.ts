@@ -48,7 +48,7 @@ export class WebhooksClient extends Webhooks {
             });
         }
 
-        const headers = sigHeader.split(",");
+        const headers = sigHeader.split(",").map((part) => part.trim());
         const timestamp = headers.find((e) => e.startsWith("t="))?.substring(2);
         const signature = headers.find((e) => e.startsWith("v0="));
 
