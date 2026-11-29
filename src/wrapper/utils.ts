@@ -59,6 +59,7 @@ export async function* toAsyncIterable(
             yield value;
         }
     } finally {
+        await reader.cancel().catch(() => {});
         reader.releaseLock();
     }
 }
