@@ -156,12 +156,13 @@ export class Music {
         request: ElevenLabs.BodyComposeMusicWithADetailedResponseV1MusicDetailedPost = {},
         requestOptions?: Music.RequestOptions,
     ): Promise<WithRawResponse<MultipartResponse>> {
-        // Call the base client method to get the stream with raw response
-        try {
-            const { data: stream, rawResponse } = await this._client
-                .composeDetailed(request, requestOptions)
-                .withRawResponse();
+        // Call the base client method to get the stream with raw response. Its errors are not parse
+        // failures, so they reach the caller as they are.
+        const { data: stream, rawResponse } = await this._client
+            .composeDetailed(request, requestOptions)
+            .withRawResponse();
 
+        try {
             // Parse the stream using the existing parsing method
             const parsedResponse = await this.parseMultipart(stream);
 
