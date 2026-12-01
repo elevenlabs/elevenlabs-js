@@ -4,6 +4,7 @@ import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
 import { PlainPlatformMetadata } from "./PlainPlatformMetadata";
+import { SlackPlatformMetadata } from "./SlackPlatformMetadata";
 import { ZendeskPlatformMetadata } from "./ZendeskPlatformMetadata";
 
 export const AsyncConversationMetadataPlatformMetadata: core.serialization.Schema<
@@ -12,6 +13,7 @@ export const AsyncConversationMetadataPlatformMetadata: core.serialization.Schem
 > = core.serialization
     .union(core.serialization.discriminant("conversationInitiationSource", "conversation_initiation_source"), {
         plain_integration: PlainPlatformMetadata,
+        slack_integration: SlackPlatformMetadata,
         zendesk_integration: ZendeskPlatformMetadata,
     })
     .transform<ElevenLabs.AsyncConversationMetadataPlatformMetadata>({
@@ -22,10 +24,15 @@ export const AsyncConversationMetadataPlatformMetadata: core.serialization.Schem
 export declare namespace AsyncConversationMetadataPlatformMetadata {
     export type Raw =
         | AsyncConversationMetadataPlatformMetadata.PlainIntegration
+        | AsyncConversationMetadataPlatformMetadata.SlackIntegration
         | AsyncConversationMetadataPlatformMetadata.ZendeskIntegration;
 
     export interface PlainIntegration extends PlainPlatformMetadata.Raw {
         conversation_initiation_source: "plain_integration";
+    }
+
+    export interface SlackIntegration extends SlackPlatformMetadata.Raw {
+        conversation_initiation_source: "slack_integration";
     }
 
     export interface ZendeskIntegration extends ZendeskPlatformMetadata.Raw {

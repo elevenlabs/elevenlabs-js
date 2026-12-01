@@ -32,6 +32,7 @@ export const ConversationInitiationSource = {
     GenesysBotConnector: "genesys_bot_connector",
     SubagentTool: "subagent_tool",
     AgentMessagesApi: "agent_messages_api",
+    WebsocketApi: "websocket_api",
 } as const;
 export type ConversationInitiationSource =
     (typeof ConversationInitiationSource)[keyof typeof ConversationInitiationSource];

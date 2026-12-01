@@ -4,6 +4,7 @@ import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
 import { ProcedureType } from "./ProcedureType";
+import { ProcedureVisibilityInput } from "./ProcedureVisibilityInput";
 
 export const CreateProcedureRequestModel: core.serialization.ObjectSchema<
     serializers.CreateProcedureRequestModel.Raw,
@@ -14,6 +15,7 @@ export const CreateProcedureRequestModel: core.serialization.ObjectSchema<
     type: ProcedureType.optional(),
     trigger: core.serialization.string().optional(),
     folderParentId: core.serialization.property("folder_parent_id", core.serialization.string().optional()),
+    visibility: ProcedureVisibilityInput.optional(),
 });
 
 export declare namespace CreateProcedureRequestModel {
@@ -23,5 +25,6 @@ export declare namespace CreateProcedureRequestModel {
         type?: ProcedureType.Raw | null;
         trigger?: string | null;
         folder_parent_id?: string | null;
+        visibility?: ProcedureVisibilityInput.Raw | null;
     }
 }

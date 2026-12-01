@@ -1769,6 +1769,66 @@ describe("ConversationsClient", () => {
         });
     });
 
+    test("stop_turn", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            turn_id: "turn_id",
+            status: "in_progress",
+            output: [{ type: "text", role: "agent", id: "id", text: "text", created_at_unix_ms: 1 }],
+            error: { type: "type", code: "code", message: "message" },
+            required_actions: [
+                {
+                    type: "client_tool_call",
+                    tool_call_id: "tool_call_id",
+                    tool_name: "tool_name",
+                    parameters: { key: "value" },
+                },
+            ],
+            stream_cursor: "stream_cursor",
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v1/convai/conversations/conversation_id/stop")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.conversationalAi.conversations.stopTurn("conversation_id");
+        expect(response).toEqual({
+            turnId: "turn_id",
+            status: "in_progress",
+            output: [
+                {
+                    type: "text",
+                    role: "agent",
+                    id: "id",
+                    text: "text",
+                    createdAtUnixMs: 1,
+                },
+            ],
+            error: {
+                type: "type",
+                code: "code",
+                message: "message",
+            },
+            requiredActions: [
+                {
+                    type: "client_tool_call",
+                    toolCallId: "tool_call_id",
+                    toolName: "tool_name",
+                    parameters: {
+                        key: "value",
+                    },
+                },
+            ],
+            streamCursor: "stream_cursor",
+        });
+    });
+
     test("stream_turn_events", async () => {
         const server = mockServerPool.createServer();
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });

@@ -5,8 +5,8 @@ import * as core from "../../core";
 import type * as serializers from "../index";
 
 export const CampaignStatus: core.serialization.Schema<serializers.CampaignStatus.Raw, ElevenLabs.CampaignStatus> =
-    core.serialization.enum_(["active", "paused", "stopping", "stopped", "completed", "failed", "attention"]);
+    core.serialization.enum_(["draft", "active", "paused", "stopping", "stopped", "completed", "failed", "attention"]);
 
 export declare namespace CampaignStatus {
-    export type Raw = "active" | "paused" | "stopping" | "stopped" | "completed" | "failed" | "attention";
+    export type Raw = "draft" | "active" | "paused" | "stopping" | "stopped" | "completed" | "failed" | "attention";
 }

@@ -3,6 +3,8 @@
 /** Audit log `activity_name` values that can be stored in a customer workspace's audit log. */
 export const AuditActivityName = {
     AccountSecurityChange: "Account Security Change",
+    AgentsUserDeleted: "Agents User Deleted",
+    AgentsUserExported: "Agents User Exported",
     AgentsUserMemoryEntityDeleted: "Agents User Memory Entity Deleted",
     AgentsUserMemoryErased: "Agents User Memory Erased",
     AgentsUserMemoryExported: "Agents User Memory Exported",

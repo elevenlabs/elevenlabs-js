@@ -25,6 +25,9 @@ describe("ToolsClient", () => {
                                 preserve_native_type: false,
                             },
                         ],
+                        parameters: {
+                            additional_properties: { type: "string", description: "A user-provided message" },
+                        },
                         expects_response: false,
                         dynamic_variables: { dynamic_variable_placeholders: { user_name: "John Doe" } },
                     },
@@ -73,6 +76,12 @@ describe("ToolsClient", () => {
                                 preserveNativeType: false,
                             },
                         ],
+                        parameters: {
+                            additionalProperties: {
+                                type: "string",
+                                description: "A user-provided message",
+                            },
+                        },
                         expectsResponse: false,
                         dynamicVariables: {
                             dynamicVariablePlaceholders: {
@@ -137,6 +146,7 @@ describe("ToolsClient", () => {
                     type: "object",
                     required: ["required"],
                     properties: { key: { type: "string", description: "A user-provided message" } },
+                    additional_properties: { type: "string", description: "A user-provided message" },
                 },
                 expects_response: false,
                 dynamic_variables: { dynamic_variable_placeholders: { user_name: "John Doe" } },
@@ -213,6 +223,10 @@ describe("ToolsClient", () => {
                             description: "A user-provided message",
                         },
                     },
+                    additionalProperties: {
+                        type: "string",
+                        description: "A user-provided message",
+                    },
                 },
                 expectsResponse: false,
                 dynamicVariables: {
@@ -284,6 +298,7 @@ describe("ToolsClient", () => {
                     type: "object",
                     required: ["required"],
                     properties: { key: { type: "string", description: "A user-provided message" } },
+                    additional_properties: { type: "string", description: "A user-provided message" },
                 },
                 expects_response: false,
                 dynamic_variables: { dynamic_variable_placeholders: { user_name: "John Doe" } },
@@ -353,6 +368,10 @@ describe("ToolsClient", () => {
                             type: "string",
                             description: "A user-provided message",
                         },
+                    },
+                    additionalProperties: {
+                        type: "string",
+                        description: "A user-provided message",
                     },
                 },
                 expectsResponse: false,
@@ -449,6 +468,7 @@ describe("ToolsClient", () => {
                     type: "object",
                     required: ["required"],
                     properties: { key: { type: "string", description: "A user-provided message" } },
+                    additional_properties: { type: "string", description: "A user-provided message" },
                 },
                 expects_response: false,
                 dynamic_variables: { dynamic_variable_placeholders: { user_name: "John Doe" } },
@@ -524,6 +544,10 @@ describe("ToolsClient", () => {
                             type: "string",
                             description: "A user-provided message",
                         },
+                    },
+                    additionalProperties: {
+                        type: "string",
+                        description: "A user-provided message",
                     },
                 },
                 expectsResponse: false,

@@ -6,6 +6,7 @@ import type * as serializers from "../index";
 import { ConvAiWebhooks } from "./ConvAiWebhooks";
 import { ConversationInitiationClientDataWebhook } from "./ConversationInitiationClientDataWebhook";
 import { LivekitStackType } from "./LivekitStackType";
+import { WorkspaceUserMemorySettings } from "./WorkspaceUserMemorySettings";
 
 export const GetConvAiSettingsResponseModel: core.serialization.ObjectSchema<
     serializers.GetConvAiSettingsResponseModel.Raw,
@@ -26,6 +27,7 @@ export const GetConvAiSettingsResponseModel: core.serialization.ObjectSchema<
         core.serialization.number().optional(),
     ),
     defaultLivekitStack: core.serialization.property("default_livekit_stack", LivekitStackType.optional()),
+    userMemory: core.serialization.property("user_memory", WorkspaceUserMemorySettings.optional()),
 });
 
 export declare namespace GetConvAiSettingsResponseModel {
@@ -36,5 +38,6 @@ export declare namespace GetConvAiSettingsResponseModel {
         rag_retention_period_days?: number | null;
         conversation_embedding_retention_days?: number | null;
         default_livekit_stack?: LivekitStackType.Raw | null;
+        user_memory?: WorkspaceUserMemorySettings.Raw | null;
     }
 }

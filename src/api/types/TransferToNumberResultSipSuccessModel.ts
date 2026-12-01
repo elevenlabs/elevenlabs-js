@@ -5,4 +5,5 @@ export interface TransferToNumberResultSipSuccessModel {
     transferNumber: string;
     reason?: string;
     note?: string;
+    conferenceTransferSipCallId?: string;
 }

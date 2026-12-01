@@ -14,6 +14,10 @@ export const ConversationConfigOutput: core.serialization.ObjectSchema<
 > = core.serialization.object({
     textOnly: core.serialization.property("text_only", core.serialization.boolean().optional()),
     maxDurationSeconds: core.serialization.property("max_duration_seconds", core.serialization.number().optional()),
+    maxDurationWarningSeconds: core.serialization.property(
+        "max_duration_warning_seconds",
+        core.serialization.number().optional(),
+    ),
     clientEvents: core.serialization.property("client_events", core.serialization.list(ClientEvent).optional()),
     fileInput: core.serialization.property("file_input", FileInputConfig.optional()),
     monitoringEnabled: core.serialization.property("monitoring_enabled", core.serialization.boolean().optional()),
@@ -27,6 +31,7 @@ export declare namespace ConversationConfigOutput {
     export interface Raw {
         text_only?: boolean | null;
         max_duration_seconds?: number | null;
+        max_duration_warning_seconds?: number | null;
         client_events?: ClientEvent.Raw[] | null;
         file_input?: FileInputConfig.Raw | null;
         monitoring_enabled?: boolean | null;

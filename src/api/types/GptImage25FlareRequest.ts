@@ -20,4 +20,6 @@ export interface GptImage25FlareRequest {
     aspectRatio?: ElevenLabs.GptImage25FlareRequestAspectRatio;
     /** The resolution of the output image. */
     resolution?: ElevenLabs.GptImage25FlareRequestResolution;
+    /** The background of the output image. With `auto`, the model picks the background that suits the image. */
+    background?: ElevenLabs.GptImage25FlareRequestBackground;
 }

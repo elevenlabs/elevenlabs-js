@@ -16,6 +16,7 @@ export const WebhookUsageType: core.serialization.Schema<
     "ConvAI Alerting",
     "Flows",
     "Dubbing",
+    "Support Tickets",
 ]);
 
 export declare namespace WebhookUsageType {
@@ -27,5 +28,6 @@ export declare namespace WebhookUsageType {
         | "Agent QA Evaluations"
         | "ConvAI Alerting"
         | "Flows"
-        | "Dubbing";
+        | "Dubbing"
+        | "Support Tickets";
 }

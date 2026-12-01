@@ -39,6 +39,7 @@ export class BranchesClient {
      *     await client.conversationalAi.agents.branches.list("agent_3701k3ttaq12ewp8b7qv5rfyszkz", {
      *         includeArchived: true,
      *         limit: 1,
+     *         page: 1,
      *         includeCommitStatus: true
      *     })
      */
@@ -55,10 +56,11 @@ export class BranchesClient {
         request: ElevenLabs.conversationalAi.agents.BranchesListRequest = {},
         requestOptions?: BranchesClient.RequestOptions,
     ): Promise<core.WithRawResponse<ElevenLabs.ListResponseAgentBranchSummary>> {
-        const { includeArchived, limit, includeCommitStatus } = request;
+        const { includeArchived, limit, page, includeCommitStatus } = request;
         const _queryParams: Record<string, unknown> = {
             include_archived: includeArchived,
             limit,
+            page,
             include_commit_status: includeCommitStatus,
         };
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -301,7 +303,7 @@ export class BranchesClient {
     }
 
     /**
-     * Update agent branch properties such as name, description, archiving status, protection level, and auto-rebase onto main
+     * Update agent branch properties such as name, description, archiving status, protection level, auto-rebase, and the branch it is kept in sync with
      *
      * @param {string} agent_id - The id of an agent. This is returned on agent creation.
      * @param {string} branch_id - Unique identifier for the branch.
@@ -693,7 +695,7 @@ export class BranchesClient {
     }
 
     /**
-     * Pull changes from a source branch (defaults to main) into this branch as a new version. If both branches changed the same field, the rebase returns 409 unless `conflict_resolutions` settles every conflict the rebase preview reports.
+     * Pull changes from a source branch (defaults to main) into this branch as a new version. If both branches changed the same field, the rebase returns 409 unless `conflict_resolutions` settles every conflict the rebase preview reports. Callers with only propose access can pull into their own branch from its parent branch (their default source).
      *
      * @param {string} agent_id - The id of an agent. This is returned on agent creation.
      * @param {string} branch_id - Unique identifier for the source branch to merge from.

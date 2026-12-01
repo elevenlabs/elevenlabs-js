@@ -44,6 +44,6 @@ export interface ReceptionCustomerFacingConfigPatch {
     recordAfterTransfers?: boolean;
     /** When enabled, the receptionist may only look up or modify appointments and client records tied to the caller's verified phone number. */
     enableSecureMode?: boolean;
-    /** When enabled, inbound calls to US numbers are screened before the receptionist answers: calls whose caller ID failed carrier (STIR/SHAKEN) verification are rejected, and unknown callers whose caller ID the carrier could not vouch for must press a key to be connected. */
+    /** When enabled, inbound calls to US numbers are screened before the receptionist answers: calls whose caller ID failed carrier (STIR/SHAKEN) verification are rejected, and unknown callers whose caller ID the carrier could not vouch for must press a key to be connected. Forwarded calls often fail verification, so a failed forwarded call is challenged instead of rejected. */
     enableSpamProtection?: boolean;
 }

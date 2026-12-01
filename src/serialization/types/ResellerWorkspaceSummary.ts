@@ -18,10 +18,12 @@ export const ResellerWorkspaceSummary: core.serialization.ObjectSchema<
     subscription: ResellerWorkspaceSubscription.optional(),
     chargeCustomer: core.serialization.property("charge_customer", core.serialization.boolean().optional()),
     hasPaymentIssue: core.serialization.property("has_payment_issue", core.serialization.boolean().optional()),
+    ownerEmail: core.serialization.property("owner_email", core.serialization.string().optional()),
     onboardingCompletedAtUnix: core.serialization.property(
         "onboarding_completed_at_unix",
         core.serialization.number().optional(),
     ),
+    metadata: core.serialization.record(core.serialization.string(), core.serialization.string()).optional(),
 });
 
 export declare namespace ResellerWorkspaceSummary {
@@ -35,6 +37,8 @@ export declare namespace ResellerWorkspaceSummary {
         subscription?: ResellerWorkspaceSubscription.Raw | null;
         charge_customer?: boolean | null;
         has_payment_issue?: boolean | null;
+        owner_email?: string | null;
         onboarding_completed_at_unix?: number | null;
+        metadata?: Record<string, string> | null;
     }
 }

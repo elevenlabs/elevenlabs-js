@@ -13,4 +13,6 @@ export interface CreateProcedureRequestModel {
     trigger?: string;
     /** Procedure ID of the folder to create this procedure in, or null for root. */
     folderParentId?: string;
+    /** The condition that controls if the procedure is visible to the agent in its procedure menu. None means always visible. */
+    visibility?: ElevenLabs.ProcedureVisibilityInput;
 }

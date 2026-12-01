@@ -4,6 +4,7 @@ import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
 import { ProcedureType } from "./ProcedureType";
+import { ProcedureVisibilityOutput } from "./ProcedureVisibilityOutput";
 
 export const ProcedureListItemResponseModel: core.serialization.ObjectSchema<
     serializers.ProcedureListItemResponseModel.Raw,
@@ -12,9 +13,8 @@ export const ProcedureListItemResponseModel: core.serialization.ObjectSchema<
     procedureId: core.serialization.property("procedure_id", core.serialization.string()),
     versionId: core.serialization.property("version_id", core.serialization.string().optional()),
     name: core.serialization.string().optional(),
-    type: ProcedureType.optional(),
+    type: ProcedureType,
     trigger: core.serialization.string().optional(),
-    hasDraft: core.serialization.property("has_draft", core.serialization.boolean()),
     referencedToolIds: core.serialization.property(
         "referenced_tool_ids",
         core.serialization.list(core.serialization.string()).optional(),
@@ -36,6 +36,8 @@ export const ProcedureListItemResponseModel: core.serialization.ObjectSchema<
         core.serialization.list(core.serialization.string()).optional(),
     ),
     folderParentId: core.serialization.property("folder_parent_id", core.serialization.string().optional()),
+    visibility: ProcedureVisibilityOutput.optional(),
+    hasDraft: core.serialization.property("has_draft", core.serialization.boolean()),
 });
 
 export declare namespace ProcedureListItemResponseModel {
@@ -43,14 +45,15 @@ export declare namespace ProcedureListItemResponseModel {
         procedure_id: string;
         version_id?: string | null;
         name?: string | null;
-        type?: ProcedureType.Raw | null;
+        type: ProcedureType.Raw;
         trigger?: string | null;
-        has_draft: boolean;
         referenced_tool_ids?: string[] | null;
         referenced_kb_ids?: string[] | null;
         referenced_procedure_ids?: string[] | null;
         referenced_dynamic_variables?: string[] | null;
         written_dynamic_variables?: string[] | null;
         folder_parent_id?: string | null;
+        visibility?: ProcedureVisibilityOutput.Raw | null;
+        has_draft: boolean;
     }
 }

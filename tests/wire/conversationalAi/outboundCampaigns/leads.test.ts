@@ -83,6 +83,107 @@ describe("LeadsClient", () => {
         });
     });
 
+    test("create", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+        const rawRequestBody = { recipients: [{}] };
+        const rawResponseBody = {
+            campaign: {
+                campaign_id: "campaign_id",
+                call_name: "call_name",
+                agent_id: "agent_id",
+                channel_config: { channel: "phone", agent_phone_number_id: "agent_phone_number_id" },
+                status: "draft",
+                policy: {
+                    timezone: "timezone",
+                    retry: {},
+                    calling_periods: [{ weekdays: [1], intervals: [{ start: "start", end: "end" }] }],
+                    date_overrides: [{ start_date: "start_date", end_date: "end_date" }],
+                    data_collection: {},
+                    followup_context: {},
+                },
+                variant: "simple",
+                source: "ui",
+                created_at_unix: 1,
+                scheduled_time_unix: 1,
+                updated_at_unix: 1,
+                branch_id: "branch_id",
+                environment: "environment",
+                target_concurrency_limit: 1,
+                channel: "phone",
+                mode: "voice",
+                counts: { leads: 1, terminal_leads: 1, open_attention: 1 },
+                agent_name: "agent_name",
+            },
+            added: 1,
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v1/convai/outbound-campaigns/campaigns/campaign_id/leads")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.conversationalAi.outboundCampaigns.leads.create("campaign_id", {
+            recipients: [{}],
+        });
+        expect(response).toEqual({
+            campaign: {
+                campaignId: "campaign_id",
+                callName: "call_name",
+                agentId: "agent_id",
+                channelConfig: {
+                    channel: "phone",
+                    agentPhoneNumberId: "agent_phone_number_id",
+                },
+                status: "draft",
+                policy: {
+                    timezone: "timezone",
+                    retry: {},
+                    callingPeriods: [
+                        {
+                            weekdays: [1],
+                            intervals: [
+                                {
+                                    start: "start",
+                                    end: "end",
+                                },
+                            ],
+                        },
+                    ],
+                    dateOverrides: [
+                        {
+                            startDate: "start_date",
+                            endDate: "end_date",
+                        },
+                    ],
+                    dataCollection: {},
+                    followupContext: {},
+                },
+                variant: "simple",
+                source: "ui",
+                createdAtUnix: 1,
+                scheduledTimeUnix: 1,
+                updatedAtUnix: 1,
+                branchId: "branch_id",
+                environment: "environment",
+                targetConcurrencyLimit: 1,
+                channel: "phone",
+                mode: "voice",
+                counts: {
+                    leads: 1,
+                    terminalLeads: 1,
+                    openAttention: 1,
+                },
+                agentName: "agent_name",
+            },
+            added: 1,
+        });
+    });
+
     test("get", async () => {
         const server = mockServerPool.createServer();
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });

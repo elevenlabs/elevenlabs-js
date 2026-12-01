@@ -20,9 +20,12 @@ describe("WorkspacesClient", () => {
                     subscription: { tier_id: "tier_id", billing_period_end_unix: 1 },
                     charge_customer: true,
                     has_payment_issue: true,
+                    owner_email: "owner_email",
                     onboarding_completed_at_unix: 1,
+                    metadata: { key: "value" },
                 },
             ],
+            total: 1,
             next_cursor: "next_cursor",
             has_more: true,
         };
@@ -38,6 +41,8 @@ describe("WorkspacesClient", () => {
         const response = await client.reception.workspaces.list({
             cursor: "cursor",
             pageSize: 1,
+            search: "search",
+            sort: "newest",
         });
         expect(response).toEqual({
             workspaces: [
@@ -54,9 +59,14 @@ describe("WorkspacesClient", () => {
                     },
                     chargeCustomer: true,
                     hasPaymentIssue: true,
+                    ownerEmail: "owner_email",
                     onboardingCompletedAtUnix: 1,
+                    metadata: {
+                        key: "value",
+                    },
                 },
             ],
+            total: 1,
             nextCursor: "next_cursor",
             hasMore: true,
         });
@@ -75,6 +85,7 @@ describe("WorkspacesClient", () => {
             created_at_unix: 1,
             subscription: {
                 tier_id: "tier_id",
+                subscription_price_usd: 1.1,
                 billing_period: "monthly_period",
                 billing_period_end_unix: 1,
                 cancel_at_unix: 1,
@@ -83,7 +94,9 @@ describe("WorkspacesClient", () => {
             },
             charge_customer: true,
             has_payment_issue: true,
+            owner_email: "owner_email",
             onboarding_completed_at_unix: 1,
+            metadata: { key: "value" },
             member_results: [{ email: "email", outcome: "invited", error_status: "error_status" }],
         };
 
@@ -108,6 +121,7 @@ describe("WorkspacesClient", () => {
             createdAtUnix: 1,
             subscription: {
                 tierId: "tier_id",
+                subscriptionPriceUsd: 1.1,
                 billingPeriod: "monthly_period",
                 billingPeriodEndUnix: 1,
                 cancelAtUnix: 1,
@@ -116,7 +130,11 @@ describe("WorkspacesClient", () => {
             },
             chargeCustomer: true,
             hasPaymentIssue: true,
+            ownerEmail: "owner_email",
             onboardingCompletedAtUnix: 1,
+            metadata: {
+                key: "value",
+            },
             memberResults: [
                 {
                     email: "email",
@@ -124,6 +142,69 @@ describe("WorkspacesClient", () => {
                     errorStatus: "error_status",
                 },
             ],
+        });
+    });
+
+    test("update", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+        const rawRequestBody = {};
+        const rawResponseBody = {
+            workspace_id: "workspace_id",
+            business_name: "business_name",
+            billing_tier: "billing_tier",
+            receptionist_count: 1,
+            calls_last_30_days: 1,
+            created_at_unix: 1,
+            subscription: {
+                tier_id: "tier_id",
+                subscription_price_usd: 1.1,
+                billing_period: "monthly_period",
+                billing_period_end_unix: 1,
+                cancel_at_unix: 1,
+                pending_downgrade_tier: "pending_downgrade_tier",
+                pending_downgrade_at_unix: 1,
+            },
+            charge_customer: true,
+            has_payment_issue: true,
+            owner_email: "owner_email",
+            onboarding_completed_at_unix: 1,
+            metadata: { key: "value" },
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/v1/reception/reseller/workspaces/3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.reception.workspaces.update("3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93");
+        expect(response).toEqual({
+            workspaceId: "workspace_id",
+            businessName: "business_name",
+            billingTier: "billing_tier",
+            receptionistCount: 1,
+            callsLast30Days: 1,
+            createdAtUnix: 1,
+            subscription: {
+                tierId: "tier_id",
+                subscriptionPriceUsd: 1.1,
+                billingPeriod: "monthly_period",
+                billingPeriodEndUnix: 1,
+                cancelAtUnix: 1,
+                pendingDowngradeTier: "pending_downgrade_tier",
+                pendingDowngradeAtUnix: 1,
+            },
+            chargeCustomer: true,
+            hasPaymentIssue: true,
+            ownerEmail: "owner_email",
+            onboardingCompletedAtUnix: 1,
+            metadata: {
+                key: "value",
+            },
         });
     });
 

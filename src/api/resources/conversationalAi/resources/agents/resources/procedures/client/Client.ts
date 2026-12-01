@@ -486,4 +486,103 @@ export class ProceduresClient {
             "/v1/convai/agents/{agent_id}/branches/{branch_id}/procedures/{procedure_id}",
         );
     }
+
+    /**
+     * Update or clear the visibility of a procedure draft. This is the condition that controls if a procedure is visible to the agent in its procedure menu.
+     *
+     * @param {string} agent_id - Agent ID to get the procedure draft from
+     * @param {string} branch_id - Branch ID to get the procedure draft from
+     * @param {string} procedure_id - The procedure ID
+     * @param {ElevenLabs.conversationalAi.agents.UpdateProcedureVisibilityRequestModel} request
+     * @param {ProceduresClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link ElevenLabs.UnprocessableEntityError}
+     * @throws {@link errors.ElevenLabsError}
+     * @throws {@link errors.ElevenLabsTimeoutError}
+     *
+     * @example
+     *     await client.conversationalAi.agents.procedures.updateVisibility("agent_3701k3ttaq12ewp8b7qv5rfyszkz", "agtbranch_0901k4aafjxxfxt93gd841r7tv5t", "agtprc_6qbpwdq8n01bxhk44bgjy6f10ck3")
+     */
+    public updateVisibility(
+        agent_id: string,
+        branch_id: string,
+        procedure_id: string,
+        request: ElevenLabs.conversationalAi.agents.UpdateProcedureVisibilityRequestModel = {},
+        requestOptions?: ProceduresClient.RequestOptions,
+    ): core.HttpResponsePromise<ElevenLabs.ProcedureDraftResponseModel> {
+        return core.HttpResponsePromise.fromPromise(
+            this.__updateVisibility(agent_id, branch_id, procedure_id, request, requestOptions),
+        );
+    }
+
+    private async __updateVisibility(
+        agent_id: string,
+        branch_id: string,
+        procedure_id: string,
+        request: ElevenLabs.conversationalAi.agents.UpdateProcedureVisibilityRequestModel = {},
+        requestOptions?: ProceduresClient.RequestOptions,
+    ): Promise<core.WithRawResponse<ElevenLabs.ProcedureDraftResponseModel>> {
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "xi-api-key": requestOptions?.apiKey ?? this._options?.apiKey ?? process.env?.ELEVENLABS_API_KEY,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.ElevenLabsEnvironment.Production,
+                `v1/convai/agents/${core.url.encodePathParam(agent_id)}/branches/${core.url.encodePathParam(branch_id)}/procedures/${core.url.encodePathParam(procedure_id)}/visibility`,
+            ),
+            method: "PATCH",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(
+                serializers.conversationalAi.agents.UpdateProcedureVisibilityRequestModel.jsonOrThrow(request, {
+                    unrecognizedObjectKeys: "strip",
+                }),
+                requestOptions?.additionalBodyParameters,
+            ),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.ProcedureDraftResponseModel.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new ElevenLabs.UnprocessableEntityError(_response.error.body, _response.rawResponse);
+                default:
+                    throw new errors.ElevenLabsError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "PATCH",
+            "/v1/convai/agents/{agent_id}/branches/{branch_id}/procedures/{procedure_id}/visibility",
+        );
+    }
 }

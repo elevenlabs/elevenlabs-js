@@ -4,6 +4,8 @@ import type * as ElevenLabs from "../index";
 
 export interface ResellerWorkspacesResponse {
     workspaces: ElevenLabs.ResellerWorkspaceSummary[];
+    /** Workspaces matching the search, across every page. */
+    total: number;
     nextCursor?: string;
     hasMore?: boolean;
 }

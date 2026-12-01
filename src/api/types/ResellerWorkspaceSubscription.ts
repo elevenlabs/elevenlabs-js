@@ -11,6 +11,8 @@ import type * as ElevenLabs from "../index";
  */
 export interface ResellerWorkspaceSubscription {
     tierId: string;
+    /** Price frozen at grant for the current billing cadence, not the live catalog price. */
+    subscriptionPriceUsd?: number;
     /** Cadence being billed. None only for a subscription mid-provisioning. */
     billingPeriod?: ElevenLabs.ResellerWorkspaceSubscriptionBillingPeriod;
     /** When the current period ends, and so when a deferred change lands. */

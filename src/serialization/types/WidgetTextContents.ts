@@ -12,17 +12,45 @@ export const WidgetTextContents: core.serialization.ObjectSchema<
     startCall: core.serialization.property("start_call", core.serialization.string().optional()),
     startChat: core.serialization.property("start_chat", core.serialization.string().optional()),
     newCall: core.serialization.property("new_call", core.serialization.string().optional()),
+    resumeCall: core.serialization.property("resume_call", core.serialization.string().optional()),
     endCall: core.serialization.property("end_call", core.serialization.string().optional()),
+    endChat: core.serialization.property("end_chat", core.serialization.string().optional()),
     muteMicrophone: core.serialization.property("mute_microphone", core.serialization.string().optional()),
     changeLanguage: core.serialization.property("change_language", core.serialization.string().optional()),
     collapse: core.serialization.string().optional(),
     expand: core.serialization.string().optional(),
+    expandWidget: core.serialization.property("expand_widget", core.serialization.string().optional()),
+    collapseWidget: core.serialization.property("collapse_widget", core.serialization.string().optional()),
+    dismiss: core.serialization.string().optional(),
+    openChat: core.serialization.property("open_chat", core.serialization.string().optional()),
     copied: core.serialization.string().optional(),
     acceptTerms: core.serialization.property("accept_terms", core.serialization.string().optional()),
     dismissTerms: core.serialization.property("dismiss_terms", core.serialization.string().optional()),
+    endChatConfirmationTitle: core.serialization.property(
+        "end_chat_confirmation_title",
+        core.serialization.string().optional(),
+    ),
+    endChatConfirmationDescription: core.serialization.property(
+        "end_chat_confirmation_description",
+        core.serialization.string().optional(),
+    ),
+    endCallConfirmationTitle: core.serialization.property(
+        "end_call_confirmation_title",
+        core.serialization.string().optional(),
+    ),
+    endCallConfirmationDescription: core.serialization.property(
+        "end_call_confirmation_description",
+        core.serialization.string().optional(),
+    ),
+    endCallConfirm: core.serialization.property("end_call_confirm", core.serialization.string().optional()),
+    cancelEndConfirmation: core.serialization.property(
+        "cancel_end_confirmation",
+        core.serialization.string().optional(),
+    ),
     listeningStatus: core.serialization.property("listening_status", core.serialization.string().optional()),
     speakingStatus: core.serialization.property("speaking_status", core.serialization.string().optional()),
     connectingStatus: core.serialization.property("connecting_status", core.serialization.string().optional()),
+    reconnectingStatus: core.serialization.property("reconnecting_status", core.serialization.string().optional()),
     chattingStatus: core.serialization.property("chatting_status", core.serialization.string().optional()),
     queueWaitingStatus: core.serialization.property("queue_waiting_status", core.serialization.string().optional()),
     queueWaitingStatusShort: core.serialization.property(
@@ -70,6 +98,8 @@ export const WidgetTextContents: core.serialization.ObjectSchema<
     sendMessage: core.serialization.property("send_message", core.serialization.string().optional()),
     textMode: core.serialization.property("text_mode", core.serialization.string().optional()),
     voiceMode: core.serialization.property("voice_mode", core.serialization.string().optional()),
+    voiceModeLabel: core.serialization.property("voice_mode_label", core.serialization.string().optional()),
+    textModeLabel: core.serialization.property("text_mode_label", core.serialization.string().optional()),
     switchedToTextMode: core.serialization.property("switched_to_text_mode", core.serialization.string().optional()),
     switchedToVoiceMode: core.serialization.property("switched_to_voice_mode", core.serialization.string().optional()),
     copy: core.serialization.string().optional(),
@@ -85,10 +115,15 @@ export const WidgetTextContents: core.serialization.ObjectSchema<
     fileTooLarge: core.serialization.property("file_too_large", core.serialization.string().optional()),
     fileLimitReached: core.serialization.property("file_limit_reached", core.serialization.string().optional()),
     typingIndicator: core.serialization.property("typing_indicator", core.serialization.string().optional()),
+    thinkingStatus: core.serialization.property("thinking_status", core.serialization.string().optional()),
     richContentUnavailable: core.serialization.property(
         "rich_content_unavailable",
         core.serialization.string().optional(),
     ),
+    carouselPrevious: core.serialization.property("carousel_previous", core.serialization.string().optional()),
+    carouselNext: core.serialization.property("carousel_next", core.serialization.string().optional()),
+    newMessage: core.serialization.property("new_message", core.serialization.string().optional()),
+    newMessages: core.serialization.property("new_messages", core.serialization.string().optional()),
 });
 
 export declare namespace WidgetTextContents {
@@ -97,17 +132,30 @@ export declare namespace WidgetTextContents {
         start_call?: string | null;
         start_chat?: string | null;
         new_call?: string | null;
+        resume_call?: string | null;
         end_call?: string | null;
+        end_chat?: string | null;
         mute_microphone?: string | null;
         change_language?: string | null;
         collapse?: string | null;
         expand?: string | null;
+        expand_widget?: string | null;
+        collapse_widget?: string | null;
+        dismiss?: string | null;
+        open_chat?: string | null;
         copied?: string | null;
         accept_terms?: string | null;
         dismiss_terms?: string | null;
+        end_chat_confirmation_title?: string | null;
+        end_chat_confirmation_description?: string | null;
+        end_call_confirmation_title?: string | null;
+        end_call_confirmation_description?: string | null;
+        end_call_confirm?: string | null;
+        cancel_end_confirmation?: string | null;
         listening_status?: string | null;
         speaking_status?: string | null;
         connecting_status?: string | null;
+        reconnecting_status?: string | null;
         chatting_status?: string | null;
         queue_waiting_status?: string | null;
         queue_waiting_status_short?: string | null;
@@ -131,6 +179,8 @@ export declare namespace WidgetTextContents {
         send_message?: string | null;
         text_mode?: string | null;
         voice_mode?: string | null;
+        voice_mode_label?: string | null;
+        text_mode_label?: string | null;
         switched_to_text_mode?: string | null;
         switched_to_voice_mode?: string | null;
         copy?: string | null;
@@ -146,6 +196,11 @@ export declare namespace WidgetTextContents {
         file_too_large?: string | null;
         file_limit_reached?: string | null;
         typing_indicator?: string | null;
+        thinking_status?: string | null;
         rich_content_unavailable?: string | null;
+        carousel_previous?: string | null;
+        carousel_next?: string | null;
+        new_message?: string | null;
+        new_messages?: string | null;
     }
 }

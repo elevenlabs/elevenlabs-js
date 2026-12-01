@@ -15,7 +15,7 @@ describe("OutboundCampaignsClient", () => {
                     call_name: "call_name",
                     agent_id: "agent_id",
                     channel_config: { channel: "phone", agent_phone_number_id: "agent_phone_number_id" },
-                    status: "active",
+                    status: "draft",
                     policy: {
                         timezone: "timezone",
                         retry: {},
@@ -51,7 +51,7 @@ describe("OutboundCampaignsClient", () => {
 
         const response = await client.conversationalAi.outboundCampaigns.list({
             pageSize: 1,
-            status: ["active"],
+            status: ["draft"],
             agentId: "agent_id",
             channel: "phone",
             mode: "voice",
@@ -68,7 +68,7 @@ describe("OutboundCampaignsClient", () => {
                         channel: "phone",
                         agentPhoneNumberId: "agent_phone_number_id",
                     },
-                    status: "active",
+                    status: "draft",
                     policy: {
                         timezone: "timezone",
                         retry: {},
@@ -168,7 +168,7 @@ describe("OutboundCampaignsClient", () => {
                 call_name: "call_name",
                 agent_id: "agent_id",
                 channel_config: { channel: "phone", agent_phone_number_id: "agent_phone_number_id" },
-                status: "active",
+                status: "draft",
                 policy: {
                     timezone: "timezone",
                     retry: {},
@@ -221,7 +221,7 @@ describe("OutboundCampaignsClient", () => {
                     channel: "phone",
                     agentPhoneNumberId: "agent_phone_number_id",
                 },
-                status: "active",
+                status: "draft",
                 policy: {
                     timezone: "timezone",
                     retry: {},
@@ -280,7 +280,7 @@ describe("OutboundCampaignsClient", () => {
                 agent_phone_number_id: "agent_phone_number_id",
                 mode_config: { ringing_timeout_secs: 1, twilio_call_recording_enabled: true, mode: "voice" },
             },
-            status: "active",
+            status: "draft",
             policy: {
                 timezone: "timezone",
                 retry: {
@@ -349,7 +349,7 @@ describe("OutboundCampaignsClient", () => {
                     mode: "voice",
                 },
             },
-            status: "active",
+            status: "draft",
             policy: {
                 timezone: "timezone",
                 retry: {
@@ -525,7 +525,7 @@ describe("OutboundCampaignsClient", () => {
                 agent_phone_number_id: "agent_phone_number_id",
                 mode_config: { ringing_timeout_secs: 1, twilio_call_recording_enabled: true, mode: "voice" },
             },
-            status: "active",
+            status: "draft",
             policy: {
                 timezone: "timezone",
                 retry: {
@@ -594,7 +594,7 @@ describe("OutboundCampaignsClient", () => {
                     mode: "voice",
                 },
             },
-            status: "active",
+            status: "draft",
             policy: {
                 timezone: "timezone",
                 retry: {
@@ -678,7 +678,7 @@ describe("OutboundCampaignsClient", () => {
                 agent_phone_number_id: "agent_phone_number_id",
                 mode_config: { ringing_timeout_secs: 1, twilio_call_recording_enabled: true, mode: "voice" },
             },
-            status: "active",
+            status: "draft",
             policy: {
                 timezone: "timezone",
                 retry: {
@@ -747,7 +747,7 @@ describe("OutboundCampaignsClient", () => {
                     mode: "voice",
                 },
             },
-            status: "active",
+            status: "draft",
             policy: {
                 timezone: "timezone",
                 retry: {
@@ -831,7 +831,7 @@ describe("OutboundCampaignsClient", () => {
                 agent_phone_number_id: "agent_phone_number_id",
                 mode_config: { ringing_timeout_secs: 1, twilio_call_recording_enabled: true, mode: "voice" },
             },
-            status: "active",
+            status: "draft",
             policy: {
                 timezone: "timezone",
                 retry: {
@@ -900,7 +900,7 @@ describe("OutboundCampaignsClient", () => {
                     mode: "voice",
                 },
             },
-            status: "active",
+            status: "draft",
             policy: {
                 timezone: "timezone",
                 retry: {

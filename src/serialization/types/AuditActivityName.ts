@@ -9,6 +9,8 @@ export const AuditActivityName: core.serialization.Schema<
     ElevenLabs.AuditActivityName
 > = core.serialization.enum_([
     "Account Security Change",
+    "Agents User Deleted",
+    "Agents User Exported",
     "Agents User Memory Entity Deleted",
     "Agents User Memory Erased",
     "Agents User Memory Exported",
@@ -154,6 +156,8 @@ export const AuditActivityName: core.serialization.Schema<
 export declare namespace AuditActivityName {
     export type Raw =
         | "Account Security Change"
+        | "Agents User Deleted"
+        | "Agents User Exported"
         | "Agents User Memory Entity Deleted"
         | "Agents User Memory Erased"
         | "Agents User Memory Exported"

@@ -10,9 +10,11 @@ export interface ProcedureDraftResponseModel {
     /** Procedure content */
     content: string;
     /** Procedure type */
-    type?: ElevenLabs.ProcedureType;
+    type: ElevenLabs.ProcedureType;
     /** When the agent should use this procedure. Empty string means this is a sub-procedure that should only start when another procedure references it. */
     trigger?: string;
     /** Procedure ID of the folder this procedure is placed in. None means root. */
     folderParentId?: string;
+    /** The condition that controls if the procedure is visible to the agent in its procedure menu. None means always visible. */
+    visibility?: ElevenLabs.ProcedureVisibilityOutput;
 }

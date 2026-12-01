@@ -21,11 +21,11 @@ export const AgentWorkflowResponseModelNodesValue: core.serialization.Schema<
         end: WorkflowEndNodeModelOutput,
         override_agent: WorkflowOverrideAgentNodeModelOutput,
         phone_number: WorkflowPhoneNumberNodeModelOutput,
+        say: WorkflowSayNodeModelOutput,
         standalone_agent: WorkflowStandaloneAgentNodeModelOutput,
         start: WorkflowStartNodeModelOutput,
         start_procedure: WorkflowStartProcedureNodeModelOutput,
         tool: WorkflowToolNodeModelOutput,
-        say: WorkflowSayNodeModelOutput,
         update_state: WorkflowUpdateStateNodeModelOutput,
     })
     .transform<ElevenLabs.AgentWorkflowResponseModelNodesValue>({
@@ -38,11 +38,11 @@ export declare namespace AgentWorkflowResponseModelNodesValue {
         | AgentWorkflowResponseModelNodesValue.End
         | AgentWorkflowResponseModelNodesValue.OverrideAgent
         | AgentWorkflowResponseModelNodesValue.PhoneNumber
+        | AgentWorkflowResponseModelNodesValue.Say
         | AgentWorkflowResponseModelNodesValue.StandaloneAgent
         | AgentWorkflowResponseModelNodesValue.Start
         | AgentWorkflowResponseModelNodesValue.StartProcedure
         | AgentWorkflowResponseModelNodesValue.Tool
-        | AgentWorkflowResponseModelNodesValue.Say
         | AgentWorkflowResponseModelNodesValue.UpdateState;
 
     export interface End extends WorkflowEndNodeModelOutput.Raw {
@@ -55,6 +55,10 @@ export declare namespace AgentWorkflowResponseModelNodesValue {
 
     export interface PhoneNumber extends WorkflowPhoneNumberNodeModelOutput.Raw {
         type: "phone_number";
+    }
+
+    export interface Say extends WorkflowSayNodeModelOutput.Raw {
+        type: "say";
     }
 
     export interface StandaloneAgent extends WorkflowStandaloneAgentNodeModelOutput.Raw {
@@ -71,10 +75,6 @@ export declare namespace AgentWorkflowResponseModelNodesValue {
 
     export interface Tool extends WorkflowToolNodeModelOutput.Raw {
         type: "tool";
-    }
-
-    export interface Say extends WorkflowSayNodeModelOutput.Raw {
-        type: "say";
     }
 
     export interface UpdateState extends WorkflowUpdateStateNodeModelOutput.Raw {

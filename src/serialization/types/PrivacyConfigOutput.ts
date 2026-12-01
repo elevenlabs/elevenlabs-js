@@ -4,6 +4,7 @@ import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
 import { ConversationHistoryRedactionConfig } from "./ConversationHistoryRedactionConfig";
+import { UserMemorySettingsOutput } from "./UserMemorySettingsOutput";
 
 export const PrivacyConfigOutput: core.serialization.ObjectSchema<
     serializers.PrivacyConfigOutput.Raw,
@@ -25,6 +26,7 @@ export const PrivacyConfigOutput: core.serialization.ObjectSchema<
         "conversation_history_redaction",
         ConversationHistoryRedactionConfig.optional(),
     ),
+    userMemory: core.serialization.property("user_memory", UserMemorySettingsOutput.optional()),
 });
 
 export declare namespace PrivacyConfigOutput {
@@ -36,5 +38,6 @@ export declare namespace PrivacyConfigOutput {
         apply_to_existing_conversations?: boolean | null;
         zero_retention_mode?: boolean | null;
         conversation_history_redaction?: ConversationHistoryRedactionConfig.Raw | null;
+        user_memory?: UserMemorySettingsOutput.Raw | null;
     }
 }

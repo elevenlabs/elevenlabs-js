@@ -12,6 +12,10 @@ export const TransferToNumberResultSipSuccessModel: core.serialization.ObjectSch
     transferNumber: core.serialization.property("transfer_number", core.serialization.string()),
     reason: core.serialization.string().optional(),
     note: core.serialization.string().optional(),
+    conferenceTransferSipCallId: core.serialization.property(
+        "conference_transfer_sip_call_id",
+        core.serialization.string().optional(),
+    ),
 });
 
 export declare namespace TransferToNumberResultSipSuccessModel {
@@ -20,5 +24,6 @@ export declare namespace TransferToNumberResultSipSuccessModel {
         transfer_number: string;
         reason?: string | null;
         note?: string | null;
+        conference_transfer_sip_call_id?: string | null;
     }
 }

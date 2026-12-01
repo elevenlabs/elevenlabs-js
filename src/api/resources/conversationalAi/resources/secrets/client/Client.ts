@@ -39,6 +39,7 @@ export class SecretsClient {
      *         pageSize: 1,
      *         dependencyLimit: 1,
      *         search: "search",
+     *         includeDependencies: true,
      *         cursor: "cursor"
      *     })
      */
@@ -53,11 +54,12 @@ export class SecretsClient {
         request: ElevenLabs.conversationalAi.SecretsListRequest = {},
         requestOptions?: SecretsClient.RequestOptions,
     ): Promise<core.WithRawResponse<ElevenLabs.GetWorkspaceSecretsResponseModel>> {
-        const { pageSize, dependencyLimit, search, cursor } = request;
+        const { pageSize, dependencyLimit, search, includeDependencies, cursor } = request;
         const _queryParams: Record<string, unknown> = {
             page_size: pageSize,
             dependency_limit: dependencyLimit,
             search,
+            include_dependencies: includeDependencies,
             cursor,
         };
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(

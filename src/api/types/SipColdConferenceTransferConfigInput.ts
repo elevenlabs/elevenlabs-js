@@ -3,5 +3,7 @@
 import type * as ElevenLabs from "../index";
 
 export interface SipColdConferenceTransferConfigInput {
+    /** Custom SIP headers to include when transferring the call. Each header can be either a static value or a dynamic variable reference. */
+    customSipHeaders?: ElevenLabs.SipColdConferenceTransferConfigInputCustomSipHeadersItem[];
     transferDestination: ElevenLabs.SipColdConferenceTransferConfigInputTransferDestination;
 }

@@ -37,7 +37,9 @@ export class WorkspacesClient {
      * @example
      *     await client.reception.workspaces.list({
      *         cursor: "cursor",
-     *         pageSize: 1
+     *         pageSize: 1,
+     *         search: "search",
+     *         sort: "newest"
      *     })
      */
     public list(
@@ -51,10 +53,15 @@ export class WorkspacesClient {
         request: ElevenLabs.reception.WorkspacesListRequest = {},
         requestOptions?: WorkspacesClient.RequestOptions,
     ): Promise<core.WithRawResponse<ElevenLabs.ResellerWorkspacesResponse>> {
-        const { cursor, pageSize } = request;
+        const { cursor, pageSize, search, sort } = request;
         const _queryParams: Record<string, unknown> = {
             cursor,
             page_size: pageSize,
+            search,
+            sort:
+                sort != null
+                    ? serializers.ResellerWorkspaceSort.jsonOrThrow(sort, { unrecognizedObjectKeys: "strip" })
+                    : undefined,
         };
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
@@ -203,6 +210,97 @@ export class WorkspacesClient {
             _response.rawResponse,
             "POST",
             "/v1/reception/reseller/workspaces",
+        );
+    }
+
+    /**
+     * Update a customer workspace. Only the fields sent are changed.
+     *
+     * @param {string} workspace_id - ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`.
+     * @param {ElevenLabs.reception.UpdateResellerWorkspaceRequest} request
+     * @param {WorkspacesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link ElevenLabs.UnprocessableEntityError}
+     * @throws {@link errors.ElevenLabsError}
+     * @throws {@link errors.ElevenLabsTimeoutError}
+     *
+     * @example
+     *     await client.reception.workspaces.update("3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93")
+     */
+    public update(
+        workspace_id: string,
+        request: ElevenLabs.reception.UpdateResellerWorkspaceRequest = {},
+        requestOptions?: WorkspacesClient.RequestOptions,
+    ): core.HttpResponsePromise<ElevenLabs.ResellerWorkspaceSummary> {
+        return core.HttpResponsePromise.fromPromise(this.__update(workspace_id, request, requestOptions));
+    }
+
+    private async __update(
+        workspace_id: string,
+        request: ElevenLabs.reception.UpdateResellerWorkspaceRequest = {},
+        requestOptions?: WorkspacesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<ElevenLabs.ResellerWorkspaceSummary>> {
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "xi-api-key": requestOptions?.apiKey ?? this._options?.apiKey ?? process.env?.ELEVENLABS_API_KEY,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.ElevenLabsEnvironment.Production,
+                `v1/reception/reseller/workspaces/${core.url.encodePathParam(workspace_id)}`,
+            ),
+            method: "PATCH",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(
+                serializers.reception.UpdateResellerWorkspaceRequest.jsonOrThrow(request, {
+                    unrecognizedObjectKeys: "strip",
+                }),
+                requestOptions?.additionalBodyParameters,
+            ),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.ResellerWorkspaceSummary.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new ElevenLabs.UnprocessableEntityError(_response.error.body, _response.rawResponse);
+                default:
+                    throw new errors.ElevenLabsError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "PATCH",
+            "/v1/reception/reseller/workspaces/{workspace_id}",
         );
     }
 

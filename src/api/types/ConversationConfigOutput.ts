@@ -7,6 +7,8 @@ export interface ConversationConfigOutput {
     textOnly?: boolean;
     /** The maximum duration of a conversation in seconds */
     maxDurationSeconds?: number;
+    /** How many seconds before the maximum duration the agent tells the user the conversation is about to end. Must be less than max_duration_seconds. Null disables the warning. */
+    maxDurationWarningSeconds?: number;
     /** The events that will be sent to the client */
     clientEvents?: ElevenLabs.ClientEvent[];
     /** Configuration for file input (image/PDF uploads) during conversations. */

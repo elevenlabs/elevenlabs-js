@@ -38,7 +38,7 @@ describe("AgentsClient", () => {
             conversation_config: {
                 asr: {
                     quality: "high",
-                    provider: "scribe_realtime",
+                    provider: "scribe_v3_live",
                     user_input_audio_format: "pcm_16000",
                     keywords: ["hello", "world"],
                 },
@@ -79,6 +79,7 @@ describe("AgentsClient", () => {
                 conversation: {
                     text_only: true,
                     max_duration_seconds: 600,
+                    max_duration_warning_seconds: 1,
                     client_events: ["audio", "interruption"],
                     monitoring_enabled: true,
                     monitoring_events: ["conversation_initiation_metadata"],
@@ -121,6 +122,17 @@ describe("AgentsClient", () => {
                     hinglish_mode: true,
                     disable_first_message_interruptions: false,
                     max_conversation_duration_message: "max_conversation_duration_message",
+                    subagent_config: {
+                        agents: [
+                            {
+                                agent_id: "agent_id",
+                                description: "description",
+                                parameters: {
+                                    additional_properties: { type: "string", description: "A user-provided message" },
+                                },
+                            },
+                        ],
+                    },
                     prompt: {
                         prompt: "You are a helpful assistant that can answer questions about the topic of the conversation.",
                         llm: "gemini-2.0-flash-001",
@@ -300,6 +312,7 @@ describe("AgentsClient", () => {
                     end_confirmation_enabled: true,
                     mobile_fullscreen: true,
                     transcript_speech_sync_enabled: true,
+                    layout: "default",
                     language_selector: false,
                     supports_text_only: true,
                     custom_avatar_path: "https://example.com/avatar.png",
@@ -514,7 +527,7 @@ describe("AgentsClient", () => {
                         conversation_config: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 user_input_audio_format: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -721,7 +734,7 @@ describe("AgentsClient", () => {
                         conversation_config: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 user_input_audio_format: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -929,7 +942,7 @@ describe("AgentsClient", () => {
                         conversation_config: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 user_input_audio_format: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -1208,6 +1221,7 @@ describe("AgentsClient", () => {
                     referenced_dynamic_variables: ["customer_id"],
                     written_dynamic_variables: ["written_dynamic_variables"],
                     folder_parent_id: "folder_parent_id",
+                    visibility: { expression: { type: "and_operator", children: [] } },
                 },
             },
             default_hold_audio_url: "default_hold_audio_url",
@@ -1232,7 +1246,7 @@ describe("AgentsClient", () => {
             conversationConfig: {
                 asr: {
                     quality: "high",
-                    provider: "scribe_realtime",
+                    provider: "scribe_v3_live",
                     userInputAudioFormat: "pcm_16000",
                     keywords: ["hello", "world"],
                 },
@@ -1293,6 +1307,7 @@ describe("AgentsClient", () => {
                 conversation: {
                     textOnly: true,
                     maxDurationSeconds: 600,
+                    maxDurationWarningSeconds: 1,
                     clientEvents: ["audio", "interruption"],
                     monitoringEnabled: true,
                     monitoringEvents: ["conversation_initiation_metadata"],
@@ -1350,6 +1365,20 @@ describe("AgentsClient", () => {
                     hinglishMode: true,
                     disableFirstMessageInterruptions: false,
                     maxConversationDurationMessage: "max_conversation_duration_message",
+                    subagentConfig: {
+                        agents: [
+                            {
+                                agentId: "agent_id",
+                                description: "description",
+                                parameters: {
+                                    additionalProperties: {
+                                        type: "string",
+                                        description: "A user-provided message",
+                                    },
+                                },
+                            },
+                        ],
+                    },
                     prompt: {
                         prompt: "You are a helpful assistant that can answer questions about the topic of the conversation.",
                         llm: "gemini-2.0-flash-001",
@@ -1564,6 +1593,7 @@ describe("AgentsClient", () => {
                     endConfirmationEnabled: true,
                     mobileFullscreen: true,
                     transcriptSpeechSyncEnabled: true,
+                    layout: "default",
                     languageSelector: false,
                     supportsTextOnly: true,
                     customAvatarPath: "https://example.com/avatar.png",
@@ -1894,7 +1924,7 @@ describe("AgentsClient", () => {
                         conversationConfig: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 userInputAudioFormat: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -2137,7 +2167,7 @@ describe("AgentsClient", () => {
                         conversationConfig: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 userInputAudioFormat: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -2388,7 +2418,7 @@ describe("AgentsClient", () => {
                         conversationConfig: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 userInputAudioFormat: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -2729,6 +2759,12 @@ describe("AgentsClient", () => {
                     referencedDynamicVariables: ["customer_id"],
                     writtenDynamicVariables: ["written_dynamic_variables"],
                     folderParentId: "folder_parent_id",
+                    visibility: {
+                        expression: {
+                            type: "and_operator",
+                            children: [],
+                        },
+                    },
                 },
             },
             defaultHoldAudioUrl: "default_hold_audio_url",
@@ -2762,7 +2798,7 @@ describe("AgentsClient", () => {
             conversation_config: {
                 asr: {
                     quality: "high",
-                    provider: "scribe_realtime",
+                    provider: "scribe_v3_live",
                     user_input_audio_format: "pcm_16000",
                     keywords: ["hello", "world"],
                 },
@@ -2803,6 +2839,7 @@ describe("AgentsClient", () => {
                 conversation: {
                     text_only: true,
                     max_duration_seconds: 600,
+                    max_duration_warning_seconds: 1,
                     client_events: ["audio", "interruption"],
                     monitoring_enabled: true,
                     monitoring_events: ["conversation_initiation_metadata"],
@@ -2845,6 +2882,17 @@ describe("AgentsClient", () => {
                     hinglish_mode: true,
                     disable_first_message_interruptions: false,
                     max_conversation_duration_message: "max_conversation_duration_message",
+                    subagent_config: {
+                        agents: [
+                            {
+                                agent_id: "agent_id",
+                                description: "description",
+                                parameters: {
+                                    additional_properties: { type: "string", description: "A user-provided message" },
+                                },
+                            },
+                        ],
+                    },
                     prompt: {
                         prompt: "You are a helpful assistant that can answer questions about the topic of the conversation.",
                         llm: "gemini-2.0-flash-001",
@@ -3024,6 +3072,7 @@ describe("AgentsClient", () => {
                     end_confirmation_enabled: true,
                     mobile_fullscreen: true,
                     transcript_speech_sync_enabled: true,
+                    layout: "default",
                     language_selector: false,
                     supports_text_only: true,
                     custom_avatar_path: "https://example.com/avatar.png",
@@ -3238,7 +3287,7 @@ describe("AgentsClient", () => {
                         conversation_config: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 user_input_audio_format: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -3445,7 +3494,7 @@ describe("AgentsClient", () => {
                         conversation_config: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 user_input_audio_format: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -3653,7 +3702,7 @@ describe("AgentsClient", () => {
                         conversation_config: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 user_input_audio_format: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -3932,6 +3981,7 @@ describe("AgentsClient", () => {
                     referenced_dynamic_variables: ["customer_id"],
                     written_dynamic_variables: ["written_dynamic_variables"],
                     folder_parent_id: "folder_parent_id",
+                    visibility: { expression: { type: "and_operator", children: [] } },
                 },
             },
             default_hold_audio_url: "default_hold_audio_url",
@@ -3957,7 +4007,7 @@ describe("AgentsClient", () => {
             conversationConfig: {
                 asr: {
                     quality: "high",
-                    provider: "scribe_realtime",
+                    provider: "scribe_v3_live",
                     userInputAudioFormat: "pcm_16000",
                     keywords: ["hello", "world"],
                 },
@@ -4018,6 +4068,7 @@ describe("AgentsClient", () => {
                 conversation: {
                     textOnly: true,
                     maxDurationSeconds: 600,
+                    maxDurationWarningSeconds: 1,
                     clientEvents: ["audio", "interruption"],
                     monitoringEnabled: true,
                     monitoringEvents: ["conversation_initiation_metadata"],
@@ -4075,6 +4126,20 @@ describe("AgentsClient", () => {
                     hinglishMode: true,
                     disableFirstMessageInterruptions: false,
                     maxConversationDurationMessage: "max_conversation_duration_message",
+                    subagentConfig: {
+                        agents: [
+                            {
+                                agentId: "agent_id",
+                                description: "description",
+                                parameters: {
+                                    additionalProperties: {
+                                        type: "string",
+                                        description: "A user-provided message",
+                                    },
+                                },
+                            },
+                        ],
+                    },
                     prompt: {
                         prompt: "You are a helpful assistant that can answer questions about the topic of the conversation.",
                         llm: "gemini-2.0-flash-001",
@@ -4289,6 +4354,7 @@ describe("AgentsClient", () => {
                     endConfirmationEnabled: true,
                     mobileFullscreen: true,
                     transcriptSpeechSyncEnabled: true,
+                    layout: "default",
                     languageSelector: false,
                     supportsTextOnly: true,
                     customAvatarPath: "https://example.com/avatar.png",
@@ -4619,7 +4685,7 @@ describe("AgentsClient", () => {
                         conversationConfig: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 userInputAudioFormat: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -4862,7 +4928,7 @@ describe("AgentsClient", () => {
                         conversationConfig: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 userInputAudioFormat: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -5113,7 +5179,7 @@ describe("AgentsClient", () => {
                         conversationConfig: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 userInputAudioFormat: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -5454,6 +5520,12 @@ describe("AgentsClient", () => {
                     referencedDynamicVariables: ["customer_id"],
                     writtenDynamicVariables: ["written_dynamic_variables"],
                     folderParentId: "folder_parent_id",
+                    visibility: {
+                        expression: {
+                            type: "and_operator",
+                            children: [],
+                        },
+                    },
                 },
             },
             defaultHoldAudioUrl: "default_hold_audio_url",

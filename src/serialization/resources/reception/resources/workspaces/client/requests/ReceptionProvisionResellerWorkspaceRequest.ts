@@ -18,6 +18,7 @@ export const ReceptionProvisionResellerWorkspaceRequest: core.serialization.Sche
     phoneNumber: core.serialization.property("phone_number", core.serialization.string().optional()),
     members: core.serialization.list(TeamInviteRequest).optional(),
     completeOnboarding: core.serialization.property("complete_onboarding", core.serialization.boolean().optional()),
+    metadata: core.serialization.record(core.serialization.string(), core.serialization.string()).optional(),
     idempotencyKey: core.serialization.property("idempotency_key", core.serialization.string().optional()),
 });
 
@@ -30,6 +31,7 @@ export declare namespace ReceptionProvisionResellerWorkspaceRequest {
         phone_number?: string | null;
         members?: TeamInviteRequest.Raw[] | null;
         complete_onboarding?: boolean | null;
+        metadata?: Record<string, string> | null;
         idempotency_key?: string | null;
     }
 }

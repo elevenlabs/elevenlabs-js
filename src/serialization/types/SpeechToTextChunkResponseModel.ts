@@ -28,6 +28,10 @@ export const SpeechToTextChunkResponseModel: core.serialization.ObjectSchema<
         "edited_transcript",
         SpeechToTextChunkResponseModelEditedTranscript.optional(),
     ),
+    speakerNames: core.serialization.property(
+        "speaker_names",
+        core.serialization.record(core.serialization.string(), core.serialization.string().optional()).optional(),
+    ),
 });
 
 export declare namespace SpeechToTextChunkResponseModel {
@@ -42,5 +46,6 @@ export declare namespace SpeechToTextChunkResponseModel {
         entities?: DetectedEntity.Raw[] | null;
         audio_duration_secs?: number | null;
         edited_transcript?: SpeechToTextChunkResponseModelEditedTranscript.Raw | null;
+        speaker_names?: Record<string, string | null | undefined> | null;
     }
 }

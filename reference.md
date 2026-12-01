@@ -7012,6 +7012,77 @@ await client.conversationalAi.conversations.getTurn("conversation_id", "turn_id"
 </dl>
 </details>
 
+<details><summary><code>client.conversationalAi.conversations.<a href="/src/api/resources/conversationalAi/resources/conversations/client/Client.ts">stopTurn</a>(conversation_id, { ...params }) -> ElevenLabs.ConversationTurn</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Stop the latest turn of a conversation, and wait until it ends. The turn then has the `interrupted` status, or its own status if it ended before the stop. If the turn does not end in time, the endpoint returns 202 and `in_progress`. This endpoint is in alpha and may change.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.conversations.stopTurn("conversation_id");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**conversation_id:** `string` — The Conversation ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.StopConversationTurnRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.conversationalAi.conversations.<a href="/src/api/resources/conversationalAi/resources/conversations/client/Client.ts">streamTurnEvents</a>(conversation_id, turn_id, { ...params }) -> core.Stream&lt;ElevenLabs.StreamEnvelope&gt;</code></summary>
 <dl>
 <dd>
@@ -11405,6 +11476,7 @@ await client.conversationalAi.secrets.list({
     pageSize: 1,
     dependencyLimit: 1,
     search: "search",
+    includeDependencies: true,
     cursor: "cursor"
 });
 
@@ -12930,7 +13002,7 @@ List the workspace's outbound campaigns, newest first.
 ```typescript
 await client.conversationalAi.outboundCampaigns.list({
     pageSize: 1,
-    status: ["active"],
+    status: ["draft"],
     agentId: "agent_id",
     channel: "phone",
     mode: "voice",
@@ -13520,6 +13592,221 @@ await client.conversationalAi.outboundCampaigns.stop("campaign_id");
 <dd>
 
 **requestOptions:** `OutboundCampaignsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## ConversationalAi UserMemory
+<details><summary><code>client.conversationalAi.userMemory.<a href="/src/api/resources/conversationalAi/resources/userMemory/client/Client.ts">erase</a>(agent_id, { ...params }) -> ElevenLabs.EraseUserMemoryResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Erase what this agent remembers about an end user: it stops drawing on their earlier conversations, and what it learned from them is deleted. With `opt_out`, it also stops remembering them in future ones. Other agents' memories of the user are kept. The conversations themselves are not deleted; use the Delete Conversation endpoint for that.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.userMemory.erase("agent_3701k3ttaq12ewp8b7qv5rfyszkz", {
+    userId: "ausr_01k6m3w9xq4f2c8t7n5b0r1d2e",
+    optOut: true
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_id:** `string` — The id of an agent.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.conversationalAi.EraseUserMemoryRequestModel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `UserMemoryClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationalAi.userMemory.<a href="/src/api/resources/conversationalAi/resources/userMemory/client/Client.ts">export</a>(agent_id, { ...params }) -> ElevenLabs.ExportUserMemoryResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a copy of everything this agent remembers about an end user, to answer their request to access or take their data; each agent remembers its users separately. Conversations are not included; use the Get Conversation Details endpoint for those. Someone who reached you under identities that were never linked is a separate user for each.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.userMemory.export("agent_3701k3ttaq12ewp8b7qv5rfyszkz", {
+    userId: "ausr_01k6m3w9xq4f2c8t7n5b0r1d2e"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_id:** `string` — The id of an agent.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.conversationalAi.ExportUserMemoryRequestModel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `UserMemoryClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## ConversationalAi AgentsUsers
+<details><summary><code>client.conversationalAi.agentsUsers.<a href="/src/api/resources/conversationalAi/resources/agentsUsers/client/Client.ts">findByIdentity</a>({ ...params }) -> ElevenLabs.FindAgentsUserByIdentityResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+The end user an active identity belongs to in the caller's workspace, e.g. the `user_id` your conversation initiation data sent for them. Use the returned `user_id` with Erase User Memory or Export User Memory. Never creates a user or identity.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.agentsUsers.findByIdentity({
+    namespace: "external",
+    value: "jane@example.com"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.conversationalAi.FindAgentsUserByIdentityRequestModel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AgentsUsersClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -14643,6 +14930,7 @@ Returns a list of branches an agent has
 await client.conversationalAi.agents.branches.list("agent_3701k3ttaq12ewp8b7qv5rfyszkz", {
     includeArchived: true,
     limit: 1,
+    page: 1,
     includeCommitStatus: true
 });
 
@@ -14846,7 +15134,7 @@ await client.conversationalAi.agents.branches.get("agent_3701k3ttaq12ewp8b7qv5rf
 <dl>
 <dd>
 
-Update agent branch properties such as name, description, archiving status, protection level, and auto-rebase onto main
+Update agent branch properties such as name, description, archiving status, protection level, auto-rebase, and the branch it is kept in sync with
 </dd>
 </dl>
 </dd>
@@ -15171,7 +15459,7 @@ await client.conversationalAi.agents.branches.previewRebase("agent_3701k3ttaq12e
 <dl>
 <dd>
 
-Pull changes from a source branch (defaults to main) into this branch as a new version. If both branches changed the same field, the rebase returns 409 unless `conflict_resolutions` settles every conflict the rebase preview reports.
+Pull changes from a source branch (defaults to main) into this branch as a new version. If both branches changed the same field, the rebase returns 409 unless `conflict_resolutions` settles every conflict the rebase preview reports. Callers with only propose access can pull into their own branch from its parent branch (their default source).
 </dd>
 </dl>
 </dd>
@@ -15834,7 +16122,7 @@ await client.conversationalAi.agents.mergeProposals.list("agent_3701k3ttaq12ewp8
 <dl>
 <dd>
 
-Record a request to merge a source branch into a target branch. Anyone with edit access can open one; merging it later is gated on write access to the target branch, so this is how a change reaches a protected branch the author cannot merge into themselves.
+Create a request to merge a source branch into a target branch. Callers with only propose access can open a proposal from a branch they own into its parent. Merging requires write access to the target branch.
 </dd>
 </dl>
 </dd>
@@ -16670,6 +16958,93 @@ await client.conversationalAi.agents.procedures.remove("agent_3701k3ttaq12ewp8b7
 <dd>
 
 **procedure_id:** `string` — The procedure ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ProceduresClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationalAi.agents.procedures.<a href="/src/api/resources/conversationalAi/resources/agents/resources/procedures/client/Client.ts">updateVisibility</a>(agent_id, branch_id, procedure_id, { ...params }) -> ElevenLabs.ProcedureDraftResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update or clear the visibility of a procedure draft. This is the condition that controls if a procedure is visible to the agent in its procedure menu.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.agents.procedures.updateVisibility("agent_3701k3ttaq12ewp8b7qv5rfyszkz", "agtbranch_0901k4aafjxxfxt93gd841r7tv5t", "agtprc_6qbpwdq8n01bxhk44bgjy6f10ck3");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_id:** `string` — Agent ID to get the procedure draft from
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**branch_id:** `string` — Branch ID to get the procedure draft from
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**procedure_id:** `string` — The procedure ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.conversationalAi.agents.UpdateProcedureVisibilityRequestModel` 
     
 </dd>
 </dl>
@@ -21057,6 +21432,79 @@ await client.conversationalAi.outboundCampaigns.leads.list("campaign_id", {
 </dl>
 </details>
 
+<details><summary><code>client.conversationalAi.outboundCampaigns.leads.<a href="/src/api/resources/conversationalAi/resources/outboundCampaigns/resources/leads/client/Client.ts">create</a>(campaign_id, { ...params }) -> ElevenLabs.AddLeadsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Add recipients to an outbound campaign that isn't a draft, stopping, stopped or failed. Recipients whose `id` the campaign already has are skipped, and a `completed` campaign becomes `active` again.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.outboundCampaigns.leads.create("campaign_id", {
+    recipients: [{}]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**campaign_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.conversationalAi.outboundCampaigns.AddLeadsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LeadsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.conversationalAi.outboundCampaigns.leads.<a href="/src/api/resources/conversationalAi/resources/outboundCampaigns/resources/leads/client/Client.ts">get</a>(campaign_id, lead_id) -> ElevenLabs.LeadDetailResponse</code></summary>
 <dl>
 <dd>
@@ -22244,6 +22692,1183 @@ await client.conversationalAi.tools.executions.get("tool_id", {
 <dd>
 
 **requestOptions:** `ExecutionsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## ConversationalAi UserMemory Facts
+<details><summary><code>client.conversationalAi.userMemory.facts.<a href="/src/api/resources/conversationalAi/resources/userMemory/resources/facts/client/Client.ts">delete</a>(agent_id, fact_id) -> void</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete one thing this agent remembers about an end user, e.g. because it is wrong. Earlier and later values of the same fact are kept and listed separately in Export User Memory. The agent still reads the user's recent conversations verbatim, so it can come across it there until those conversations are erased with Erase User Memory or deleted with Delete Conversation.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.userMemory.facts.delete("agent_3701k3ttaq12ewp8b7qv5rfyszkz", "umfa_01k6m3w9xq4f2c8t7n5b0r1d2e");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_id:** `string` — The id of an agent.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fact_id:** `string` — ID of the fact, as listed by Export User Memory.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FactsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## ConversationalAi UserMemory Entities
+<details><summary><code>client.conversationalAi.userMemory.entities.<a href="/src/api/resources/conversationalAi/resources/userMemory/resources/entities/client/Client.ts">delete</a>(agent_id, entity_id) -> void</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a person, place or thing this agent remembers from an end user's conversations, together with everything it remembers about it. The agent may learn about it again from later conversations. It still reads the user's recent conversations verbatim, so it can come across it there until those conversations are erased with Erase User Memory or deleted with Delete Conversation.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.userMemory.entities.delete("agent_3701k3ttaq12ewp8b7qv5rfyszkz", "umen_01k6m3w9xq4f2c8t7n5b0r1d2e");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_id:** `string` — The id of an agent.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**entity_id:** `string` — ID of the entity, as listed by Export User Memory.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `EntitiesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## CustomerSupport Requesters
+<details><summary><code>client.customerSupport.requesters.<a href="/src/api/resources/customerSupport/resources/requesters/client/Client.ts">list</a>({ ...params }) -> ElevenLabs.PaginatedResultTicketRequesterResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List active Agents Users for the workspace as support requesters. Requires support read permission.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.requesters.list({
+    ids: ["ids"],
+    pageSize: 1,
+    cursor: "cursor"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.customerSupport.RequestersListRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestersClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.customerSupport.requesters.<a href="/src/api/resources/customerSupport/resources/requesters/client/Client.ts">syncSlack</a>({ ...params }) -> ElevenLabs.SyncSlackRequestersResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Import the members of a connected Slack workspace as support requesters. Requires support write permission.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.requesters.syncSlack({
+    integrationConnectionId: "integration_connection_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.customerSupport.SyncSlackRequestersRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestersClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## CustomerSupport Tags
+<details><summary><code>client.customerSupport.tags.<a href="/src/api/resources/customerSupport/resources/tags/client/Client.ts">list</a>({ ...params }) -> ElevenLabs.PaginatedResultTicketTagResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List active ticket tags for the workspace, newest first. Requires support read permission.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.tags.list({
+    ids: ["ids"],
+    includeArchived: true,
+    pageSize: 1,
+    cursor: "cursor"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.customerSupport.TagsListRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TagsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.customerSupport.tags.<a href="/src/api/resources/customerSupport/resources/tags/client/Client.ts">create</a>({ ...params }) -> ElevenLabs.TicketTagResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a ticket tag for the workspace. Requires support write permission.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.tags.create({
+    name: "name"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.customerSupport.CreateTicketTagRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TagsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.customerSupport.tags.<a href="/src/api/resources/customerSupport/resources/tags/client/Client.ts">update</a>(tag_id, { ...params }) -> ElevenLabs.TicketTagResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a ticket tag. Requires support write permission.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.tags.update("tag_id");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**tag_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.customerSupport.UpdateTicketTagRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TagsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## CustomerSupport SlaPolicies
+<details><summary><code>client.customerSupport.slaPolicies.<a href="/src/api/resources/customerSupport/resources/slaPolicies/client/Client.ts">list</a>({ ...params }) -> ElevenLabs.PaginatedResultTicketSlaPolicyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List ticket SLA policies for the workspace, newest first.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.slaPolicies.list({
+    includeArchived: true,
+    pageSize: 1,
+    cursor: "cursor"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.customerSupport.SlaPoliciesListRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `SlaPoliciesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.customerSupport.slaPolicies.<a href="/src/api/resources/customerSupport/resources/slaPolicies/client/Client.ts">create</a>({ ...params }) -> ElevenLabs.TicketSlaPolicyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a ticket SLA policy for the workspace. Requires support write permission.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.slaPolicies.create({
+    name: "name",
+    targets: [{
+            metric: "first_response",
+            durationSecs: 1
+        }]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.customerSupport.CreateTicketSlaPolicyRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `SlaPoliciesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.customerSupport.slaPolicies.<a href="/src/api/resources/customerSupport/resources/slaPolicies/client/Client.ts">get</a>(policy_id) -> ElevenLabs.TicketSlaPolicyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a ticket SLA policy for the workspace.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.slaPolicies.get("policy_id");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**policy_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `SlaPoliciesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.customerSupport.slaPolicies.<a href="/src/api/resources/customerSupport/resources/slaPolicies/client/Client.ts">update</a>(policy_id, { ...params }) -> ElevenLabs.TicketSlaPolicyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a ticket SLA policy, including archiving or restoring it. Requires support write permission.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.slaPolicies.update("policy_id");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**policy_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.customerSupport.UpdateTicketSlaPolicyRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `SlaPoliciesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## CustomerSupport Tickets
+<details><summary><code>client.customerSupport.tickets.<a href="/src/api/resources/customerSupport/resources/tickets/client/Client.ts">list</a>({ ...params }) -> ElevenLabs.PaginatedResultTicketListItemResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List tickets
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.tickets.list({
+    pageSize: 1,
+    cursor: "cursor",
+    search: "search",
+    status: ["open"],
+    priority: ["low"],
+    slaStatus: ["overdue"],
+    deadlineStatus: ["overdue"],
+    requesterUserId: ["requester_user_id"],
+    assigneeId: ["assignee_id"],
+    tagIds: ["tag_ids"],
+    unassigned: true,
+    sortBy: "updated_at",
+    sortDirection: "asc"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.customerSupport.TicketsListRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TicketsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.customerSupport.tickets.<a href="/src/api/resources/customerSupport/resources/tickets/client/Client.ts">create</a>({ ...params }) -> ElevenLabs.GetTicketResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create ticket
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.tickets.create({
+    requester: {
+        type: "email",
+        value: "value"
+    },
+    author: {
+        type: "human_agent"
+    },
+    subject: "subject"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.customerSupport.CreateTicketRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TicketsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.customerSupport.tickets.<a href="/src/api/resources/customerSupport/resources/tickets/client/Client.ts">createMessage</a>(ticket_id, { ...params }) -> ElevenLabs.CreateTicketMessageResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create ticket message
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.tickets.createMessage("ticket_id", {
+    author: {
+        type: "human_agent"
+    },
+    body: "body",
+    visibility: "public"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**ticket_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.customerSupport.CreateTicketMessageRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TicketsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.customerSupport.tickets.<a href="/src/api/resources/customerSupport/resources/tickets/client/Client.ts">get</a>(ticket_id) -> ElevenLabs.GetTicketResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get ticket
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.tickets.get("ticket_id");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**ticket_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TicketsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.customerSupport.tickets.<a href="/src/api/resources/customerSupport/resources/tickets/client/Client.ts">delete</a>(ticket_id) -> void</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete ticket
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.tickets.delete("ticket_id");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**ticket_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TicketsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.customerSupport.tickets.<a href="/src/api/resources/customerSupport/resources/tickets/client/Client.ts">update</a>(ticket_id, { ...params }) -> ElevenLabs.GetTicketResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update ticket
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.customerSupport.tickets.update("ticket_id");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**ticket_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.customerSupport.UpdateTicketRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TicketsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -28778,6 +30403,141 @@ await client.reception.receptionists.activate("agent_4801jx8k3m5n7p9q2r4s6t8v0w2
 </dl>
 </details>
 
+## Reception PronunciationRules
+<details><summary><code>client.reception.pronunciationRules.<a href="/src/api/resources/reception/resources/pronunciationRules/client/Client.ts">get</a>({ ...params }) -> ElevenLabs.ReceptionPronunciationRulesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get how the receptionists say this business's words on calls.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.pronunciationRules.get({
+    xiWorkspaceId: "xi-workspace-id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.PronunciationRulesGetRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PronunciationRulesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.reception.pronunciationRules.<a href="/src/api/resources/reception/resources/pronunciationRules/client/Client.ts">set</a>({ ...params }) -> ElevenLabs.ReceptionPronunciationRulesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace how the receptionists say this business's words on calls. Send the full list; an empty list clears the rules.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.pronunciationRules.set({
+    xiWorkspaceId: "xi-workspace-id",
+    rules: [{
+            word: "word",
+            pronunciation: "pronunciation"
+        }]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.ReceptionSetPronunciationRulesRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PronunciationRulesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Reception PhoneNumbers
 <details><summary><code>client.reception.phoneNumbers.<a href="/src/api/resources/reception/resources/phoneNumbers/client/Client.ts">list</a>({ ...params }) -> ElevenLabs.ReceptionPhoneAssignment[]</code></summary>
 <dl>
@@ -30280,7 +32040,9 @@ List workspaces attributed to the caller's reseller, with cursor-based paginatio
 ```typescript
 await client.reception.workspaces.list({
     cursor: "cursor",
-    pageSize: 1
+    pageSize: 1,
+    search: "search",
+    sort: "newest"
 });
 
 ```
@@ -30363,6 +32125,77 @@ await client.reception.workspaces.create({
 <dd>
 
 **request:** `ElevenLabs.reception.ReceptionProvisionResellerWorkspaceRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WorkspacesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.reception.workspaces.<a href="/src/api/resources/reception/resources/workspaces/client/Client.ts">update</a>(workspace_id, { ...params }) -> ElevenLabs.ResellerWorkspaceSummary</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a customer workspace. Only the fields sent are changed.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.workspaces.update("3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**workspace_id:** `string` — ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.UpdateResellerWorkspaceRequest` 
     
 </dd>
 </dl>
@@ -37645,7 +39478,7 @@ await client.workspace.usage.getUsageByProductOverTime({
 <dl>
 <dd>
 
-Returns the cost of the workspace's usage over time, for workspaces billed by cost. Usage is bucketed by UTC day. The response is a tabular structure with columns, column_types, column_units, and rows, with one row per group and bucket. `total_cost` is the cost in the workspace's currency and `total_charge_count` the billed quantity. Usage can be grouped or filtered by at most two of `user_id`, `hashed_xi_api_key`, `region`, `reporting_workspace_id`, `billing_group_id`, `product_type`, `surface` and `actor`, and grouping by two of them requires an `eq` or `in` filter on one. `model`, `request_source`, `fiat_charge_type` and `fiat_currency` can always be added. Some id columns also get a display-name column, such as user_label, appended after the existing columns. Workspaces billed in credits should use /v1/workspace/analytics/query/usage-by-product-over-time.
+Returns the base cost of the workspace's usage over time, bucketed by UTC day. The response is a tabular structure with columns, column_types, column_units, and rows, with one row per group and bucket. `total_cost` is the base cost in the workspace's currency (excluding overage surcharges) and `total_charge_count` is the billed quantity. Usage can be grouped or filtered by at most two of `user_id`, `hashed_xi_api_key`, `region`, `reporting_workspace_id`, `billing_group_id`, `product_type`, `surface` and `actor`, and grouping by two of them requires an `eq` or `in` filter on one. `model`, `request_source`, `fiat_charge_type` and `fiat_currency` can always be added. Some id columns also get a display-name column, such as user_label, appended after the existing columns.
 </dd>
 </dl>
 </dd>

@@ -1,5 +1,7 @@
 export * as agents from "./agents";
 export * from "./agents/client/requests";
+export * as agentsUsers from "./agentsUsers";
+export * from "./agentsUsers/client/requests";
 export * as analysisItems from "./analysisItems";
 export * from "./analysisItems/client/requests";
 export * from "./analysisItems/types";
@@ -44,6 +46,8 @@ export * as triageTickets from "./triageTickets";
 export * from "./triageTickets/client/requests";
 export * as twilio from "./twilio";
 export * from "./twilio/client/requests";
+export * as userMemory from "./userMemory";
+export * from "./userMemory/client/requests";
 export * as users from "./users";
 export * from "./users/client/requests";
 export * as whatsapp from "./whatsapp";

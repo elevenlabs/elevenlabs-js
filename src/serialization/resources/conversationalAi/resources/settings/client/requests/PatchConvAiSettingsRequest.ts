@@ -6,6 +6,7 @@ import type * as serializers from "../../../../../../index";
 import { ConvAiWebhooks } from "../../../../../../types/ConvAiWebhooks";
 import { ConversationInitiationClientDataWebhook } from "../../../../../../types/ConversationInitiationClientDataWebhook";
 import { LivekitStackType } from "../../../../../../types/LivekitStackType";
+import { WorkspaceUserMemorySettings } from "../../../../../../types/WorkspaceUserMemorySettings";
 
 export const PatchConvAiSettingsRequest: core.serialization.Schema<
     serializers.conversationalAi.PatchConvAiSettingsRequest.Raw,
@@ -26,6 +27,7 @@ export const PatchConvAiSettingsRequest: core.serialization.Schema<
         core.serialization.number().optional(),
     ),
     defaultLivekitStack: core.serialization.property("default_livekit_stack", LivekitStackType.optional()),
+    userMemory: core.serialization.property("user_memory", WorkspaceUserMemorySettings.optional()),
 });
 
 export declare namespace PatchConvAiSettingsRequest {
@@ -36,5 +38,6 @@ export declare namespace PatchConvAiSettingsRequest {
         rag_retention_period_days?: number | null;
         conversation_embedding_retention_days?: number | null;
         default_livekit_stack?: LivekitStackType.Raw | null;
+        user_memory?: WorkspaceUserMemorySettings.Raw | null;
     }
 }

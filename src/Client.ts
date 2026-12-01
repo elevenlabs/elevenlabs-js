@@ -6,6 +6,7 @@ import { AudioIsolationClient } from "./api/resources/audioIsolation/client/Clie
 import { AudioNativeClient } from "./api/resources/audioNative/client/Client";
 import { ContentProvenanceClient } from "./api/resources/contentProvenance/client/Client";
 import { ConversationalAiClient } from "./api/resources/conversationalAi/client/Client";
+import { CustomerSupportClient } from "./api/resources/customerSupport/client/Client";
 import { DubbingClient } from "./api/resources/dubbing/client/Client";
 import { EnvironmentsClient } from "./api/resources/environments/client/Client";
 import { EnvironmentVariablesClient } from "./api/resources/environmentVariables/client/Client";
@@ -75,6 +76,7 @@ export class ElevenLabsClient {
     protected _environmentVariables: EnvironmentVariablesClient | undefined;
     protected _environments: EnvironmentsClient | undefined;
     protected _assets: AssetsClient | undefined;
+    protected _customerSupport: CustomerSupportClient | undefined;
     protected _flows: FlowsClient | undefined;
     protected _productions: ProductionsClient | undefined;
     protected _reception: ReceptionClient | undefined;
@@ -199,6 +201,10 @@ export class ElevenLabsClient {
 
     public get assets(): AssetsClient {
         return (this._assets ??= new AssetsClient(this._options));
+    }
+
+    public get customerSupport(): CustomerSupportClient {
+        return (this._customerSupport ??= new CustomerSupportClient(this._options));
     }
 
     public get flows(): FlowsClient {

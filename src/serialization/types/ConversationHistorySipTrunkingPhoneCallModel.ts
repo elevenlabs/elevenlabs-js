@@ -17,6 +17,10 @@ export const ConversationHistorySipTrunkingPhoneCallModel: core.serialization.Ob
     callResult: core.serialization.property("call_result", CallResult.optional()),
     callId: core.serialization.property("call_id", core.serialization.string().optional()),
     callSid: core.serialization.property("call_sid", core.serialization.string()),
+    conferenceTransferSipCallId: core.serialization.property(
+        "conference_transfer_sip_call_id",
+        core.serialization.string().optional(),
+    ),
     sipHeaderDynamicVariables: core.serialization.property(
         "sip_header_dynamic_variables",
         core.serialization.record(core.serialization.string(), core.serialization.string()).optional(),
@@ -32,6 +36,7 @@ export declare namespace ConversationHistorySipTrunkingPhoneCallModel {
         call_result?: CallResult.Raw | null;
         call_id?: string | null;
         call_sid: string;
+        conference_transfer_sip_call_id?: string | null;
         sip_header_dynamic_variables?: Record<string, string> | null;
     }
 }

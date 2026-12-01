@@ -12,6 +12,7 @@ import { WidgetEndFeedbackConfig } from "./WidgetEndFeedbackConfig";
 import { WidgetExpandable } from "./WidgetExpandable";
 import { WidgetFeedbackMode } from "./WidgetFeedbackMode";
 import { WidgetLanguagePresetResponse } from "./WidgetLanguagePresetResponse";
+import { WidgetLayout } from "./WidgetLayout";
 import { WidgetPlacement } from "./WidgetPlacement";
 import { WidgetStyles } from "./WidgetStyles";
 import { WidgetTextContents } from "./WidgetTextContents";
@@ -95,6 +96,7 @@ export const WidgetConfigResponse: core.serialization.ObjectSchema<
         "transcript_speech_sync_enabled",
         core.serialization.boolean().optional(),
     ),
+    layout: WidgetLayout.optional(),
     language: core.serialization.string(),
     supportedLanguageOverrides: core.serialization.property(
         "supported_language_overrides",
@@ -161,6 +163,7 @@ export declare namespace WidgetConfigResponse {
         end_confirmation_enabled?: boolean | null;
         mobile_fullscreen?: boolean | null;
         transcript_speech_sync_enabled?: boolean | null;
+        layout?: WidgetLayout.Raw | null;
         language: string;
         supported_language_overrides?: string[] | null;
         language_presets?: Record<string, WidgetLanguagePresetResponse.Raw> | null;
