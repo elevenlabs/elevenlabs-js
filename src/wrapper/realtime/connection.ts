@@ -721,7 +721,7 @@ export class RealtimeConnection {
         });
 
         this.websocket.on("error", (error: Error) => {
-            this.eventEmitter.emit(RealtimeEvents.ERROR, error);
+            this.emitError(error);
         });
 
         this.websocket.on("close", () => {
@@ -775,61 +775,61 @@ export class RealtimeConnection {
                 this.eventEmitter.emit(RealtimeEvents.SPEAKER_NAMES, data);
                 break;
             case "error":
-                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                this.emitError(data);
                 break;
             case "auth_error":
                 this.eventEmitter.emit(RealtimeEvents.AUTH_ERROR, data);
-                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                this.emitError(data);
                 break;
             case "quota_exceeded":
                 this.eventEmitter.emit(RealtimeEvents.QUOTA_EXCEEDED, data);
-                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                this.emitError(data);
                 break;
             case "commit_throttled":
                 this.eventEmitter.emit(RealtimeEvents.COMMIT_THROTTLED, data);
-                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                this.emitError(data);
                 break;
             case "transcriber_error":
                 this.eventEmitter.emit(RealtimeEvents.TRANSCRIBER_ERROR, data);
-                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                this.emitError(data);
                 break;
             case "unaccepted_terms":
                 // The event name keeps its original spelling so existing
                 // subscribers are unaffected.
                 this.eventEmitter.emit(RealtimeEvents.UNACCEPTED_TERMS_ERROR, data);
-                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                this.emitError(data);
                 break;
             case "rate_limited":
                 this.eventEmitter.emit(RealtimeEvents.RATE_LIMITED, data);
-                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                this.emitError(data);
                 break;
             case "input_error":
                 this.eventEmitter.emit(RealtimeEvents.INPUT_ERROR, data);
-                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                this.emitError(data);
                 break;
             case "invalid_request":
                 this.eventEmitter.emit(RealtimeEvents.INVALID_REQUEST, data);
-                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                this.emitError(data);
                 break;
             case "queue_overflow":
                 this.eventEmitter.emit(RealtimeEvents.QUEUE_OVERFLOW, data);
-                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                this.emitError(data);
                 break;
             case "resource_exhausted":
                 this.eventEmitter.emit(RealtimeEvents.RESOURCE_EXHAUSTED, data);
-                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                this.emitError(data);
                 break;
             case "session_time_limit_exceeded":
                 this.eventEmitter.emit(RealtimeEvents.SESSION_TIME_LIMIT_EXCEEDED, data);
-                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                this.emitError(data);
                 break;
             case "chunk_size_exceeded":
                 this.eventEmitter.emit(RealtimeEvents.CHUNK_SIZE_EXCEEDED, data);
-                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                this.emitError(data);
                 break;
             case "insufficient_audio_activity":
                 this.eventEmitter.emit(RealtimeEvents.INSUFFICIENT_AUDIO_ACTIVITY, data);
-                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                this.emitError(data);
                 break;
         }
     }
@@ -1251,20 +1251,25 @@ export class RealtimeConnection {
         this.cleanup();
     }
 
-    private emitError(error: Error): void {
-        if (this.eventEmitter.listenerCount(RealtimeEvents.ERROR) > 0) {
-            this.eventEmitter.emit(RealtimeEvents.ERROR, error);
-        } else {
-            console.error(error);
-        }
-    }
-
     /**
      * @internal
      * Used internally by ScribeRealtime to attach ffmpeg process for cleanup.
      */
     public setFfmpegProcess(ffmpegProcess: ChildProcess): void {
         this.ffmpegProcess = ffmpegProcess;
+    }
+
+    /**
+     * Emits the ERROR event when a listener is attached, or logs the error
+     * otherwise. An unhandled "error" event on an EventEmitter throws, which
+     * would crash the process even for non-fatal server error messages.
+     */
+    private emitError(error: RealtimeErrorPayload): void {
+        if (this.eventEmitter.listenerCount(RealtimeEvents.ERROR) > 0) {
+            this.eventEmitter.emit(RealtimeEvents.ERROR, error);
+        } else {
+            console.error(error);
+        }
     }
 
     /**
@@ -1276,11 +1281,7 @@ export class RealtimeConnection {
      * because no audio will arrive.
      */
     public fail(error: Error): void {
-        if (this.eventEmitter.listenerCount(RealtimeEvents.ERROR) > 0) {
-            this.eventEmitter.emit(RealtimeEvents.ERROR, error);
-        } else {
-            console.error(error);
-        }
+        this.emitError(error);
         this.close();
     }
 
