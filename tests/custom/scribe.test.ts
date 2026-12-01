@@ -269,6 +269,9 @@ class FakeSocket {
     deliver(message: unknown): void {
         this.handlers.message?.(JSON.stringify(message));
     }
+    deliverError(error: unknown): void {
+        this.handlers.error?.(error);
+    }
     send(): void {}
     close(): void {}
 }
@@ -392,6 +395,38 @@ describe("RealtimeConnection message dispatch", () => {
 
         expect(received[RealtimeEvents.UNACCEPTED_TERMS_ERROR]).toEqual([payload]);
         expect(received[RealtimeEvents.ERROR]).toEqual([payload]);
+    });
+
+    // Node's EventEmitter throws on an unhandled "error" event, so a server
+    // error message with no ERROR listener must be logged instead of crashing
+    // the process.
+    it("logs a server error instead of throwing when no ERROR listener is attached", () => {
+        const consoleSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+        try {
+            const { socket, received } = listen([RealtimeEvents.COMMIT_THROTTLED]);
+            const payload = { message_type: "commit_throttled", error: "slow down" };
+
+            expect(() => socket.deliver(payload)).not.toThrow();
+
+            expect(received[RealtimeEvents.COMMIT_THROTTLED]).toEqual([payload]);
+            expect(consoleSpy).toHaveBeenCalledWith(payload);
+        } finally {
+            consoleSpy.mockRestore();
+        }
+    });
+
+    it("logs a socket error instead of throwing when no ERROR listener is attached", () => {
+        const consoleSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+        try {
+            const { socket } = listen([]);
+            const wsError = new Error("connect ECONNREFUSED");
+
+            expect(() => socket.deliverError(wsError)).not.toThrow();
+
+            expect(consoleSpy).toHaveBeenCalledWith(wsError);
+        } finally {
+            consoleSpy.mockRestore();
+        }
     });
 
 });
