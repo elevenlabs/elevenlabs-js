@@ -6,11 +6,11 @@ export type AgentWorkflowRequestModelNodesValue =
     | ElevenLabs.AgentWorkflowRequestModelNodesValue.End
     | ElevenLabs.AgentWorkflowRequestModelNodesValue.OverrideAgent
     | ElevenLabs.AgentWorkflowRequestModelNodesValue.PhoneNumber
+    | ElevenLabs.AgentWorkflowRequestModelNodesValue.Say
     | ElevenLabs.AgentWorkflowRequestModelNodesValue.StandaloneAgent
     | ElevenLabs.AgentWorkflowRequestModelNodesValue.Start
     | ElevenLabs.AgentWorkflowRequestModelNodesValue.StartProcedure
     | ElevenLabs.AgentWorkflowRequestModelNodesValue.Tool
-    | ElevenLabs.AgentWorkflowRequestModelNodesValue.Say
     | ElevenLabs.AgentWorkflowRequestModelNodesValue.UpdateState;
 
 export namespace AgentWorkflowRequestModelNodesValue {
@@ -24,6 +24,10 @@ export namespace AgentWorkflowRequestModelNodesValue {
 
     export interface PhoneNumber extends ElevenLabs.WorkflowPhoneNumberNodeModelInput {
         type: "phone_number";
+    }
+
+    export interface Say extends ElevenLabs.WorkflowSayNodeModelInput {
+        type: "say";
     }
 
     export interface StandaloneAgent extends ElevenLabs.WorkflowStandaloneAgentNodeModelInput {
@@ -40,10 +44,6 @@ export namespace AgentWorkflowRequestModelNodesValue {
 
     export interface Tool extends ElevenLabs.WorkflowToolNodeModelInput {
         type: "tool";
-    }
-
-    export interface Say extends ElevenLabs.WorkflowSayNodeModelInput {
-        type: "say";
     }
 
     export interface UpdateState extends ElevenLabs.WorkflowUpdateStateNodeModelInput {

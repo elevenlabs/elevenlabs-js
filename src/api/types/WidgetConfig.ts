@@ -99,6 +99,8 @@ export interface WidgetConfig {
     mobileFullscreen?: boolean;
     /** Whether voice call transcripts are revealed as the agent speaks */
     transcriptSpeechSyncEnabled?: boolean;
+    /** Whether the widget floats over a corner of the page or opens as a full-height side panel */
+    layout?: ElevenLabs.WidgetLayout;
     /** Whether to show the language selector */
     languageSelector?: boolean;
     /** Whether the widget can switch to text only mode */

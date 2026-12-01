@@ -10,6 +10,7 @@ export const ResellerWorkspacesResponse: core.serialization.ObjectSchema<
     ElevenLabs.ResellerWorkspacesResponse
 > = core.serialization.object({
     workspaces: core.serialization.list(ResellerWorkspaceSummary),
+    total: core.serialization.number(),
     nextCursor: core.serialization.property("next_cursor", core.serialization.string().optional()),
     hasMore: core.serialization.property("has_more", core.serialization.boolean().optional()),
 });
@@ -17,6 +18,7 @@ export const ResellerWorkspacesResponse: core.serialization.ObjectSchema<
 export declare namespace ResellerWorkspacesResponse {
     export interface Raw {
         workspaces: ResellerWorkspaceSummary.Raw[];
+        total: number;
         next_cursor?: string | null;
         has_more?: boolean | null;
     }

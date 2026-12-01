@@ -7,6 +7,7 @@ import { BytedanceSeedance2FastRequest } from "./BytedanceSeedance2FastRequest";
 import { BytedanceSeedance2MiniRequest } from "./BytedanceSeedance2MiniRequest";
 import { BytedanceSeedance2Request } from "./BytedanceSeedance2Request";
 import { BytedanceSeedance25Request } from "./BytedanceSeedance25Request";
+import { CreatifyAurora2Request } from "./CreatifyAurora2Request";
 import { CreatifyAuroraRequest } from "./CreatifyAuroraRequest";
 import { Veo31FastRequest } from "./Veo31FastRequest";
 import { Veo31Request } from "./Veo31Request";
@@ -21,6 +22,7 @@ export const VideoGenerationRequest: core.serialization.Schema<
         "bytedance-seedance-v2-mini": BytedanceSeedance2MiniRequest,
         "bytedance-seedance-v2.5": BytedanceSeedance25Request,
         "creatify-aurora": CreatifyAuroraRequest,
+        "creatify-aurora-2": CreatifyAurora2Request,
         "veo-3.1-fast-generate-001": Veo31FastRequest,
         "veo-3.1-generate-001": Veo31Request,
     })
@@ -36,6 +38,7 @@ export declare namespace VideoGenerationRequest {
         | VideoGenerationRequest.BytedanceSeedanceV2Mini
         | VideoGenerationRequest.BytedanceSeedanceV25
         | VideoGenerationRequest.CreatifyAurora
+        | VideoGenerationRequest.CreatifyAurora2
         | VideoGenerationRequest.Veo31FastGenerate001
         | VideoGenerationRequest.Veo31Generate001;
 
@@ -57,6 +60,10 @@ export declare namespace VideoGenerationRequest {
 
     export interface CreatifyAurora extends CreatifyAuroraRequest.Raw {
         model_id: "creatify-aurora";
+    }
+
+    export interface CreatifyAurora2 extends CreatifyAurora2Request.Raw {
+        model_id: "creatify-aurora-2";
     }
 
     export interface Veo31FastGenerate001 extends Veo31FastRequest.Raw {

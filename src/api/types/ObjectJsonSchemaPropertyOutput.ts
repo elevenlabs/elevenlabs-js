@@ -14,4 +14,6 @@ export interface ObjectJsonSchemaPropertyOutput {
     required?: string[];
     properties?: Record<string, ElevenLabs.ObjectJsonSchemaPropertyOutputPropertiesValue>;
     requiredConstraints?: ElevenLabs.RequiredConstraints;
+    /** Makes the object a map: the LLM may add keys beyond `properties`, and each of their values follows this schema, which the LLM must fill. Only for an LLM-provided nested object; ignored on a tool's top-level schema. */
+    additionalProperties?: ElevenLabs.ObjectJsonSchemaPropertyOutputAdditionalProperties;
 }

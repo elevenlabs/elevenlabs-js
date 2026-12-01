@@ -6,6 +6,7 @@
  *         pageSize: 1,
  *         dependencyLimit: 1,
  *         search: "search",
+ *         includeDependencies: true,
  *         cursor: "cursor"
  *     }
  */
@@ -16,6 +17,8 @@ export interface SecretsListRequest {
     dependencyLimit?: number;
     /** If specified, returns only secrets whose names start with this string. */
     search?: string;
+    /** Whether to return the resources that use each secret. If false, used_by is empty and the list returns much faster for workspaces with many secrets. */
+    includeDependencies?: boolean;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string;
 }

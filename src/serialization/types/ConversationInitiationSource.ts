@@ -38,6 +38,7 @@ export const ConversationInitiationSource: core.serialization.Schema<
     "genesys_bot_connector",
     "subagent_tool",
     "agent_messages_api",
+    "websocket_api",
 ]);
 
 export declare namespace ConversationInitiationSource {
@@ -71,5 +72,6 @@ export declare namespace ConversationInitiationSource {
         | "template_preview"
         | "genesys_bot_connector"
         | "subagent_tool"
-        | "agent_messages_api";
+        | "agent_messages_api"
+        | "websocket_api";
 }

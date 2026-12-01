@@ -13,6 +13,8 @@ export * as phoneNumbers from "./phoneNumbers";
 export * from "./phoneNumbers/client/requests";
 export * as products from "./products";
 export * from "./products/client/requests";
+export * as pronunciationRules from "./pronunciationRules";
+export * from "./pronunciationRules/client/requests";
 export * as receptionists from "./receptionists";
 export * from "./receptionists/client/requests";
 export * as services from "./services";

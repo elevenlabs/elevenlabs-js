@@ -5,5 +5,6 @@ export const WorkspaceWebhookEventType = {
     SpeechToText: "speech_to_text",
     AgentQa: "agent_qa",
     Flows: "flows",
+    SupportTicket: "support_ticket",
 } as const;
 export type WorkspaceWebhookEventType = (typeof WorkspaceWebhookEventType)[keyof typeof WorkspaceWebhookEventType];

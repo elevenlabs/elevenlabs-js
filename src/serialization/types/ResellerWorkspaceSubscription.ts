@@ -10,6 +10,7 @@ export const ResellerWorkspaceSubscription: core.serialization.ObjectSchema<
     ElevenLabs.ResellerWorkspaceSubscription
 > = core.serialization.object({
     tierId: core.serialization.property("tier_id", core.serialization.string()),
+    subscriptionPriceUsd: core.serialization.property("subscription_price_usd", core.serialization.number().optional()),
     billingPeriod: core.serialization.property("billing_period", ResellerWorkspaceSubscriptionBillingPeriod.optional()),
     billingPeriodEndUnix: core.serialization.property("billing_period_end_unix", core.serialization.number()),
     cancelAtUnix: core.serialization.property("cancel_at_unix", core.serialization.number().optional()),
@@ -23,6 +24,7 @@ export const ResellerWorkspaceSubscription: core.serialization.ObjectSchema<
 export declare namespace ResellerWorkspaceSubscription {
     export interface Raw {
         tier_id: string;
+        subscription_price_usd?: number | null;
         billing_period?: ResellerWorkspaceSubscriptionBillingPeriod.Raw | null;
         billing_period_end_unix: number;
         cancel_at_unix?: number | null;

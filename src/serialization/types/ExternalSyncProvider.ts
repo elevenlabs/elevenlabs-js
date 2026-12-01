@@ -7,8 +7,8 @@ import type * as serializers from "../index";
 export const ExternalSyncProvider: core.serialization.Schema<
     serializers.ExternalSyncProvider.Raw,
     ElevenLabs.ExternalSyncProvider
-> = core.serialization.stringLiteral("google_drive");
+> = core.serialization.enum_(["google_drive", "sharepoint"]);
 
 export declare namespace ExternalSyncProvider {
-    export type Raw = "google_drive";
+    export type Raw = "google_drive" | "sharepoint";
 }

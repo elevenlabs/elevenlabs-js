@@ -6,7 +6,7 @@ import type * as ElevenLabs from "../../../../../../index";
  * @example
  *     {
  *         pageSize: 1,
- *         status: ["active"],
+ *         status: ["draft"],
  *         agentId: "agent_id",
  *         channel: "phone",
  *         mode: "voice",

@@ -116,6 +116,7 @@ describe("SpeechEngineClient", () => {
             conversation: {
                 text_only: true,
                 max_duration_seconds: 600,
+                max_duration_warning_seconds: 1,
                 client_events: ["audio", "interruption", "agent_response", "user_transcript"],
                 file_input: { enabled: true, max_files_in_memory: 1, max_files_per_conversation: 1 },
                 monitoring_enabled: true,
@@ -135,6 +136,11 @@ describe("SpeechEngineClient", () => {
                     enabled: true,
                     entities: ["name"],
                     excluded_data_collection_ids: ["excluded_data_collection_ids"],
+                },
+                user_memory: {
+                    enabled: true,
+                    scale: "minimal",
+                    identity_policy: { rules: [{ verification_method: "unverified" }] },
                 },
             },
             call_limits: { agent_concurrency_limit: -1, daily_limit: 100000, bursting_enabled: true },
@@ -243,6 +249,7 @@ describe("SpeechEngineClient", () => {
             conversation: {
                 textOnly: true,
                 maxDurationSeconds: 600,
+                maxDurationWarningSeconds: 1,
                 clientEvents: ["audio", "interruption", "agent_response", "user_transcript"],
                 fileInput: {
                     enabled: true,
@@ -275,6 +282,17 @@ describe("SpeechEngineClient", () => {
                     enabled: true,
                     entities: ["name"],
                     excludedDataCollectionIds: ["excluded_data_collection_ids"],
+                },
+                userMemory: {
+                    enabled: true,
+                    scale: "minimal",
+                    identityPolicy: {
+                        rules: [
+                            {
+                                verificationMethod: "unverified",
+                            },
+                        ],
+                    },
                 },
             },
             callLimits: {
@@ -364,6 +382,7 @@ describe("SpeechEngineClient", () => {
             conversation: {
                 text_only: true,
                 max_duration_seconds: 600,
+                max_duration_warning_seconds: 1,
                 client_events: ["audio", "interruption", "agent_response", "user_transcript"],
                 file_input: { enabled: true, max_files_in_memory: 1, max_files_per_conversation: 1 },
                 monitoring_enabled: true,
@@ -383,6 +402,11 @@ describe("SpeechEngineClient", () => {
                     enabled: true,
                     entities: ["name"],
                     excluded_data_collection_ids: ["excluded_data_collection_ids"],
+                },
+                user_memory: {
+                    enabled: true,
+                    scale: "minimal",
+                    identity_policy: { rules: [{ verification_method: "unverified" }] },
                 },
             },
             call_limits: { agent_concurrency_limit: -1, daily_limit: 100000, bursting_enabled: true },
@@ -486,6 +510,7 @@ describe("SpeechEngineClient", () => {
             conversation: {
                 textOnly: true,
                 maxDurationSeconds: 600,
+                maxDurationWarningSeconds: 1,
                 clientEvents: ["audio", "interruption", "agent_response", "user_transcript"],
                 fileInput: {
                     enabled: true,
@@ -518,6 +543,17 @@ describe("SpeechEngineClient", () => {
                     enabled: true,
                     entities: ["name"],
                     excludedDataCollectionIds: ["excluded_data_collection_ids"],
+                },
+                userMemory: {
+                    enabled: true,
+                    scale: "minimal",
+                    identityPolicy: {
+                        rules: [
+                            {
+                                verificationMethod: "unverified",
+                            },
+                        ],
+                    },
                 },
             },
             callLimits: {
@@ -622,6 +658,7 @@ describe("SpeechEngineClient", () => {
             conversation: {
                 text_only: true,
                 max_duration_seconds: 600,
+                max_duration_warning_seconds: 1,
                 client_events: ["audio", "interruption", "agent_response", "user_transcript"],
                 file_input: { enabled: true, max_files_in_memory: 1, max_files_per_conversation: 1 },
                 monitoring_enabled: true,
@@ -641,6 +678,11 @@ describe("SpeechEngineClient", () => {
                     enabled: true,
                     entities: ["name"],
                     excluded_data_collection_ids: ["excluded_data_collection_ids"],
+                },
+                user_memory: {
+                    enabled: true,
+                    scale: "minimal",
+                    identity_policy: { rules: [{ verification_method: "unverified" }] },
                 },
             },
             call_limits: { agent_concurrency_limit: -1, daily_limit: 100000, bursting_enabled: true },
@@ -745,6 +787,7 @@ describe("SpeechEngineClient", () => {
             conversation: {
                 textOnly: true,
                 maxDurationSeconds: 600,
+                maxDurationWarningSeconds: 1,
                 clientEvents: ["audio", "interruption", "agent_response", "user_transcript"],
                 fileInput: {
                     enabled: true,
@@ -777,6 +820,17 @@ describe("SpeechEngineClient", () => {
                     enabled: true,
                     entities: ["name"],
                     excludedDataCollectionIds: ["excluded_data_collection_ids"],
+                },
+                userMemory: {
+                    enabled: true,
+                    scale: "minimal",
+                    identityPolicy: {
+                        rules: [
+                            {
+                                verificationMethod: "unverified",
+                            },
+                        ],
+                    },
                 },
             },
             callLimits: {
@@ -866,6 +920,7 @@ describe("SpeechEngineClient", () => {
             conversation: {
                 text_only: true,
                 max_duration_seconds: 600,
+                max_duration_warning_seconds: 1,
                 client_events: ["audio", "interruption", "agent_response", "user_transcript"],
                 file_input: { enabled: true, max_files_in_memory: 1, max_files_per_conversation: 1 },
                 monitoring_enabled: true,
@@ -885,6 +940,11 @@ describe("SpeechEngineClient", () => {
                     enabled: true,
                     entities: ["name"],
                     excluded_data_collection_ids: ["excluded_data_collection_ids"],
+                },
+                user_memory: {
+                    enabled: true,
+                    scale: "minimal",
+                    identity_policy: { rules: [{ verification_method: "unverified" }] },
                 },
             },
             call_limits: { agent_concurrency_limit: -1, daily_limit: 100000, bursting_enabled: true },
@@ -988,6 +1048,7 @@ describe("SpeechEngineClient", () => {
             conversation: {
                 textOnly: true,
                 maxDurationSeconds: 600,
+                maxDurationWarningSeconds: 1,
                 clientEvents: ["audio", "interruption", "agent_response", "user_transcript"],
                 fileInput: {
                     enabled: true,
@@ -1020,6 +1081,17 @@ describe("SpeechEngineClient", () => {
                     enabled: true,
                     entities: ["name"],
                     excludedDataCollectionIds: ["excluded_data_collection_ids"],
+                },
+                userMemory: {
+                    enabled: true,
+                    scale: "minimal",
+                    identityPolicy: {
+                        rules: [
+                            {
+                                verificationMethod: "unverified",
+                            },
+                        ],
+                    },
                 },
             },
             callLimits: {

@@ -14,6 +14,7 @@ export const BodyUpdateAgentBranchV1ConvaiAgentsAgentIdBranchesBranchIdPatch: co
     isArchived: core.serialization.property("is_archived", core.serialization.boolean().optional()),
     protectionStatus: core.serialization.property("protection_status", BranchProtectionStatus.optional()),
     autoRebase: core.serialization.property("auto_rebase", core.serialization.boolean().optional()),
+    syncBranchId: core.serialization.property("sync_branch_id", core.serialization.string().optional()),
 });
 
 export declare namespace BodyUpdateAgentBranchV1ConvaiAgentsAgentIdBranchesBranchIdPatch {
@@ -23,5 +24,6 @@ export declare namespace BodyUpdateAgentBranchV1ConvaiAgentsAgentIdBranchesBranc
         is_archived?: boolean | null;
         protection_status?: BranchProtectionStatus.Raw | null;
         auto_rebase?: boolean | null;
+        sync_branch_id?: string | null;
     }
 }

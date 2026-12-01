@@ -11,6 +11,7 @@ export * as contentProvenance from "./contentProvenance";
 export * from "./contentProvenance/client/requests";
 export * as conversationalAi from "./conversationalAi";
 export * from "./conversationalAi/client/requests";
+export * as customerSupport from "./customerSupport";
 export * as dubbing from "./dubbing";
 export * from "./dubbing/client/requests";
 export * from "./dubbing/types";

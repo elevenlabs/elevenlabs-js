@@ -4,11 +4,16 @@ import type * as ElevenLabs from "../index";
 
 export type AsyncConversationMetadataPlatformMetadata =
     | ElevenLabs.AsyncConversationMetadataPlatformMetadata.PlainIntegration
+    | ElevenLabs.AsyncConversationMetadataPlatformMetadata.SlackIntegration
     | ElevenLabs.AsyncConversationMetadataPlatformMetadata.ZendeskIntegration;
 
 export namespace AsyncConversationMetadataPlatformMetadata {
     export interface PlainIntegration extends ElevenLabs.PlainPlatformMetadata {
         conversationInitiationSource: "plain_integration";
+    }
+
+    export interface SlackIntegration extends ElevenLabs.SlackPlatformMetadata {
+        conversationInitiationSource: "slack_integration";
     }
 
     export interface ZendeskIntegration extends ElevenLabs.ZendeskPlatformMetadata {

@@ -58,6 +58,7 @@ describe("TranscriptsClient", () => {
             entities: [{ text: "text", entity_type: "entity_type", start_char: 1, end_char: 1 }],
             audio_duration_secs: 1.1,
             edited_transcript: { kind: "error", error_type: "edit_failed", message: "message" },
+            speaker_names: { key: "value" },
         };
 
         server
@@ -147,6 +148,9 @@ describe("TranscriptsClient", () => {
                 kind: "error",
                 errorType: "edit_failed",
                 message: "message",
+            },
+            speakerNames: {
+                key: "value",
             },
         });
     });

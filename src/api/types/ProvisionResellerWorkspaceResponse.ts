@@ -15,7 +15,11 @@ export interface ProvisionResellerWorkspaceResponse {
     chargeCustomer?: boolean;
     /** A charge for this workspace is unpaid. Assigning or changing a tier is refused until it clears, so surface it rather than letting it fail. */
     hasPaymentIssue?: boolean;
+    /** The customer's main contact: the email of the workspace's earliest admin that is a person. None until someone invited as admin joins. */
+    ownerEmail?: string;
     /** When onboarding finished. Until then the onboarding wizard may replace or remove the workspace's business data. */
     onboardingCompletedAtUnix?: number;
+    /** Your own key-value pairs for the workspace. */
+    metadata?: Record<string, string>;
     memberResults?: ElevenLabs.TeamInviteResult[];
 }

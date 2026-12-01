@@ -8,6 +8,7 @@ export type VideoGenerationRequest =
     | ElevenLabs.VideoGenerationRequest.BytedanceSeedanceV2Mini
     | ElevenLabs.VideoGenerationRequest.BytedanceSeedanceV25
     | ElevenLabs.VideoGenerationRequest.CreatifyAurora
+    | ElevenLabs.VideoGenerationRequest.CreatifyAurora2
     | ElevenLabs.VideoGenerationRequest.Veo31FastGenerate001
     | ElevenLabs.VideoGenerationRequest.Veo31Generate001;
 
@@ -30,6 +31,10 @@ export namespace VideoGenerationRequest {
 
     export interface CreatifyAurora extends ElevenLabs.CreatifyAuroraRequest {
         modelId: "creatify-aurora";
+    }
+
+    export interface CreatifyAurora2 extends ElevenLabs.CreatifyAurora2Request {
+        modelId: "creatify-aurora-2";
     }
 
     export interface Veo31FastGenerate001 extends ElevenLabs.Veo31FastRequest {

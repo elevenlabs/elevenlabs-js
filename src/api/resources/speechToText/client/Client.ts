@@ -200,6 +200,10 @@ export class SpeechToTextClient {
             _body.append("detect_speaker_roles", request.detectSpeakerRoles?.toString());
         }
 
+        if (request.inferSpeakerNames != null) {
+            _body.append("infer_speaker_names", request.inferSpeakerNames?.toString());
+        }
+
         if (request.entityRedaction != null) {
             if (Array.isArray(request.entityRedaction))
                 for (const _item of request.entityRedaction) {

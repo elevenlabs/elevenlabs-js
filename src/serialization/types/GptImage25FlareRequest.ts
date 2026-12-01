@@ -4,6 +4,7 @@ import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
 import { GptImage25FlareRequestAspectRatio } from "./GptImage25FlareRequestAspectRatio";
+import { GptImage25FlareRequestBackground } from "./GptImage25FlareRequestBackground";
 import { GptImage25FlareRequestQuality } from "./GptImage25FlareRequestQuality";
 import { GptImage25FlareRequestResolution } from "./GptImage25FlareRequestResolution";
 import { ImageReference } from "./ImageReference";
@@ -20,6 +21,7 @@ export const GptImage25FlareRequest: core.serialization.ObjectSchema<
     quality: GptImage25FlareRequestQuality.optional(),
     aspectRatio: core.serialization.property("aspect_ratio", GptImage25FlareRequestAspectRatio.optional()),
     resolution: GptImage25FlareRequestResolution.optional(),
+    background: GptImage25FlareRequestBackground.optional(),
 });
 
 export declare namespace GptImage25FlareRequest {
@@ -31,5 +33,6 @@ export declare namespace GptImage25FlareRequest {
         quality?: GptImage25FlareRequestQuality.Raw | null;
         aspect_ratio?: GptImage25FlareRequestAspectRatio.Raw | null;
         resolution?: GptImage25FlareRequestResolution.Raw | null;
+        background?: GptImage25FlareRequestBackground.Raw | null;
     }
 }

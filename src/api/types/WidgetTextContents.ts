@@ -9,8 +9,12 @@ export interface WidgetTextContents {
     startChat?: string;
     /** Text and ARIA label for the new call button. Displayed when the caller already finished at least one call in order ot start the next one. */
     newCall?: string;
+    /** Text and ARIA label for the button that resumes the conversation. */
+    resumeCall?: string;
     /** Text and ARIA label for the end call button. */
     endCall?: string;
+    /** Text and ARIA label for the end chat button. */
+    endChat?: string;
     /** ARIA label for the mute microphone button. */
     muteMicrophone?: string;
     /** ARIA label for the change language dropdown. */
@@ -19,18 +23,40 @@ export interface WidgetTextContents {
     collapse?: string;
     /** ARIA label for the expand button. */
     expand?: string;
+    /** ARIA label for the header button that expands the widget. */
+    expandWidget?: string;
+    /** ARIA label for the header button that collapses the widget back to its compact size. */
+    collapseWidget?: string;
+    /** ARIA label for the button that hides a dismissible widget. */
+    dismiss?: string;
+    /** ARIA label for the launcher button that reopens a dismissed widget. */
+    openChat?: string;
     /** Text displayed when the user copies a value using the copy button. */
     copied?: string;
     /** Text and ARIA label for the accept terms button. */
     acceptTerms?: string;
     /** Text and ARIA label for the cancel terms button. */
     dismissTerms?: string;
+    /** Title displayed in the confirmation dialog before ending a chat. */
+    endChatConfirmationTitle?: string;
+    /** Description displayed in the confirmation dialog before ending a chat. */
+    endChatConfirmationDescription?: string;
+    /** Title displayed in the confirmation dialog before ending a call. */
+    endCallConfirmationTitle?: string;
+    /** Description displayed in the confirmation dialog before ending a call. */
+    endCallConfirmationDescription?: string;
+    /** Text and ARIA label for the button that confirms ending a call. */
+    endCallConfirm?: string;
+    /** Text and ARIA label for the button that cancels ending a chat or call. */
+    cancelEndConfirmation?: string;
     /** Status displayed when the agent is listening. */
     listeningStatus?: string;
     /** Status displayed when the agent is speaking. */
     speakingStatus?: string;
     /** Status displayed when the agent is connecting. */
     connectingStatus?: string;
+    /** Status displayed when the agent is reconnecting. */
+    reconnectingStatus?: string;
     /** Status displayed when the agent is chatting (text only) */
     chattingStatus?: string;
     /** Status displayed while waiting in the queue for an available agent. */
@@ -77,6 +103,10 @@ export interface WidgetTextContents {
     textMode?: string;
     /** Text and ARIA label for the switch to voice mode button. */
     voiceMode?: string;
+    /** Label for the voice option in the conversation mode toggle. */
+    voiceModeLabel?: string;
+    /** Label for the text option in the conversation mode toggle. */
+    textModeLabel?: string;
     /** Toast notification displayed when switching to text mode. */
     switchedToTextMode?: string;
     /** Toast notification displayed when switching to voice mode. */
@@ -107,6 +137,16 @@ export interface WidgetTextContents {
     fileLimitReached?: string;
     /** Status text displayed while the agent is typing. */
     typingIndicator?: string;
+    /** Status text displayed while the agent is thinking. */
+    thinkingStatus?: string;
     /** Fallback message displayed when rich content cannot be rendered. */
     richContentUnavailable?: string;
+    /** ARIA label for the previous button in a rich content carousel. */
+    carouselPrevious?: string;
+    /** ARIA label for the next button in a rich content carousel. */
+    carouselNext?: string;
+    /** Label for the button that scrolls to one new message. */
+    newMessage?: string;
+    /** Label for the button that scrolls to new messages. Keep the count placeholder from the default, which is replaced with the number of messages. */
+    newMessages?: string;
 }

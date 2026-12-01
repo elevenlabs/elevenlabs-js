@@ -61,7 +61,7 @@ export class OutboundCampaignsClient {
      * @example
      *     await client.conversationalAi.outboundCampaigns.list({
      *         pageSize: 1,
-     *         status: ["active"],
+     *         status: ["draft"],
      *         agentId: "agent_id",
      *         channel: "phone",
      *         mode: "voice",

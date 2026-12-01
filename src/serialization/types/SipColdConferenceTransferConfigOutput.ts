@@ -3,12 +3,17 @@
 import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
+import { SipColdConferenceTransferConfigOutputCustomSipHeadersItem } from "./SipColdConferenceTransferConfigOutputCustomSipHeadersItem";
 import { SipColdConferenceTransferConfigOutputTransferDestination } from "./SipColdConferenceTransferConfigOutputTransferDestination";
 
 export const SipColdConferenceTransferConfigOutput: core.serialization.ObjectSchema<
     serializers.SipColdConferenceTransferConfigOutput.Raw,
     ElevenLabs.SipColdConferenceTransferConfigOutput
 > = core.serialization.object({
+    customSipHeaders: core.serialization.property(
+        "custom_sip_headers",
+        core.serialization.list(SipColdConferenceTransferConfigOutputCustomSipHeadersItem),
+    ),
     transferDestination: core.serialization.property(
         "transfer_destination",
         SipColdConferenceTransferConfigOutputTransferDestination,
@@ -17,6 +22,7 @@ export const SipColdConferenceTransferConfigOutput: core.serialization.ObjectSch
 
 export declare namespace SipColdConferenceTransferConfigOutput {
     export interface Raw {
+        custom_sip_headers: SipColdConferenceTransferConfigOutputCustomSipHeadersItem.Raw[];
         transfer_destination: SipColdConferenceTransferConfigOutputTransferDestination.Raw;
     }
 }

@@ -1,0 +1,1 @@
+export { UpdateProcedureVisibilityRequestModel } from "./UpdateProcedureVisibilityRequestModel";

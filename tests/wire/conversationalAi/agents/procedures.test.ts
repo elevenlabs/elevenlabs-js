@@ -16,13 +16,14 @@ describe("ProceduresClient", () => {
                     name: "Customer Support Procedure",
                     type: "free_form",
                     trigger: "When the customer asks for support",
-                    has_draft: false,
                     referenced_tool_ids: ["tool_123"],
                     referenced_kb_ids: ["kb_123"],
                     referenced_procedure_ids: ["agtprc_other"],
                     referenced_dynamic_variables: ["customer_id"],
                     written_dynamic_variables: ["written_dynamic_variables"],
                     folder_parent_id: "folder_parent_id",
+                    visibility: { expression: { type: "and_operator", children: [] } },
+                    has_draft: false,
                 },
             ],
         };
@@ -52,13 +53,19 @@ describe("ProceduresClient", () => {
                     name: "Customer Support Procedure",
                     type: "free_form",
                     trigger: "When the customer asks for support",
-                    hasDraft: false,
                     referencedToolIds: ["tool_123"],
                     referencedKbIds: ["kb_123"],
                     referencedProcedureIds: ["agtprc_other"],
                     referencedDynamicVariables: ["customer_id"],
                     writtenDynamicVariables: ["written_dynamic_variables"],
                     folderParentId: "folder_parent_id",
+                    visibility: {
+                        expression: {
+                            type: "and_operator",
+                            children: [],
+                        },
+                    },
+                    hasDraft: false,
                 },
             ],
         });
@@ -189,6 +196,7 @@ describe("ProceduresClient", () => {
             type: "free_form",
             trigger: "When the customer asks for support",
             folder_parent_id: "folder_parent_id",
+            visibility: { expression: { type: "and_operator", children: [] } },
         };
 
         server
@@ -218,6 +226,12 @@ describe("ProceduresClient", () => {
             type: "free_form",
             trigger: "When the customer asks for support",
             folderParentId: "folder_parent_id",
+            visibility: {
+                expression: {
+                    type: "and_operator",
+                    children: [],
+                },
+            },
         });
     });
 
@@ -244,6 +258,52 @@ describe("ProceduresClient", () => {
         );
         expect(response).toEqual({
             key: "value",
+        });
+    });
+
+    test("update_visibility", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+        const rawRequestBody = {};
+        const rawResponseBody = {
+            procedure_id: "agtprc_6qbpwdq8n01bxhk44bgjy6f10ck3",
+            name: "Customer Support Procedure",
+            content: "# Customer Support Procedure\n\n1. Greet the customer...",
+            type: "free_form",
+            trigger: "When the customer asks for support",
+            folder_parent_id: "folder_parent_id",
+            visibility: { expression: { type: "and_operator", children: [] } },
+        };
+
+        server
+            .mockEndpoint()
+            .patch(
+                "/v1/convai/agents/agent_3701k3ttaq12ewp8b7qv5rfyszkz/branches/agtbranch_0901k4aafjxxfxt93gd841r7tv5t/procedures/agtprc_6qbpwdq8n01bxhk44bgjy6f10ck3/visibility",
+            )
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.conversationalAi.agents.procedures.updateVisibility(
+            "agent_3701k3ttaq12ewp8b7qv5rfyszkz",
+            "agtbranch_0901k4aafjxxfxt93gd841r7tv5t",
+            "agtprc_6qbpwdq8n01bxhk44bgjy6f10ck3",
+        );
+        expect(response).toEqual({
+            procedureId: "agtprc_6qbpwdq8n01bxhk44bgjy6f10ck3",
+            name: "Customer Support Procedure",
+            content: "# Customer Support Procedure\n\n1. Greet the customer...",
+            type: "free_form",
+            trigger: "When the customer asks for support",
+            folderParentId: "folder_parent_id",
+            visibility: {
+                expression: {
+                    type: "and_operator",
+                    children: [],
+                },
+            },
         });
     });
 });

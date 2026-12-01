@@ -24,6 +24,7 @@ describe("SettingsClient", () => {
             rag_retention_period_days: 1,
             conversation_embedding_retention_days: 1,
             default_livekit_stack: "standard",
+            user_memory: { retention_days: 1 },
         };
 
         server
@@ -53,6 +54,9 @@ describe("SettingsClient", () => {
             ragRetentionPeriodDays: 1,
             conversationEmbeddingRetentionDays: 1,
             defaultLivekitStack: "standard",
+            userMemory: {
+                retentionDays: 1,
+            },
         });
     });
 
@@ -76,6 +80,7 @@ describe("SettingsClient", () => {
             rag_retention_period_days: 1,
             conversation_embedding_retention_days: 1,
             default_livekit_stack: "standard",
+            user_memory: { retention_days: 1 },
         };
 
         server
@@ -106,6 +111,9 @@ describe("SettingsClient", () => {
             ragRetentionPeriodDays: 1,
             conversationEmbeddingRetentionDays: 1,
             defaultLivekitStack: "standard",
+            userMemory: {
+                retentionDays: 1,
+            },
         });
     });
 });

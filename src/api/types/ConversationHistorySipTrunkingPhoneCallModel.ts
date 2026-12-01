@@ -10,5 +10,6 @@ export interface ConversationHistorySipTrunkingPhoneCallModel {
     callResult?: ElevenLabs.CallResult;
     callId?: string;
     callSid: string;
+    conferenceTransferSipCallId?: string;
     sipHeaderDynamicVariables?: Record<string, string>;
 }

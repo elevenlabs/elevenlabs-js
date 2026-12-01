@@ -24,6 +24,7 @@ export const ClientEvent = {
     DtmfRequest: "dtmf_request",
     AgentResponseComplete: "agent_response_complete",
     ContextUsage: "context_usage",
+    AgentSpeaker: "agent_speaker",
     InternalTurnProbability: "internal_turn_probability",
     InternalTentativeAgentResponse: "internal_tentative_agent_response",
 } as const;

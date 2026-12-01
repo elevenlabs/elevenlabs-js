@@ -20,4 +20,6 @@ export interface GptImage25SunburstRequest {
     aspectRatio?: ElevenLabs.GptImage25SunburstRequestAspectRatio;
     /** The resolution of the output image. */
     resolution?: ElevenLabs.GptImage25SunburstRequestResolution;
+    /** The background of the output image. With `auto`, the model picks the background that suits the image. */
+    background?: ElevenLabs.GptImage25SunburstRequestBackground;
 }

@@ -10,6 +10,7 @@ import { KnowledgeSourcesClient } from "../resources/knowledgeSources/client/Cli
 import { LocationsClient } from "../resources/locations/client/Client";
 import { PhoneNumbersClient } from "../resources/phoneNumbers/client/Client";
 import { ProductsClient } from "../resources/products/client/Client";
+import { PronunciationRulesClient } from "../resources/pronunciationRules/client/Client";
 import { ReceptionistsClient } from "../resources/receptionists/client/Client";
 import { ServicesClient } from "../resources/services/client/Client";
 import { StaffClient } from "../resources/staff/client/Client";
@@ -29,6 +30,7 @@ export class ReceptionClient {
     protected _products: ProductsClient | undefined;
     protected _staff: StaffClient | undefined;
     protected _receptionists: ReceptionistsClient | undefined;
+    protected _pronunciationRules: PronunciationRulesClient | undefined;
     protected _phoneNumbers: PhoneNumbersClient | undefined;
     protected _holidays: HolidaysClient | undefined;
     protected _locations: LocationsClient | undefined;
@@ -62,6 +64,10 @@ export class ReceptionClient {
 
     public get receptionists(): ReceptionistsClient {
         return (this._receptionists ??= new ReceptionistsClient(this._options));
+    }
+
+    public get pronunciationRules(): PronunciationRulesClient {
+        return (this._pronunciationRules ??= new PronunciationRulesClient(this._options));
     }
 
     public get phoneNumbers(): PhoneNumbersClient {

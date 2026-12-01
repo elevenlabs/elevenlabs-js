@@ -9,11 +9,13 @@ export const BranchSyncStatus: core.serialization.ObjectSchema<
     serializers.BranchSyncStatus.Raw,
     ElevenLabs.BranchSyncStatus
 > = core.serialization.object({
+    branchId: core.serialization.property("branch_id", core.serialization.string()),
     lastAttempt: core.serialization.property("last_attempt", AutoRebaseAttempt.optional()),
 });
 
 export declare namespace BranchSyncStatus {
     export interface Raw {
+        branch_id: string;
         last_attempt?: AutoRebaseAttempt.Raw | null;
     }
 }

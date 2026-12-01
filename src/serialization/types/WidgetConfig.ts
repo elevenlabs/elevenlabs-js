@@ -11,6 +11,7 @@ import { WidgetEndFeedbackConfig } from "./WidgetEndFeedbackConfig";
 import { WidgetExpandable } from "./WidgetExpandable";
 import { WidgetFeedbackMode } from "./WidgetFeedbackMode";
 import { WidgetLanguagePreset } from "./WidgetLanguagePreset";
+import { WidgetLayout } from "./WidgetLayout";
 import { WidgetPlacement } from "./WidgetPlacement";
 import { WidgetStyles } from "./WidgetStyles";
 import { WidgetTextContents } from "./WidgetTextContents";
@@ -95,6 +96,7 @@ export const WidgetConfig: core.serialization.ObjectSchema<serializers.WidgetCon
             "transcript_speech_sync_enabled",
             core.serialization.boolean().optional(),
         ),
+        layout: WidgetLayout.optional(),
         languageSelector: core.serialization.property("language_selector", core.serialization.boolean().optional()),
         supportsTextOnly: core.serialization.property("supports_text_only", core.serialization.boolean().optional()),
         customAvatarPath: core.serialization.property("custom_avatar_path", core.serialization.string().optional()),
@@ -154,6 +156,7 @@ export declare namespace WidgetConfig {
         end_confirmation_enabled?: boolean | null;
         mobile_fullscreen?: boolean | null;
         transcript_speech_sync_enabled?: boolean | null;
+        layout?: WidgetLayout.Raw | null;
         language_selector?: boolean | null;
         supports_text_only?: boolean | null;
         custom_avatar_path?: string | null;

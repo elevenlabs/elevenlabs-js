@@ -29,6 +29,7 @@ export const ClientEvent: core.serialization.Schema<serializers.ClientEvent.Raw,
         "dtmf_request",
         "agent_response_complete",
         "context_usage",
+        "agent_speaker",
         "internal_turn_probability",
         "internal_tentative_agent_response",
     ]);
@@ -58,6 +59,7 @@ export declare namespace ClientEvent {
         | "dtmf_request"
         | "agent_response_complete"
         | "context_usage"
+        | "agent_speaker"
         | "internal_turn_probability"
         | "internal_tentative_agent_response";
 }

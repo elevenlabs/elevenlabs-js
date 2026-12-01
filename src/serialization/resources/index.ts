@@ -4,6 +4,7 @@ export * as audioNative from "./audioNative";
 export * from "./audioNative/client/requests";
 export * from "./audioNative/types";
 export * as conversationalAi from "./conversationalAi";
+export * as customerSupport from "./customerSupport";
 export * as dubbing from "./dubbing";
 export * from "./dubbing/types";
 export * as environments from "./environments";

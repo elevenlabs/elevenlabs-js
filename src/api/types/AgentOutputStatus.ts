@@ -6,5 +6,6 @@ export const AgentOutputStatus = {
     RequiresAction: "requires_action",
     Failed: "failed",
     TimedOut: "timed_out",
+    Interrupted: "interrupted",
 } as const;
 export type AgentOutputStatus = (typeof AgentOutputStatus)[keyof typeof AgentOutputStatus];

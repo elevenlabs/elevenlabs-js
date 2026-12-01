@@ -4,6 +4,7 @@ import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
 import { ProcedureType } from "./ProcedureType";
+import { ProcedureVisibilityOutput } from "./ProcedureVisibilityOutput";
 
 export const ProcedureDraftResponseModel: core.serialization.ObjectSchema<
     serializers.ProcedureDraftResponseModel.Raw,
@@ -12,9 +13,10 @@ export const ProcedureDraftResponseModel: core.serialization.ObjectSchema<
     procedureId: core.serialization.property("procedure_id", core.serialization.string()),
     name: core.serialization.string(),
     content: core.serialization.string(),
-    type: ProcedureType.optional(),
+    type: ProcedureType,
     trigger: core.serialization.string().optional(),
     folderParentId: core.serialization.property("folder_parent_id", core.serialization.string().optional()),
+    visibility: ProcedureVisibilityOutput.optional(),
 });
 
 export declare namespace ProcedureDraftResponseModel {
@@ -22,8 +24,9 @@ export declare namespace ProcedureDraftResponseModel {
         procedure_id: string;
         name: string;
         content: string;
-        type?: ProcedureType.Raw | null;
+        type: ProcedureType.Raw;
         trigger?: string | null;
         folder_parent_id?: string | null;
+        visibility?: ProcedureVisibilityOutput.Raw | null;
     }
 }

@@ -11,6 +11,10 @@ export const TransferToNumberResultErrorModel: core.serialization.ObjectSchema<
     status: core.serialization.stringLiteral("error").optional(),
     error: core.serialization.string(),
     details: core.serialization.string().optional(),
+    conferenceTransferSipCallId: core.serialization.property(
+        "conference_transfer_sip_call_id",
+        core.serialization.string().optional(),
+    ),
 });
 
 export declare namespace TransferToNumberResultErrorModel {
@@ -18,5 +22,6 @@ export declare namespace TransferToNumberResultErrorModel {
         status?: "error" | null;
         error: string;
         details?: string | null;
+        conference_transfer_sip_call_id?: string | null;
     }
 }

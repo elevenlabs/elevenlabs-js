@@ -21,6 +21,7 @@ describe("BranchesClient", () => {
                     is_archived: true,
                     protection_status: "writer_perms_required",
                     auto_rebase: true,
+                    sync_status: { branch_id: "branch_id" },
                     access_info: {
                         is_creator: true,
                         creator_name: "John Doe",
@@ -30,6 +31,7 @@ describe("BranchesClient", () => {
                     },
                     current_live_percentage: 1.1,
                     parent_branch_id: "parent_branch_id",
+                    base_branch_id: "base_branch_id",
                     draft_exists: true,
                     draft_created_at: 1,
                     draft_is_behind_tip: true,
@@ -52,6 +54,7 @@ describe("BranchesClient", () => {
         const response = await client.conversationalAi.agents.branches.list("agent_3701k3ttaq12ewp8b7qv5rfyszkz", {
             includeArchived: true,
             limit: 1,
+            page: 1,
             includeCommitStatus: true,
         });
         expect(response).toEqual({
@@ -71,6 +74,9 @@ describe("BranchesClient", () => {
                     isArchived: true,
                     protectionStatus: "writer_perms_required",
                     autoRebase: true,
+                    syncStatus: {
+                        branchId: "branch_id",
+                    },
                     accessInfo: {
                         isCreator: true,
                         creatorName: "John Doe",
@@ -80,6 +86,7 @@ describe("BranchesClient", () => {
                     },
                     currentLivePercentage: 1.1,
                     parentBranchId: "parent_branch_id",
+                    baseBranchId: "base_branch_id",
                     draftExists: true,
                     draftCreatedAt: 1,
                     draftIsBehindTip: true,
@@ -132,7 +139,7 @@ describe("BranchesClient", () => {
             is_archived: true,
             protection_status: "writer_perms_required",
             auto_rebase: true,
-            sync_status: { last_attempt: { outcome: "succeeded", attempted_at: 1 } },
+            sync_status: { branch_id: "branch_id", last_attempt: { outcome: "succeeded", attempted_at: 1 } },
             access_info: {
                 is_creator: true,
                 creator_name: "John Doe",
@@ -195,6 +202,7 @@ describe("BranchesClient", () => {
             protectionStatus: "writer_perms_required",
             autoRebase: true,
             syncStatus: {
+                branchId: "branch_id",
                 lastAttempt: {
                     outcome: "succeeded",
                     attemptedAt: 1,
@@ -257,7 +265,7 @@ describe("BranchesClient", () => {
             is_archived: true,
             protection_status: "writer_perms_required",
             auto_rebase: true,
-            sync_status: { last_attempt: { outcome: "succeeded", attempted_at: 1 } },
+            sync_status: { branch_id: "branch_id", last_attempt: { outcome: "succeeded", attempted_at: 1 } },
             access_info: {
                 is_creator: true,
                 creator_name: "John Doe",
@@ -323,6 +331,7 @@ describe("BranchesClient", () => {
             protectionStatus: "writer_perms_required",
             autoRebase: true,
             syncStatus: {
+                branchId: "branch_id",
                 lastAttempt: {
                     outcome: "succeeded",
                     attemptedAt: 1,
@@ -381,7 +390,7 @@ describe("BranchesClient", () => {
             conversation_config: {
                 asr: {
                     quality: "high",
-                    provider: "scribe_realtime",
+                    provider: "scribe_v3_live",
                     user_input_audio_format: "pcm_16000",
                     keywords: ["hello", "world"],
                 },
@@ -422,6 +431,7 @@ describe("BranchesClient", () => {
                 conversation: {
                     text_only: true,
                     max_duration_seconds: 600,
+                    max_duration_warning_seconds: 1,
                     client_events: ["audio", "interruption"],
                     monitoring_enabled: true,
                     monitoring_events: ["conversation_initiation_metadata"],
@@ -464,6 +474,17 @@ describe("BranchesClient", () => {
                     hinglish_mode: true,
                     disable_first_message_interruptions: false,
                     max_conversation_duration_message: "max_conversation_duration_message",
+                    subagent_config: {
+                        agents: [
+                            {
+                                agent_id: "agent_id",
+                                description: "description",
+                                parameters: {
+                                    additional_properties: { type: "string", description: "A user-provided message" },
+                                },
+                            },
+                        ],
+                    },
                     prompt: {
                         prompt: "You are a helpful assistant that can answer questions about the topic of the conversation.",
                         llm: "gemini-2.0-flash-001",
@@ -643,6 +664,7 @@ describe("BranchesClient", () => {
                     end_confirmation_enabled: true,
                     mobile_fullscreen: true,
                     transcript_speech_sync_enabled: true,
+                    layout: "default",
                     language_selector: false,
                     supports_text_only: true,
                     custom_avatar_path: "https://example.com/avatar.png",
@@ -857,7 +879,7 @@ describe("BranchesClient", () => {
                         conversation_config: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 user_input_audio_format: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -1064,7 +1086,7 @@ describe("BranchesClient", () => {
                         conversation_config: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 user_input_audio_format: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -1272,7 +1294,7 @@ describe("BranchesClient", () => {
                         conversation_config: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 user_input_audio_format: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -1551,6 +1573,7 @@ describe("BranchesClient", () => {
                     referenced_dynamic_variables: ["customer_id"],
                     written_dynamic_variables: ["written_dynamic_variables"],
                     folder_parent_id: "folder_parent_id",
+                    visibility: { expression: { type: "and_operator", children: [] } },
                 },
             },
             default_hold_audio_url: "default_hold_audio_url",
@@ -1597,7 +1620,7 @@ describe("BranchesClient", () => {
             conversationConfig: {
                 asr: {
                     quality: "high",
-                    provider: "scribe_realtime",
+                    provider: "scribe_v3_live",
                     userInputAudioFormat: "pcm_16000",
                     keywords: ["hello", "world"],
                 },
@@ -1658,6 +1681,7 @@ describe("BranchesClient", () => {
                 conversation: {
                     textOnly: true,
                     maxDurationSeconds: 600,
+                    maxDurationWarningSeconds: 1,
                     clientEvents: ["audio", "interruption"],
                     monitoringEnabled: true,
                     monitoringEvents: ["conversation_initiation_metadata"],
@@ -1715,6 +1739,20 @@ describe("BranchesClient", () => {
                     hinglishMode: true,
                     disableFirstMessageInterruptions: false,
                     maxConversationDurationMessage: "max_conversation_duration_message",
+                    subagentConfig: {
+                        agents: [
+                            {
+                                agentId: "agent_id",
+                                description: "description",
+                                parameters: {
+                                    additionalProperties: {
+                                        type: "string",
+                                        description: "A user-provided message",
+                                    },
+                                },
+                            },
+                        ],
+                    },
                     prompt: {
                         prompt: "You are a helpful assistant that can answer questions about the topic of the conversation.",
                         llm: "gemini-2.0-flash-001",
@@ -1929,6 +1967,7 @@ describe("BranchesClient", () => {
                     endConfirmationEnabled: true,
                     mobileFullscreen: true,
                     transcriptSpeechSyncEnabled: true,
+                    layout: "default",
                     languageSelector: false,
                     supportsTextOnly: true,
                     customAvatarPath: "https://example.com/avatar.png",
@@ -2259,7 +2298,7 @@ describe("BranchesClient", () => {
                         conversationConfig: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 userInputAudioFormat: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -2502,7 +2541,7 @@ describe("BranchesClient", () => {
                         conversationConfig: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 userInputAudioFormat: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -2753,7 +2792,7 @@ describe("BranchesClient", () => {
                         conversationConfig: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 userInputAudioFormat: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -3094,6 +3133,12 @@ describe("BranchesClient", () => {
                     referencedDynamicVariables: ["customer_id"],
                     writtenDynamicVariables: ["written_dynamic_variables"],
                     folderParentId: "folder_parent_id",
+                    visibility: {
+                        expression: {
+                            type: "and_operator",
+                            children: [],
+                        },
+                    },
                 },
             },
             defaultHoldAudioUrl: "default_hold_audio_url",
@@ -3161,7 +3206,7 @@ describe("BranchesClient", () => {
             conversation_config: {
                 asr: {
                     quality: "high",
-                    provider: "scribe_realtime",
+                    provider: "scribe_v3_live",
                     user_input_audio_format: "pcm_16000",
                     keywords: ["hello", "world"],
                 },
@@ -3202,6 +3247,7 @@ describe("BranchesClient", () => {
                 conversation: {
                     text_only: true,
                     max_duration_seconds: 600,
+                    max_duration_warning_seconds: 1,
                     client_events: ["audio", "interruption"],
                     monitoring_enabled: true,
                     monitoring_events: ["conversation_initiation_metadata"],
@@ -3244,6 +3290,17 @@ describe("BranchesClient", () => {
                     hinglish_mode: true,
                     disable_first_message_interruptions: false,
                     max_conversation_duration_message: "max_conversation_duration_message",
+                    subagent_config: {
+                        agents: [
+                            {
+                                agent_id: "agent_id",
+                                description: "description",
+                                parameters: {
+                                    additional_properties: { type: "string", description: "A user-provided message" },
+                                },
+                            },
+                        ],
+                    },
                     prompt: {
                         prompt: "You are a helpful assistant that can answer questions about the topic of the conversation.",
                         llm: "gemini-2.0-flash-001",
@@ -3423,6 +3480,7 @@ describe("BranchesClient", () => {
                     end_confirmation_enabled: true,
                     mobile_fullscreen: true,
                     transcript_speech_sync_enabled: true,
+                    layout: "default",
                     language_selector: false,
                     supports_text_only: true,
                     custom_avatar_path: "https://example.com/avatar.png",
@@ -3637,7 +3695,7 @@ describe("BranchesClient", () => {
                         conversation_config: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 user_input_audio_format: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -3844,7 +3902,7 @@ describe("BranchesClient", () => {
                         conversation_config: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 user_input_audio_format: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -4052,7 +4110,7 @@ describe("BranchesClient", () => {
                         conversation_config: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 user_input_audio_format: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -4331,6 +4389,7 @@ describe("BranchesClient", () => {
                     referenced_dynamic_variables: ["customer_id"],
                     written_dynamic_variables: ["written_dynamic_variables"],
                     folder_parent_id: "folder_parent_id",
+                    visibility: { expression: { type: "and_operator", children: [] } },
                 },
             },
             default_hold_audio_url: "default_hold_audio_url",
@@ -4376,7 +4435,7 @@ describe("BranchesClient", () => {
             conversationConfig: {
                 asr: {
                     quality: "high",
-                    provider: "scribe_realtime",
+                    provider: "scribe_v3_live",
                     userInputAudioFormat: "pcm_16000",
                     keywords: ["hello", "world"],
                 },
@@ -4437,6 +4496,7 @@ describe("BranchesClient", () => {
                 conversation: {
                     textOnly: true,
                     maxDurationSeconds: 600,
+                    maxDurationWarningSeconds: 1,
                     clientEvents: ["audio", "interruption"],
                     monitoringEnabled: true,
                     monitoringEvents: ["conversation_initiation_metadata"],
@@ -4494,6 +4554,20 @@ describe("BranchesClient", () => {
                     hinglishMode: true,
                     disableFirstMessageInterruptions: false,
                     maxConversationDurationMessage: "max_conversation_duration_message",
+                    subagentConfig: {
+                        agents: [
+                            {
+                                agentId: "agent_id",
+                                description: "description",
+                                parameters: {
+                                    additionalProperties: {
+                                        type: "string",
+                                        description: "A user-provided message",
+                                    },
+                                },
+                            },
+                        ],
+                    },
                     prompt: {
                         prompt: "You are a helpful assistant that can answer questions about the topic of the conversation.",
                         llm: "gemini-2.0-flash-001",
@@ -4708,6 +4782,7 @@ describe("BranchesClient", () => {
                     endConfirmationEnabled: true,
                     mobileFullscreen: true,
                     transcriptSpeechSyncEnabled: true,
+                    layout: "default",
                     languageSelector: false,
                     supportsTextOnly: true,
                     customAvatarPath: "https://example.com/avatar.png",
@@ -5038,7 +5113,7 @@ describe("BranchesClient", () => {
                         conversationConfig: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 userInputAudioFormat: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -5281,7 +5356,7 @@ describe("BranchesClient", () => {
                         conversationConfig: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 userInputAudioFormat: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -5532,7 +5607,7 @@ describe("BranchesClient", () => {
                         conversationConfig: {
                             asr: {
                                 quality: "high",
-                                provider: "scribe_realtime",
+                                provider: "scribe_v3_live",
                                 userInputAudioFormat: "pcm_16000",
                                 keywords: ["hello", "world"],
                             },
@@ -5873,6 +5948,12 @@ describe("BranchesClient", () => {
                     referencedDynamicVariables: ["customer_id"],
                     writtenDynamicVariables: ["written_dynamic_variables"],
                     folderParentId: "folder_parent_id",
+                    visibility: {
+                        expression: {
+                            type: "and_operator",
+                            children: [],
+                        },
+                    },
                 },
             },
             defaultHoldAudioUrl: "default_hold_audio_url",

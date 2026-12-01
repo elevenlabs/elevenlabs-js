@@ -3,5 +3,6 @@
 export const TranscriptPlatformEvent = {
     UserTurnTimeout: "user_turn_timeout",
     SkipTurnWaitElapsed: "skip_turn_wait_elapsed",
+    TurnStopped: "turn_stopped",
 } as const;
 export type TranscriptPlatformEvent = (typeof TranscriptPlatformEvent)[keyof typeof TranscriptPlatformEvent];

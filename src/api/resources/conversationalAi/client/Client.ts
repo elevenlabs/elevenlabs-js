@@ -10,6 +10,7 @@ import * as errors from "../../../../errors/index";
 import * as serializers from "../../../../serialization/index";
 import * as ElevenLabs from "../../../index";
 import { AgentsClient } from "../resources/agents/client/Client";
+import { AgentsUsersClient } from "../resources/agentsUsers/client/Client";
 import { AnalysisItemsClient } from "../resources/analysisItems/client/Client";
 import { AnalyticsClient } from "../resources/analytics/client/Client";
 import { BatchCallsClient } from "../resources/batchCalls/client/Client";
@@ -30,6 +31,7 @@ import { TestsClient } from "../resources/tests/client/Client";
 import { ToolsClient } from "../resources/tools/client/Client";
 import { TriageTicketsClient } from "../resources/triageTickets/client/Client";
 import { TwilioClient } from "../resources/twilio/client/Client";
+import { UserMemoryClient } from "../resources/userMemory/client/Client";
 import { UsersClient } from "../resources/users/client/Client";
 import { WhatsappClient } from "../resources/whatsapp/client/Client";
 import { WhatsappAccountsClient } from "../resources/whatsappAccounts/client/Client";
@@ -63,6 +65,8 @@ export class ConversationalAiClient {
     protected _mcpServers: McpServersClient | undefined;
     protected _whatsappAccounts: WhatsappAccountsClient | undefined;
     protected _outboundCampaigns: OutboundCampaignsClient | undefined;
+    protected _userMemory: UserMemoryClient | undefined;
+    protected _agentsUsers: AgentsUsersClient | undefined;
     protected _realtime: RealtimeClient | undefined;
     protected _analytics: AnalyticsClient | undefined;
     protected _dashboard: DashboardClient | undefined;
@@ -153,6 +157,14 @@ export class ConversationalAiClient {
 
     public get outboundCampaigns(): OutboundCampaignsClient {
         return (this._outboundCampaigns ??= new OutboundCampaignsClient(this._options));
+    }
+
+    public get userMemory(): UserMemoryClient {
+        return (this._userMemory ??= new UserMemoryClient(this._options));
+    }
+
+    public get agentsUsers(): AgentsUsersClient {
+        return (this._agentsUsers ??= new AgentsUsersClient(this._options));
     }
 
     public get realtime(): RealtimeClient {

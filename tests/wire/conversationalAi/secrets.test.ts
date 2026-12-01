@@ -46,6 +46,7 @@ describe("SecretsClient", () => {
             pageSize: 1,
             dependencyLimit: 1,
             search: "search",
+            includeDependencies: true,
             cursor: "cursor",
         });
         expect(response).toEqual({

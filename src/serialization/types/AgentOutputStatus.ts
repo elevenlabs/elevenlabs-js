@@ -7,8 +7,8 @@ import type * as serializers from "../index";
 export const AgentOutputStatus: core.serialization.Schema<
     serializers.AgentOutputStatus.Raw,
     ElevenLabs.AgentOutputStatus
-> = core.serialization.enum_(["in_progress", "completed", "requires_action", "failed", "timed_out"]);
+> = core.serialization.enum_(["in_progress", "completed", "requires_action", "failed", "timed_out", "interrupted"]);
 
 export declare namespace AgentOutputStatus {
-    export type Raw = "in_progress" | "completed" | "requires_action" | "failed" | "timed_out";
+    export type Raw = "in_progress" | "completed" | "requires_action" | "failed" | "timed_out" | "interrupted";
 }

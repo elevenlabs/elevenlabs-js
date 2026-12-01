@@ -15,4 +15,6 @@ export interface PatchConvAiSettingsRequest {
     /** Days to retain conversation embeddings. None means use the system default (30 days). */
     conversationEmbeddingRetentionDays?: number;
     defaultLivekitStack?: ElevenLabs.LivekitStackType;
+    /** User memory policy applied to the memory of every agent in the workspace with user memories on. */
+    userMemory?: ElevenLabs.WorkspaceUserMemorySettings;
 }

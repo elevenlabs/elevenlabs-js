@@ -7,8 +7,8 @@ import type * as serializers from "../index";
 export const TranscriptPlatformEvent: core.serialization.Schema<
     serializers.TranscriptPlatformEvent.Raw,
     ElevenLabs.TranscriptPlatformEvent
-> = core.serialization.enum_(["user_turn_timeout", "skip_turn_wait_elapsed"]);
+> = core.serialization.enum_(["user_turn_timeout", "skip_turn_wait_elapsed", "turn_stopped"]);
 
 export declare namespace TranscriptPlatformEvent {
-    export type Raw = "user_turn_timeout" | "skip_turn_wait_elapsed";
+    export type Raw = "user_turn_timeout" | "skip_turn_wait_elapsed" | "turn_stopped";
 }

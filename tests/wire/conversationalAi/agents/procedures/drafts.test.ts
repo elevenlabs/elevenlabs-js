@@ -15,6 +15,7 @@ describe("DraftsClient", () => {
             type: "free_form",
             trigger: "When the customer asks for support",
             folder_parent_id: "folder_parent_id",
+            visibility: { expression: { type: "and_operator", children: [] } },
         };
 
         server
@@ -39,6 +40,12 @@ describe("DraftsClient", () => {
             type: "free_form",
             trigger: "When the customer asks for support",
             folderParentId: "folder_parent_id",
+            visibility: {
+                expression: {
+                    type: "and_operator",
+                    children: [],
+                },
+            },
         });
     });
 
@@ -79,6 +86,7 @@ describe("DraftsClient", () => {
             type: "free_form",
             trigger: "When the customer asks for support",
             folder_parent_id: "folder_parent_id",
+            visibility: { expression: { type: "and_operator", children: [] } },
         };
 
         server
@@ -109,6 +117,12 @@ describe("DraftsClient", () => {
             type: "free_form",
             trigger: "When the customer asks for support",
             folderParentId: "folder_parent_id",
+            visibility: {
+                expression: {
+                    type: "and_operator",
+                    children: [],
+                },
+            },
         });
     });
 });

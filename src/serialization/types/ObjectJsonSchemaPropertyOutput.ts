@@ -25,6 +25,10 @@ export const ObjectJsonSchemaPropertyOutput: core.serialization.ObjectSchema<
         )
         .optional(),
     requiredConstraints: core.serialization.property("required_constraints", RequiredConstraints.optional()),
+    additionalProperties: core.serialization.property(
+        "additional_properties",
+        core.serialization.lazy(() => serializers.ObjectJsonSchemaPropertyOutputAdditionalProperties).optional(),
+    ),
 });
 
 export declare namespace ObjectJsonSchemaPropertyOutput {
@@ -37,5 +41,6 @@ export declare namespace ObjectJsonSchemaPropertyOutput {
         required?: string[] | null;
         properties?: Record<string, serializers.ObjectJsonSchemaPropertyOutputPropertiesValue.Raw> | null;
         required_constraints?: RequiredConstraints.Raw | null;
+        additional_properties?: serializers.ObjectJsonSchemaPropertyOutputAdditionalProperties.Raw | null;
     }
 }

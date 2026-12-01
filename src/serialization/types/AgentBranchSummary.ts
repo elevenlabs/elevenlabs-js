@@ -27,6 +27,7 @@ export const AgentBranchSummary: core.serialization.ObjectSchema<
         core.serialization.number().optional(),
     ),
     parentBranchId: core.serialization.property("parent_branch_id", core.serialization.string().optional()),
+    baseBranchId: core.serialization.property("base_branch_id", core.serialization.string().optional()),
     draftExists: core.serialization.property("draft_exists", core.serialization.boolean().optional()),
     draftCreatedAt: core.serialization.property("draft_created_at", core.serialization.number().optional()),
     draftIsBehindTip: core.serialization.property("draft_is_behind_tip", core.serialization.boolean().optional()),
@@ -51,6 +52,7 @@ export declare namespace AgentBranchSummary {
         access_info?: ResourceAccessInfo.Raw | null;
         current_live_percentage?: number | null;
         parent_branch_id?: string | null;
+        base_branch_id?: string | null;
         draft_exists?: boolean | null;
         draft_created_at?: number | null;
         draft_is_behind_tip?: boolean | null;

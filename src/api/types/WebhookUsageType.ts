@@ -9,5 +9,6 @@ export const WebhookUsageType = {
     ConvAiAlerting: "ConvAI Alerting",
     Flows: "Flows",
     Dubbing: "Dubbing",
+    SupportTickets: "Support Tickets",
 } as const;
 export type WebhookUsageType = (typeof WebhookUsageType)[keyof typeof WebhookUsageType];

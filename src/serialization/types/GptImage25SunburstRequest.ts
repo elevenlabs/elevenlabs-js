@@ -4,6 +4,7 @@ import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
 import { GptImage25SunburstRequestAspectRatio } from "./GptImage25SunburstRequestAspectRatio";
+import { GptImage25SunburstRequestBackground } from "./GptImage25SunburstRequestBackground";
 import { GptImage25SunburstRequestQuality } from "./GptImage25SunburstRequestQuality";
 import { GptImage25SunburstRequestResolution } from "./GptImage25SunburstRequestResolution";
 import { ImageReference } from "./ImageReference";
@@ -20,6 +21,7 @@ export const GptImage25SunburstRequest: core.serialization.ObjectSchema<
     quality: GptImage25SunburstRequestQuality.optional(),
     aspectRatio: core.serialization.property("aspect_ratio", GptImage25SunburstRequestAspectRatio.optional()),
     resolution: GptImage25SunburstRequestResolution.optional(),
+    background: GptImage25SunburstRequestBackground.optional(),
 });
 
 export declare namespace GptImage25SunburstRequest {
@@ -31,5 +33,6 @@ export declare namespace GptImage25SunburstRequest {
         quality?: GptImage25SunburstRequestQuality.Raw | null;
         aspect_ratio?: GptImage25SunburstRequestAspectRatio.Raw | null;
         resolution?: GptImage25SunburstRequestResolution.Raw | null;
+        background?: GptImage25SunburstRequestBackground.Raw | null;
     }
 }

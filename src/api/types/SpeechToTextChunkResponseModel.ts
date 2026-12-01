@@ -26,4 +26,6 @@ export interface SpeechToTextChunkResponseModel {
     audioDurationSecs?: number;
     /** Result of the optional transcript edit: the edited text, or an error if it could not be produced. Absent when no edit was requested. On success, both `text` and `edited_text` hold the edited transcript; compare them with the top-level `text` to see what changed. */
     editedTranscript?: ElevenLabs.SpeechToTextChunkResponseModelEditedTranscript;
+    /** Names inferred for diarized speakers, keyed by speaker_id. Only set when infer_speaker_names is true. If several speakers get the same name, later ones get a ' (2)', ' (3)', ... suffix. */
+    speakerNames?: Record<string, string | undefined>;
 }

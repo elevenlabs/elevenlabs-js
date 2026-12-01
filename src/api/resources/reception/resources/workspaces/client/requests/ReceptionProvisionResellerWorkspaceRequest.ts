@@ -22,6 +22,8 @@ export interface ReceptionProvisionResellerWorkspaceRequest {
     members?: ElevenLabs.TeamInviteRequest[];
     /** Finish setup right away, as `POST /v1/reception/reseller/workspaces/{workspace_id}/complete-onboarding` does. Best-effort: `onboarding_completed_at_unix` stays null on failure, and that call can be retried. */
     completeOnboarding?: boolean;
+    /** Your own key-value pairs for the workspace, such as your customer or contract id. Up to 20 keys of up to 40 characters, without `.` or `$`, and values of up to 500 characters. Not shown to the workspace's members. */
+    metadata?: Record<string, string>;
     /** Client-generated key that makes a retry safe. The same key and body within 24 hours returns the first result without running again. While that first request is still running, a retry gets 409 `idempotency_key_in_progress`; a different body with the same key gets 400 `idempotency_key_reused`. A request that fails is not saved, so it can be retried with the same key. */
     idempotencyKey?: string;
 }
