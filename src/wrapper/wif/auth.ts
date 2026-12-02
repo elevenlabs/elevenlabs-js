@@ -2,6 +2,7 @@ import type { APIResponse } from "../../core/fetcher/APIResponse";
 import type { Fetcher, FetchFunction } from "../../core/fetcher/Fetcher";
 import { ElevenLabsWifError, tokenRejected } from "./errors";
 import type { TokenManager } from "./token";
+import { requireSecureTransport } from "./urls";
 
 const INVALID_WIF_TOKEN = "invalid_wif_token";
 
@@ -23,6 +24,8 @@ export class WorkloadIdentityAuth {
         if (!(await this.targetsBaseUrl(url))) {
             return this.transport(input, init);
         }
+        // Checked on the URL being sent, every time: the base URL supplier may change after the exchange.
+        requireSecureTransport(url, "a request carrying the WIF token");
         const send = (token: string) => {
             const headers = new Headers(input instanceof Request ? input.headers : undefined);
             for (const [key, value] of new Headers(init?.headers).entries()) {
@@ -65,8 +68,9 @@ export class WorkloadIdentityAuth {
         };
     }
 
-    /** The bearer header for a WebSocket handshake. */
-    public async headers(): Promise<Record<string, string>> {
+    /** The bearer header for a WebSocket handshake to `uri`, which must be wss (plain ws only on loopback). */
+    public async headers(uri: string): Promise<Record<string, string>> {
+        requireSecureTransport(uri, "a WebSocket handshake carrying the WIF token");
         return { Authorization: `Bearer ${await this.manager.getToken()}` };
     }
 

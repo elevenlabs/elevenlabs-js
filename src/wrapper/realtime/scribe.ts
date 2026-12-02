@@ -407,7 +407,9 @@ export class ScribeRealtime {
             if (!options.modelId) {
                 throw new Error("modelId is required");
             }
-            return this.open(options, await wif.headers());
+            // Build the URI once and check that same URI before it gets the token.
+            const uri = await this.buildWebSocketUri(options);
+            return this.open(options, await wif.headers(uri), uri);
         }
 
         let apiKey = usingToken ? undefined : this.options.apiKey;
@@ -434,13 +436,17 @@ export class ScribeRealtime {
         return this.open(options, apiKey ? { "xi-api-key": apiKey as string } : {});
     }
 
-    private async open(options: AudioOptions | UrlOptions, headers: Record<string, string>): Promise<RealtimeConnection> {
+    private async open(
+        options: AudioOptions | UrlOptions,
+        headers: Record<string, string>,
+        prebuiltUri?: string,
+    ): Promise<RealtimeConnection> {
         // Create connection object first so users can attach event listeners before messages arrive
         const sampleRate = "url" in options ? 16000 : options.sampleRate;
         const connection = new RealtimeConnection(sampleRate);
 
         // Build WebSocket URI with query parameters
-        const uri = await this.buildWebSocketUri(options);
+        const uri = prebuiltUri ?? (await this.buildWebSocketUri(options));
 
         return new Promise((resolve) => {
             const websocket = new WebSocket(uri, { headers });

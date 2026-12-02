@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { ElevenLabsClient } from "../../../src/wrapper";
+import { AudioFormat, ElevenLabsClient } from "../../../src/wrapper";
 import { ElevenLabsWifError, type TokenSource, WorkloadIdentityCredentials } from "../../../src/wrapper/wif";
 import { AwsSource } from "../../../src/wrapper/wif/aws";
 import {
@@ -326,5 +326,51 @@ describe("credential precedence", () => {
             credentials: wifCredentials(),
         });
         await expect(client.user.get()).rejects.toMatchObject({ category: "config_invalid" });
+    });
+
+    /** A client whose base URL supplier can be switched after the token is cached. */
+    async function clientWithCachedToken() {
+        const { requests, transport } = recordingFetch();
+        let current = "https://api.example.test";
+        const client = new ElevenLabsClient({
+            baseUrl: () => current,
+            fetch: transport,
+            credentials: wifCredentials(),
+        });
+        await client.fetch("/v1/user");
+        expect(requests.map((r) => r.url)).toEqual([
+            "https://api.example.test/v1/oidc/token",
+            "https://api.example.test/v1/user",
+        ]);
+        return { client, requests, switchTo: (url: string) => (current = url) };
+    }
+
+    it("never sends a cached token over plain http when the base URL supplier changes", async () => {
+        const { client, requests, switchTo } = await clientWithCachedToken();
+        switchTo("http://api.example.test");
+        await expect(client.user.get()).rejects.toMatchObject({ category: "config_invalid" });
+        await expect(client.fetch("/v1/user")).rejects.toMatchObject({ category: "config_invalid" });
+        expect(requests).toHaveLength(2);
+    });
+
+    it("never opens a plain ws handshake with the token off loopback", async () => {
+        const { client, requests, switchTo } = await clientWithCachedToken();
+        switchTo("http://api.example.test");
+        await expect(
+            client.speechToText.realtime.connect({
+                modelId: "scribe_v2_realtime",
+                audioFormat: AudioFormat.PCM_16000,
+                sampleRate: 16000,
+            }),
+        ).rejects.toMatchObject({ category: "config_invalid" });
+        expect(requests).toHaveLength(2);
+    });
+
+    it("still allows plain http on loopback", async () => {
+        const { client, requests, switchTo } = await clientWithCachedToken();
+        switchTo("http://127.0.0.1:9");
+        await client.fetch("/v1/user");
+        expect(requests[2]?.url).toBe("http://127.0.0.1:9/v1/user");
+        expect(requests[2]?.headers.get("authorization")).toBe("Bearer wif_access_token");
     });
 });
