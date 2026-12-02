@@ -126,7 +126,9 @@ export class WorkloadIdentityCredentials {
 
 function buildSource(source: Record<string, unknown>, pool: string, baseDir: string | undefined): TokenSource {
     const kind = source.type;
-    if (typeof kind !== "string" || !(kind in SOURCE_FIELDS)) {
+    // Own properties only: `in` would also accept inherited names such as "constructor".
+    // biome-ignore lint/suspicious/noPrototypeBuiltins: Object.hasOwn is ES2022; the SDK targets ES6.
+    if (typeof kind !== "string" || !Object.prototype.hasOwnProperty.call(SOURCE_FIELDS, kind)) {
         throw configInvalid(`token_source.type must be one of ${Object.keys(SOURCE_FIELDS).sort().join(", ")}`);
     }
     rejectUnknown(source, SOURCE_FIELDS[kind] ?? [], "token_source");

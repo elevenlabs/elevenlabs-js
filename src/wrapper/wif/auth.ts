@@ -37,7 +37,9 @@ export class WorkloadIdentityAuth {
                 ? this.transport(new Request(input, { ...init, headers }))
                 : this.transport(input, { ...init, headers });
         };
-        const token = await this.manager.getToken();
+        // The request's own signal (its timeout and any caller abort) also ends the wait for a token.
+        const signal = init?.signal ?? (input instanceof Request ? input.signal : undefined) ?? undefined;
+        const token = await this.manager.getToken(signal);
         let response = await send(token);
         if (response.status !== 401 || !(await isInvalidWifToken(response))) {
             return response;
@@ -46,7 +48,7 @@ export class WorkloadIdentityAuth {
         if (!isReplayable(input, init)) {
             throw tokenRejected("the token expired and the request body cannot be replayed");
         }
-        response = await send(await this.manager.getToken());
+        response = await send(await this.manager.getToken(signal));
         if (response.status === 401 && (await isInvalidWifToken(response))) {
             throw tokenRejected("the API rejected a fresh token");
         }

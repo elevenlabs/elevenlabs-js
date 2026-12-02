@@ -18,8 +18,12 @@ export class TokenManager {
         private readonly logger: Logger,
     ) {}
 
-    public async getToken(): Promise<string> {
+    /** `signal` ends only this caller's wait; the shared refresh carries on for the others. */
+    public async getToken(signal?: AbortSignal): Promise<string> {
         for (;;) {
+            if (signal?.aborted) {
+                throw abortError();
+            }
             const margin = Math.max(Math.min(MAX_REFRESH_MARGIN_SECONDS, this.lifetime / 2), HARD_FLOOR_SECONDS);
             if (this.token !== undefined && this.remaining() >= margin) {
                 return this.token;
@@ -31,8 +35,11 @@ export class TokenManager {
             }
             let failure: unknown;
             try {
-                await this.flight;
+                await abortable(this.flight, signal);
             } catch (e) {
+                if (signal?.aborted) {
+                    throw e;
+                }
                 failure = e;
             }
             if (failure === undefined) {
@@ -87,4 +94,33 @@ export class TokenManager {
             `ElevenLabs WIF exchange succeeded: pool=${this.exchanger.pool} resource=${this.exchanger.resource} scope=${result.scope} expires_in=${Math.floor(result.expiresIn)}`,
         );
     }
+}
+
+/** What fetch throws when aborted; the generated fetcher maps it to a timeout or a user abort. */
+function abortError(): Error {
+    // A plain Error, not a DOMException: the fetcher's `instanceof Error` must hold in every realm.
+    const error = new Error("The operation was aborted");
+    error.name = "AbortError";
+    return error;
+}
+
+/** Waits for `promise` unless `signal` aborts first; `promise` itself keeps running. */
+function abortable<T>(promise: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
+    if (signal === undefined) {
+        return promise;
+    }
+    return new Promise<T>((resolve, reject) => {
+        const onAbort = () => reject(abortError());
+        signal.addEventListener("abort", onAbort, { once: true });
+        promise.then(
+            (value) => {
+                signal.removeEventListener("abort", onAbort);
+                resolve(value);
+            },
+            (error: unknown) => {
+                signal.removeEventListener("abort", onAbort);
+                reject(error);
+            },
+        );
+    });
 }

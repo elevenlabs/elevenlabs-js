@@ -308,6 +308,70 @@ function wifCredentials(): WorkloadIdentityCredentials {
     return new WorkloadIdentityCredentials({ pool: POOL, resource: RESOURCE, tokenSource: () => JWS });
 }
 
+describe("inherited names as source types", () => {
+    it.each(["constructor", "toString", "__proto__", "hasOwnProperty"])("rejects token_source.type %j", (kind) => {
+        const result = category(() => WorkloadIdentityCredentials.fromConfig(config({}, { type: kind })));
+        expect(result).toContain("config_invalid: token_source.type must be one of");
+    });
+});
+
+describe("aborting a token wait", () => {
+    /** A token source that answers only when the test says so. */
+    function gatedCredentials() {
+        let release: (token: string) => void = () => undefined;
+        let calls = 0;
+        const gate = new Promise<string>((resolve) => {
+            release = resolve;
+        });
+        const credentials = new WorkloadIdentityCredentials({
+            pool: POOL,
+            resource: RESOURCE,
+            tokenSource: () => {
+                calls += 1;
+                return gate;
+            },
+        });
+        return { credentials, release: () => release(JWS), calls: () => calls };
+    }
+
+    it("ends a request's wait on its abortSignal even if the source never answers", async () => {
+        const { transport } = recordingFetch();
+        const { credentials } = gatedCredentials();
+        const client = new ElevenLabsClient({ baseUrl: "https://api.example.test", fetch: transport, credentials });
+        const controller = new AbortController();
+        const pending = client.user.get({ abortSignal: controller.signal, maxRetries: 0 });
+        setTimeout(() => controller.abort(), 20);
+        await expect(pending).rejects.toThrow("The user aborted a request");
+    });
+
+    it("ends a request's wait at its timeout", async () => {
+        const { transport } = recordingFetch();
+        const { credentials } = gatedCredentials();
+        const client = new ElevenLabsClient({ baseUrl: "https://api.example.test", fetch: transport, credentials });
+        await expect(client.user.get({ timeoutInSeconds: 0.05, maxRetries: 0 })).rejects.toThrow("Timeout exceeded");
+    });
+
+    it("does not cancel the shared refresh for the other callers", async () => {
+        const { requests, transport } = recordingFetch();
+        const { credentials, release, calls } = gatedCredentials();
+        const client = new ElevenLabsClient({ baseUrl: "https://api.example.test", fetch: transport, credentials });
+        const controller = new AbortController();
+        const aborted = client.fetch("/v1/user", { signal: controller.signal });
+        const waiting = client.fetch("/v1/user");
+        controller.abort();
+        await expect(aborted).rejects.toMatchObject({ name: "AbortError" });
+        release();
+        const response = await waiting;
+        expect(response.status).toBe(200);
+        expect(calls()).toBe(1);
+        expect(requests.map((r) => r.url)).toEqual([
+            "https://api.example.test/v1/oidc/token",
+            "https://api.example.test/v1/user",
+        ]);
+        expect(requests[1]?.headers.get("authorization")).toBe("Bearer wif_access_token");
+    });
+});
+
 describe("exchange rejection", () => {
     it("never repeats a source token the exchange echoes back", async () => {
         const echoing: typeof fetch = async (_input, init) => {

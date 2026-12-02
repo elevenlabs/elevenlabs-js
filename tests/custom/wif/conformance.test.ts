@@ -272,6 +272,10 @@ class Driver {
         if (this.scenario.driver?.client === "api_key_arg") {
             return new ElevenLabsClient({ baseUrl, apiKey: this.scenario.driver.api_key, logging });
         }
+        if (this.scenario.driver?.env_config) {
+            // The client must find ELEVENLABS_WIF_CONFIG on its own, so environment precedence is what runs.
+            return new ElevenLabsClient({ baseUrl, logging });
+        }
         const credentials = WorkloadIdentityCredentials.fromFile(path.join(this.dir, "wif.json"));
         return new ElevenLabsClient({ baseUrl, credentials, logging });
     }
