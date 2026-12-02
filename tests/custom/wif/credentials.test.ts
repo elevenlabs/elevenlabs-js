@@ -4,7 +4,7 @@ import * as os from "os";
 import * as path from "path";
 import { AudioFormat, ElevenLabsClient } from "../../../src/wrapper";
 import { ElevenLabsWifError, type TokenSource, WorkloadIdentityCredentials } from "../../../src/wrapper/wif";
-import { AwsSource } from "../../../src/wrapper/wif/aws";
+import { AwsSource, containerRelativeUrl } from "../../../src/wrapper/wif/aws";
 import {
     AzureSource,
     checkJws,
@@ -17,7 +17,20 @@ import {
 const POOL = "urn:elevenlabs-xi:workload_identity_federation:pool_test";
 const RESOURCE = "urn:elevenlabs-xi:api_key:key_test";
 const JWS = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ0ZXN0In0.c2lnbmF0dXJl";
-const ENV_NAMES = ["ELEVENLABS_API_KEY", "ELEVENLABS_WIF_CONFIG", "ELEVENLABS_TEST_CLOCK_PATH", "WIF_TEST_TOKEN"];
+const ENV_NAMES = [
+    "ELEVENLABS_API_KEY",
+    "ELEVENLABS_WIF_CONFIG",
+    "ELEVENLABS_TEST_CLOCK_PATH",
+    "WIF_TEST_TOKEN",
+    "AWS_REGION",
+    "AWS_DEFAULT_REGION",
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "AWS_CONTAINER_CREDENTIALS_FULL_URI",
+    "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
+    "AWS_CONTAINER_AUTHORIZATION_TOKEN",
+    "AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE",
+];
 
 function config(overrides: Record<string, unknown> = {}, source: Record<string, unknown> = { type: "gcp" }) {
     return {
@@ -171,6 +184,43 @@ describe("WorkloadIdentityCredentials.fromFile and fromEnv", () => {
         process.env.ELEVENLABS_WIF_CONFIG = path.join(dir, "wif.json");
         fs.writeFileSync(process.env.ELEVENLABS_WIF_CONFIG, JSON.stringify(config()));
         expect(WorkloadIdentityCredentials.fromEnv()?.pool).toBe(POOL);
+    });
+});
+
+describe("AWS container credentials", () => {
+    it("appends a relative URI as a path on the ECS agent", () => {
+        expect(containerRelativeUrl("/v2/credentials/abc")).toBe("http://169.254.170.2/v2/credentials/abc");
+        expect(containerRelativeUrl("//other.example/x")).toBe("http://169.254.170.2//other.example/x");
+    });
+
+    it.each([
+        ".attacker.example/credentials",
+        "@attacker.example/x",
+        ":80@attacker.example/x",
+        "v2/credentials",
+        "",
+    ])("rejects the relative URI %j", (relative) => {
+        expect(category(() => containerRelativeUrl(relative))).toContain("source_token_unavailable");
+    });
+
+    it("never sends the container token to a host a relative URI made up", async () => {
+        Object.assign(process.env, {
+            AWS_REGION: "us-east-1",
+            AWS_CONTAINER_CREDENTIALS_RELATIVE_URI: ".attacker.example/credentials",
+            AWS_CONTAINER_AUTHORIZATION_TOKEN: "container-secret",
+        });
+        const calls: string[] = [];
+        const realFetch = globalThis.fetch;
+        globalThis.fetch = (async (input: RequestInfo | URL) => {
+            calls.push(String(input));
+            return new Response("{}", { status: 500 });
+        }) as typeof fetch;
+        try {
+            await expect(new AwsSource(POOL).fetch()).rejects.toMatchObject({ category: "source_token_unavailable" });
+        } finally {
+            globalThis.fetch = realFetch;
+        }
+        expect(calls).toEqual([]);
     });
 });
 

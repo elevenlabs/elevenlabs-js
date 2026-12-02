@@ -102,7 +102,7 @@ async function getCredentials(imds: Imds): Promise<Credentials> {
             requireContainerUri(full);
             url = full;
         } else {
-            url = `${ECS_RELATIVE_HOST}${relative ?? ""}`;
+            url = containerRelativeUrl(relative ?? "");
         }
         const authorization = containerAuthorization();
         const text = await request(url, "ECS credentials endpoint", {
@@ -134,6 +134,24 @@ export function requireContainerUri(uri: string): void {
             "AWS_CONTAINER_CREDENTIALS_FULL_URI must be https, loopback, or an ECS or EKS container address",
         );
     }
+}
+
+/** The ECS agent URL for a relative URI, which must be a path: anything else could move the host. */
+export function containerRelativeUrl(relative: string): string {
+    const fail = () => sourceUnavailable("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI must be a path starting with /");
+    if (!relative.startsWith("/")) {
+        throw fail();
+    }
+    let url: URL;
+    try {
+        url = new URL(`${ECS_RELATIVE_HOST}${relative}`);
+    } catch {
+        throw fail();
+    }
+    if (url.host !== new URL(ECS_RELATIVE_HOST).host || url.username !== "" || url.password !== "") {
+        throw fail();
+    }
+    return url.toString();
 }
 
 /** AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE (EKS Pod Identity) first, as the AWS SDKs read it. */
