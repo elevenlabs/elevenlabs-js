@@ -308,6 +308,40 @@ function wifCredentials(): WorkloadIdentityCredentials {
     return new WorkloadIdentityCredentials({ pool: POOL, resource: RESOURCE, tokenSource: () => JWS });
 }
 
+describe("exchange rejection", () => {
+    it("never repeats a source token the exchange echoes back", async () => {
+        const echoing: typeof fetch = async (_input, init) => {
+            const submitted = new URLSearchParams(String(init?.body)).get("subject_token") ?? "";
+            return new Response(
+                JSON.stringify({ error: `bad ${submitted}`, error_description: `token ${submitted} is not trusted` }),
+                { status: 400 },
+            );
+        };
+        const logged: string[] = [];
+        const log = (m: string, ...a: unknown[]) => logged.push(`${m} ${JSON.stringify(a)}`);
+        const client = new ElevenLabsClient({
+            baseUrl: "https://api.example.test",
+            fetch: echoing,
+            credentials: wifCredentials(),
+            logging: { level: "debug", silent: false, logger: { debug: log, info: log, warn: log, error: log } },
+        });
+        let caught: ElevenLabsWifError | undefined;
+        try {
+            await client.user.get();
+        } catch (e) {
+            caught = e as ElevenLabsWifError;
+        }
+        expect(caught).toBeInstanceOf(ElevenLabsWifError);
+        expect(caught?.category).toBe("exchange_rejected");
+        expect(caught?.error).toBe("bad [redacted]");
+        expect(caught?.errorDescription).toBe("token [redacted] is not trusted");
+        expect(logged.join("\n")).toContain("[redacted]");
+        for (const text of [caught?.message ?? "", caught?.error ?? "", caught?.errorDescription ?? "", ...logged]) {
+            expect(text.includes(JWS)).toBe(false);
+        }
+    });
+});
+
 describe("credential precedence", () => {
     const baseUrl = "https://api.example.test";
 

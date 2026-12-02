@@ -187,6 +187,10 @@ function rejected(body: string, subjectToken: string): ElevenLabsWifError {
     } catch {
         // A non-JSON 400 is still a rejection.
     }
+    // A server that echoes the submitted token must not turn it into an error field or a logged message.
+    const redact = (s: string | undefined) => (s === undefined ? undefined : s.split(subjectToken).join("[redacted]"));
+    error = redact(error);
+    description = redact(description);
     let message = `ElevenLabs WIF token exchange rejected (${error ?? "None"}): ${description ?? "None"}`;
     const claims = unverifiedClaims(subjectToken);
     if (claims !== undefined) {
