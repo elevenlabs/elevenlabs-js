@@ -378,6 +378,59 @@ await client.conversationalAi.agents.pull("agent_123", { project });
 
 Configs are kept in API format and settings the SDK doesn't model survive a round trip. Only JSON configs are supported for now; projects that use YAML or TOML configs raise an `AgentProjectError`.
 
+## Workload identity federation
+
+Instead of storing an API key, a workload running on GitHub Actions, Google Cloud, Azure, AWS or
+any platform that issues OIDC ID tokens can exchange its own ID token for a short-lived ElevenLabs
+token. Set up a workload identity pool and assign it an API key in the ElevenLabs dashboard, then
+save the JSON config the dashboard shows for the pool:
+
+```json
+{
+    "type": "elevenlabs_workload_identity_federation",
+    "version": 1,
+    "pool": "urn:elevenlabs-xi:workload_identity_federation:<pool id>",
+    "resource": "urn:elevenlabs-xi:api_key:<api key id>",
+    "token_source": { "type": "github_actions" }
+}
+```
+
+Point `ELEVENLABS_WIF_CONFIG` at it, or pass the credentials explicitly:
+
+```ts
+import { ElevenLabsClient, WorkloadIdentityCredentials } from "@elevenlabs/elevenlabs-js";
+
+// Reads the file named by ELEVENLABS_WIF_CONFIG when neither apiKey nor ELEVENLABS_API_KEY is set
+const client = new ElevenLabsClient();
+
+// Or explicitly, from a file or with your own token source
+const fromFile = new ElevenLabsClient({ credentials: WorkloadIdentityCredentials.fromFile("wif.json") });
+const fromCallback = new ElevenLabsClient({
+    credentials: new WorkloadIdentityCredentials({
+        pool: "urn:elevenlabs-xi:workload_identity_federation:<pool id>",
+        resource: "urn:elevenlabs-xi:api_key:<api key id>",
+        tokenSource: async () => fetchMyIdToken(),
+    }),
+});
+```
+
+`token_source.type` is one of `github_actions`, `gcp`, `azure` (optional `client_id`), `aws`,
+`file` (`path`, and `format: "json"` with `json_field` for a JSON file) or `env` (`name`). The
+cloud sources take an optional `audience`, which defaults to the pool URN. An optional top-level
+`scope` narrows the token to some of the key's permissions.
+
+The client picks its credential in this order: an explicit `apiKey` or `credentials` option
+(passing both is an error), then `ELEVENLABS_API_KEY`, then `ELEVENLABS_WIF_CONFIG`. Tokens are
+refreshed before they expire, and requests and the realtime speech-to-text WebSocket send them
+as `Authorization: Bearer`. Failures throw `ElevenLabsWifError`; branch on its `category`
+(`config_invalid`, `source_token_unavailable`, `exchange_rejected`, `exchange_unavailable`,
+`token_rejected`), not on the message.
+
+- WIF needs Node.js 18+; it is not available in browsers.
+- Its warnings go through the client's `logging` option, which is silent by default.
+- A custom `fetcher` must send requests through `args.fetchFn`, which carries the token.
+- The Speech Engine server still verifies incoming connections with an API key.
+
 ## Retries
 
 This Node SDK is instrumented with automatic retries with exponential backoff. A request will be

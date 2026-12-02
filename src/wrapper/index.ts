@@ -11,3 +11,4 @@ export { Tool, WebhookTool, ClientTool, SystemTool, ToolValidationError, Schema,
 export { Agent, AgentsClient, AgentValidationError, AgentPushError, type AgentOptions, type AgentBuildOptions, type AgentLoadOptions, type AgentValidateOptions, type AgentIssue, type AgentIssueCode, type AgentPushResult, type ToolPushAction, type AgentPushOptions, type AgentPullOptions } from "./agents/agent";
 export { AgentProject, AgentProjectError, type AgentEntry, type ToolEntry } from "./agents/project";
 export { ConversationalAi } from "./conversationalAi";
+export { WorkloadIdentityCredentials, ElevenLabsWifError, WifErrorCategory, TokenSource } from "./wif";
