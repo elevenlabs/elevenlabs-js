@@ -8,6 +8,8 @@ import { CommittedTranscriptPayload } from "../../../types/CommittedTranscriptPa
 import { CommittedTranscriptWithTimestampsPayload } from "../../../types/CommittedTranscriptWithTimestampsPayload";
 import { DiarizedTranscript } from "../../../types/DiarizedTranscript";
 import { EditedTranscript } from "../../../types/EditedTranscript";
+import { KeytermsUpdated } from "../../../types/KeytermsUpdated";
+import { KeytermsUpdateRejected } from "../../../types/KeytermsUpdateRejected";
 import { PartialTranscriptPayload } from "../../../types/PartialTranscriptPayload";
 import { RedactedTranscript } from "../../../types/RedactedTranscript";
 import { ScribeAuthErrorPayload } from "../../../types/ScribeAuthErrorPayload";
@@ -44,6 +46,8 @@ export const ReceiveTranscription: core.serialization.Schema<
     RedactedTranscript,
     EditedTranscript,
     ScribeWarning,
+    KeytermsUpdated,
+    KeytermsUpdateRejected,
     ScribeErrorPayload,
     ScribeAuthErrorPayload,
     ScribeQuotaExceededErrorPayload,
@@ -73,6 +77,8 @@ export declare namespace ReceiveTranscription {
         | RedactedTranscript.Raw
         | EditedTranscript.Raw
         | ScribeWarning.Raw
+        | KeytermsUpdated.Raw
+        | KeytermsUpdateRejected.Raw
         | ScribeErrorPayload.Raw
         | ScribeAuthErrorPayload.Raw
         | ScribeQuotaExceededErrorPayload.Raw

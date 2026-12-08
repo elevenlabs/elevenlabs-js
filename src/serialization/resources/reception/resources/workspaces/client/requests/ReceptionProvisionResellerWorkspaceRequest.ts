@@ -3,8 +3,10 @@
 import type * as ElevenLabs from "../../../../../../../api/index";
 import * as core from "../../../../../../../core";
 import type * as serializers from "../../../../../../index";
+import { CountryCode } from "../../../../../../types/CountryCode";
 import { ProvisionResellerWorkspaceSubscription } from "../../../../../../types/ProvisionResellerWorkspaceSubscription";
 import { ReceptionVertical } from "../../../../../../types/ReceptionVertical";
+import { SupportedLang } from "../../../../../../types/SupportedLang";
 import { TeamInviteRequest } from "../../../../../../types/TeamInviteRequest";
 
 export const ReceptionProvisionResellerWorkspaceRequest: core.serialization.Schema<
@@ -13,6 +15,8 @@ export const ReceptionProvisionResellerWorkspaceRequest: core.serialization.Sche
 > = core.serialization.object({
     businessName: core.serialization.property("business_name", core.serialization.string()),
     vertical: ReceptionVertical.optional(),
+    businessCountry: core.serialization.property("business_country", CountryCode.optional()),
+    language: SupportedLang.optional(),
     chargeCustomer: core.serialization.property("charge_customer", core.serialization.boolean().optional()),
     subscription: ProvisionResellerWorkspaceSubscription.optional(),
     phoneNumber: core.serialization.property("phone_number", core.serialization.string().optional()),
@@ -26,6 +30,8 @@ export declare namespace ReceptionProvisionResellerWorkspaceRequest {
     export interface Raw {
         business_name: string;
         vertical?: ReceptionVertical.Raw | null;
+        business_country?: CountryCode.Raw | null;
+        language?: SupportedLang.Raw | null;
         charge_customer?: boolean | null;
         subscription?: ProvisionResellerWorkspaceSubscription.Raw | null;
         phone_number?: string | null;

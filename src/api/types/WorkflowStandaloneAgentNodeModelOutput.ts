@@ -3,6 +3,8 @@
 import type * as ElevenLabs from "../index";
 
 export interface WorkflowStandaloneAgentNodeModelOutput {
+    /** Human-readable label for the node used throughout the UI. */
+    label?: string;
     /** Position of the node in the workflow. */
     position: ElevenLabs.PositionOutput;
     /** The ids of outgoing edges in the order they should be evaluated. */

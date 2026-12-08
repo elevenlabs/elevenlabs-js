@@ -183,37 +183,4 @@ describe("TranscriptClient", () => {
             revision: 5,
         });
     });
-
-    test("regenerate", async () => {
-        const server = mockServerPool.createServer();
-        const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
-
-        const rawResponseBody = {
-            regenerated_segment_ids: ["0199a3f0-1c2d-7abc-8def-0123456789ab", "0199a3f0-3e4f-7abc-8def-0123456789cd"],
-            regenerated_seconds: 4,
-            charged_seconds: 0,
-            free_regeneration_seconds_remaining: 38,
-        };
-
-        server
-            .mockEndpoint()
-            .post(
-                "/v1/dubbing/project/proj_1601kwkyxp0hfzvtmyxwqxx6mcy3/language/lang_1001kwkyxp0je6ktn4knsfrasx5s/transcript/regenerate",
-            )
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.dubbing.project.language.transcript.regenerate(
-            "proj_1601kwkyxp0hfzvtmyxwqxx6mcy3",
-            "lang_1001kwkyxp0je6ktn4knsfrasx5s",
-        );
-        expect(response).toEqual({
-            regeneratedSegmentIds: ["0199a3f0-1c2d-7abc-8def-0123456789ab", "0199a3f0-3e4f-7abc-8def-0123456789cd"],
-            regeneratedSeconds: 4,
-            chargedSeconds: 0,
-            freeRegenerationSecondsRemaining: 38,
-        });
-    });
 });

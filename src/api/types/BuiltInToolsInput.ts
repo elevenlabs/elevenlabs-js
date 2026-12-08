@@ -11,6 +11,8 @@ import type * as ElevenLabs from "../index";
 export interface BuiltInToolsInput {
     /** The transfer to agent tool */
     transferToAgent?: ElevenLabs.SystemToolConfigInput;
+    /** The update state tool */
+    updateState?: ElevenLabs.SystemToolConfigInput;
     /** The end call tool */
     endCall?: ElevenLabs.SystemToolConfigInput;
     /** The language detection tool */

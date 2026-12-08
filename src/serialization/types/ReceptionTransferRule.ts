@@ -17,6 +17,7 @@ export const ReceptionTransferRule: core.serialization.ObjectSchema<
     postDialDigits: core.serialization.property("post_dial_digits", core.serialization.string().optional()),
     id: core.serialization.string().optional(),
     createdAtUnix: core.serialization.property("created_at_unix", UnixTimestamp.optional()),
+    updatedAtUnix: core.serialization.property("updated_at_unix", UnixTimestamp.optional()),
 });
 
 export declare namespace ReceptionTransferRule {
@@ -27,5 +28,6 @@ export declare namespace ReceptionTransferRule {
         post_dial_digits?: string | null;
         id?: string | null;
         created_at_unix?: UnixTimestamp.Raw | null;
+        updated_at_unix?: UnixTimestamp.Raw | null;
     }
 }

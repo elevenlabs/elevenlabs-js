@@ -1676,7 +1676,7 @@ await client.textToVoice.remix("21m00Tcm4TlvDq8ikWAM", {
 </details>
 
 ## User
-<details><summary><code>client.user.<a href="/src/api/resources/user/client/Client.ts">get</a>() -> ElevenLabs.User</code></summary>
+<details><summary><code>client.user.<a href="/src/api/resources/user/client/Client.ts">get</a>({ ...params }) -> ElevenLabs.User</code></summary>
 <dl>
 <dd>
 
@@ -1703,7 +1703,9 @@ Gets information about the user
 <dd>
 
 ```typescript
-await client.user.get();
+await client.user.get({
+    includePicture: true
+});
 
 ```
 </dd>
@@ -1715,6 +1717,14 @@ await client.user.get();
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.UserGetRequest` 
+    
+</dd>
+</dl>
 
 <dl>
 <dd>
@@ -3139,7 +3149,7 @@ await client.contentProvenance.watermark({
 <dl>
 <dd>
 
-(Deprecated) This endpoint is deprecated. Use /v1/workspace/analytics/query/usage-by-product-over-time instead, which exposes the bucket size as `interval_seconds` (an integer in seconds) rather than `aggregation_interval`. Returns the usage metrics for the current user or the entire workspace they are part of. The response provides a time axis based on the specified aggregation interval (default: day), with usage values for each interval along that axis. Usage is broken down by the selected breakdown type. For example, breakdown type "voice" will return the usage of each voice for each interval along the time axis.
+(Deprecated) This endpoint is deprecated. For self-serve workspaces, use /v1/workspace/analytics/query/usage-by-product-over-time instead, which exposes the bucket size as `interval_seconds` (an integer in seconds) rather than `aggregation_interval`. For enterprise workspaces, use v1/workspace/analytics/usage. Returns the usage metrics for the current user or the entire workspace they are part of. The response provides a time axis based on the specified aggregation interval (default: day), with usage values for each interval along that axis. Usage is broken down by the selected breakdown type. For example, breakdown type "voice" will return the usage of each voice for each interval along the time axis.
 </dd>
 </dl>
 </dd>
@@ -4200,330 +4210,6 @@ await client.webhooks.redeliver("webhook_id", "delivery_id");
 <dd>
 
 **requestOptions:** `WebhooksClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Music
-<details><summary><code>client.music.<a href="/src/api/resources/music/client/Client.ts">compose</a>({ ...params }) -> ReadableStream&lt;Uint8Array&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Compose a song from a prompt or a composition plan.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.music.compose();
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**request:** `ElevenLabs.BodyComposeMusicV1MusicPost` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `MusicClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.music.<a href="/src/api/resources/music/client/Client.ts">composeDetailed</a>({ ...params }) -> ReadableStream&lt;Uint8Array&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Compose a song from a prompt or a composition plan.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.music.composeDetailed();
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**request:** `ElevenLabs.BodyComposeMusicWithADetailedResponseV1MusicDetailedPost` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `MusicClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.music.<a href="/src/api/resources/music/client/Client.ts">composeDetailedStream</a>({ ...params }) -> core.Stream&lt;string&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Stream a song and its detailed metadata using Server-Sent Events (SSE).
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-const response = await client.music.composeDetailedStream({
-    outputFormat: "auto",
-    enableLogging: true
-});
-for await (const item of response) {
-    console.log(item);
-}
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**request:** `ElevenLabs.BodyStreamComposedMusicWithADetailedResponseV1MusicDetailedStreamPost` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `MusicClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.music.<a href="/src/api/resources/music/client/Client.ts">stream</a>({ ...params }) -> ReadableStream&lt;Uint8Array&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Stream a composed song from a prompt or a composition plan.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.music.stream();
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**request:** `ElevenLabs.BodyStreamComposedMusicV1MusicStreamPost` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `MusicClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.music.<a href="/src/api/resources/music/client/Client.ts">upload</a>({ ...params }) -> ElevenLabs.MusicUploadResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Upload a music file to be later used for inpainting. Price for uploading is the same as the one for song generation. All uploaded content gets inspected for copyright infringement. If copyrighted content is detected, half of the request cost is still charged.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.music.upload({
-    file: fs.createReadStream("/path/to/your/file")
-});
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**request:** `ElevenLabs.BodyUploadMusicV1MusicUploadPost` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `MusicClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -5841,6 +5527,330 @@ await client.environments.delete("environment");
 <dd>
 
 **requestOptions:** `EnvironmentsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Music
+<details><summary><code>client.music.<a href="/src/api/resources/music/client/Client.ts">compose</a>({ ...params }) -> ReadableStream&lt;Uint8Array&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Compose a song from a prompt or a composition plan.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.music.compose();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.BodyComposeMusicV1MusicPost` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `MusicClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.music.<a href="/src/api/resources/music/client/Client.ts">composeDetailed</a>({ ...params }) -> ReadableStream&lt;Uint8Array&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Compose a song from a prompt or a composition plan.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.music.composeDetailed();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.BodyComposeMusicWithADetailedResponseV1MusicDetailedPost` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `MusicClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.music.<a href="/src/api/resources/music/client/Client.ts">composeDetailedStream</a>({ ...params }) -> core.Stream&lt;string&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Stream a song and its detailed metadata using Server-Sent Events (SSE).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+const response = await client.music.composeDetailedStream({
+    outputFormat: "auto",
+    enableLogging: true
+});
+for await (const item of response) {
+    console.log(item);
+}
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.BodyStreamComposedMusicWithADetailedResponseV1MusicDetailedStreamPost` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `MusicClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.music.<a href="/src/api/resources/music/client/Client.ts">stream</a>({ ...params }) -> ReadableStream&lt;Uint8Array&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Stream a composed song from a prompt or a composition plan.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.music.stream();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.BodyStreamComposedMusicV1MusicStreamPost` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `MusicClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.music.<a href="/src/api/resources/music/client/Client.ts">upload</a>({ ...params }) -> ElevenLabs.MusicUploadResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Upload a music file to be later used for inpainting. Price for uploading is the same as the one for song generation. All uploaded content gets inspected for copyright infringement. If copyrighted content is detected, half of the request cost is still charged.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.music.upload({
+    file: fs.createReadStream("/path/to/your/file")
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.BodyUploadMusicV1MusicUploadPost` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `MusicClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -8724,8 +8734,8 @@ await client.conversationalAi.users.list({
 </dl>
 </details>
 
-## ConversationalAi TriageTickets
-<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">list</a>(agent_id, { ...params }) -> ElevenLabs.GetAgentConversationTicketsPageResponseModel</code></summary>
+## ConversationalAi Issues
+<details><summary><code>client.conversationalAi.issues.<a href="/src/api/resources/conversationalAi/resources/issues/client/Client.ts">list</a>(agent_id, { ...params }) -> ElevenLabs.GetAgentIssuesPageResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -8737,7 +8747,789 @@ await client.conversationalAi.users.list({
 <dl>
 <dd>
 
-List an agent's issues, ordered by most recently created first unless sorted by priority. These are issues about the agent's own performance on a conversation (to work on with Architect), not tickets an agent opens for end users.
+List an agent's issues, ordered by most recently created first unless sorted by priority. These are issues about the agent's own performance on a conversation (to work on with Architect), not issues an agent opens for end users.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.issues.list("agent_id", {
+    pageSize: 1,
+    conversationId: "conversation_id",
+    status: "open",
+    sources: ["qa"],
+    priorities: ["low"],
+    sortBy: "created_at",
+    ownerUserId: "owner_user_id",
+    assigneeUserId: "assignee_user_id",
+    label: "label",
+    mergedIntoIssueId: "merged_into_issue_id",
+    mergedIntoTicketId: "merged_into_ticket_id",
+    search: "search",
+    cursor: "cursor"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.conversationalAi.IssuesListRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IssuesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationalAi.issues.<a href="/src/api/resources/conversationalAi/resources/issues/client/Client.ts">createManual</a>(agent_id, { ...params }) -> ElevenLabs.AgentIssueResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Manually raise a follow-up issue against an agent, not tied to any conversation (for example a task like 'add the KB about X'). Without a title, one is derived from the comment. Requires viewer access to the agent.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.issues.createManual("agent_id", {
+    qaComment: "qa_comment"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.CreateManualIssueRequestModel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IssuesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationalAi.issues.<a href="/src/api/resources/conversationalAi/resources/issues/client/Client.ts">listForWorkspace</a>({ ...params }) -> ElevenLabs.GetAgentIssuesPageResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List agent issues across every agent in the workspace, ordered by most recently created first. Use this to build a workspace-wide view (for example, issues assigned to the caller). Supports the same filters, sorting and search as the per-agent endpoint. Issues for agents the caller cannot access are omitted.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.issues.listForWorkspace({
+    pageSize: 1,
+    agentId: "agent_id",
+    conversationId: "conversation_id",
+    status: "open",
+    sources: ["qa"],
+    priorities: ["low"],
+    sortBy: "created_at",
+    ownerUserId: "owner_user_id",
+    assigneeUserId: "assignee_user_id",
+    label: "label",
+    mergedIntoIssueId: "merged_into_issue_id",
+    mergedIntoTicketId: "merged_into_ticket_id",
+    search: "search",
+    cursor: "cursor"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.conversationalAi.IssuesListForWorkspaceRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IssuesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationalAi.issues.<a href="/src/api/resources/conversationalAi/resources/issues/client/Client.ts">create</a>({ ...params }) -> ElevenLabs.AgentIssueResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Raise an issue about an agent's performance on a conversation, to work on with Architect. Provide an overall comment and/or turn-level comments describing what went wrong.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.issues.create({
+    conversationId: "conversation_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.CreateAgentIssueRequestModel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IssuesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationalAi.issues.<a href="/src/api/resources/conversationalAi/resources/issues/client/Client.ts">listAssignableUsers</a>(agent_id) -> ElevenLabs.AssignableUserResponseModel[]</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+All non-service-account workspace members, each flagged with whether they currently have at least viewer access to the agent. Members without access are included (not filtered out) so the UI can offer them as an assignee and prompt to grant access first.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.issues.listAssignableUsers("agent_id");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IssuesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationalAi.issues.<a href="/src/api/resources/conversationalAi/resources/issues/client/Client.ts">get</a>(issue_id) -> ElevenLabs.AgentIssueResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an agent issue by ID.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.issues.get("issue_id");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issue_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IssuesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationalAi.issues.<a href="/src/api/resources/conversationalAi/resources/issues/client/Client.ts">delete</a>(issue_id) -> void</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an agent issue. Restricted to the issue creator or a workspace admin.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.issues.delete("issue_id");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issue_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IssuesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationalAi.issues.<a href="/src/api/resources/conversationalAi/resources/issues/client/Client.ts">update</a>(issue_id, { ...params }) -> ElevenLabs.AgentIssueResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an agent issue's title, comment, status, priority, and/or assignee. Requires viewer access to the issue's agent.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.issues.update("issue_id", {});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issue_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.PatchAgentIssueRequestModel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IssuesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationalAi.issues.<a href="/src/api/resources/conversationalAi/resources/issues/client/Client.ts">addComment</a>(issue_id, { ...params }) -> ElevenLabs.AgentIssueResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Append a comment discussing how to resolve the agent issue. Requires viewer access to the issue's agent.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.issues.addComment("issue_id", {
+    comment: "comment"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issue_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.AddIssueCommentRequestModel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IssuesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationalAi.issues.<a href="/src/api/resources/conversationalAi/resources/issues/client/Client.ts">merge</a>(issue_id, { ...params }) -> ElevenLabs.AgentIssueResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Merge other open issues of the same agent into this pending, in-progress, or resolved one. Their conversations move onto this issue, its priority is raised to the highest among them, and they are kept with status 'merged'. Requires viewer access to the issue's agent.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.issues.merge("issue_id", {
+    sourceIssueIds: ["source_issue_ids"]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issue_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.MergeAgentIssuesRequestModel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IssuesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationalAi.issues.<a href="/src/api/resources/conversationalAi/resources/issues/client/Client.ts">addTurnComment</a>(issue_id, { ...params }) -> ElevenLabs.AgentIssueResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Append a turn-level comment to an agent issue. Requires viewer access to the issue's agent.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.issues.addTurnComment("issue_id", {
+    turnIndex: 1,
+    comment: "comment"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issue_id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.AddTurnCommentRequestModel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IssuesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## ConversationalAi TriageTickets
+<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">list</a>(agent_id, { ...params }) -> ElevenLabs.GetAgentIssuesPageResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List an agent's issues, ordered by most recently created first unless sorted by priority. These are issues about the agent's own performance on a conversation (to work on with Architect), not issues an agent opens for end users.
 </dd>
 </dl>
 </dd>
@@ -8762,6 +9554,7 @@ await client.conversationalAi.triageTickets.list("agent_id", {
     ownerUserId: "owner_user_id",
     assigneeUserId: "assignee_user_id",
     label: "label",
+    mergedIntoIssueId: "merged_into_issue_id",
     mergedIntoTicketId: "merged_into_ticket_id",
     search: "search",
     cursor: "cursor"
@@ -8809,7 +9602,7 @@ await client.conversationalAi.triageTickets.list("agent_id", {
 </dl>
 </details>
 
-<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">createManual</a>(agent_id, { ...params }) -> ElevenLabs.AgentConversationTicketResponseModel</code></summary>
+<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">createManual</a>(agent_id, { ...params }) -> ElevenLabs.AgentIssueResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -8862,7 +9655,7 @@ await client.conversationalAi.triageTickets.createManual("agent_id", {
 <dl>
 <dd>
 
-**request:** `ElevenLabs.conversationalAi.CreateManualTicketRequestModel` 
+**request:** `ElevenLabs.CreateManualIssueRequestModel` 
     
 </dd>
 </dl>
@@ -8882,7 +9675,7 @@ await client.conversationalAi.triageTickets.createManual("agent_id", {
 </dl>
 </details>
 
-<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">listForWorkspace</a>({ ...params }) -> ElevenLabs.GetAgentConversationTicketsPageResponseModel</code></summary>
+<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">listForWorkspace</a>({ ...params }) -> ElevenLabs.GetAgentIssuesPageResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -8912,6 +9705,7 @@ List agent issues across every agent in the workspace, ordered by most recently 
 await client.conversationalAi.triageTickets.listForWorkspace({
     pageSize: 1,
     agentId: "agent_id",
+    conversationId: "conversation_id",
     status: "open",
     sources: ["qa"],
     priorities: ["low"],
@@ -8919,6 +9713,7 @@ await client.conversationalAi.triageTickets.listForWorkspace({
     ownerUserId: "owner_user_id",
     assigneeUserId: "assignee_user_id",
     label: "label",
+    mergedIntoIssueId: "merged_into_issue_id",
     mergedIntoTicketId: "merged_into_ticket_id",
     search: "search",
     cursor: "cursor"
@@ -8958,7 +9753,7 @@ await client.conversationalAi.triageTickets.listForWorkspace({
 </dl>
 </details>
 
-<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">create</a>({ ...params }) -> ElevenLabs.AgentConversationTicketResponseModel</code></summary>
+<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">create</a>({ ...params }) -> ElevenLabs.AgentIssueResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -9003,7 +9798,7 @@ await client.conversationalAi.triageTickets.create({
 <dl>
 <dd>
 
-**request:** `ElevenLabs.conversationalAi.CreateAgentConversationTicketRequestModel` 
+**request:** `ElevenLabs.CreateAgentIssueRequestModel` 
     
 </dd>
 </dl>
@@ -9086,7 +9881,7 @@ await client.conversationalAi.triageTickets.listAssignableUsers("agent_id");
 </dl>
 </details>
 
-<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">get</a>(agentqa_ticket_id) -> ElevenLabs.AgentConversationTicketResponseModel</code></summary>
+<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">get</a>(agentqa_ticket_id) -> ElevenLabs.AgentIssueResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -9212,7 +10007,7 @@ await client.conversationalAi.triageTickets.delete("agentqa_ticket_id");
 </dl>
 </details>
 
-<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">update</a>(agentqa_ticket_id, { ...params }) -> ElevenLabs.AgentConversationTicketResponseModel</code></summary>
+<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">update</a>(agentqa_ticket_id, { ...params }) -> ElevenLabs.AgentIssueResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -9239,7 +10034,7 @@ Update an agent issue's title, comment, status, priority, and/or assignee. Requi
 <dd>
 
 ```typescript
-await client.conversationalAi.triageTickets.update("agentqa_ticket_id");
+await client.conversationalAi.triageTickets.update("agentqa_ticket_id", {});
 
 ```
 </dd>
@@ -9263,7 +10058,7 @@ await client.conversationalAi.triageTickets.update("agentqa_ticket_id");
 <dl>
 <dd>
 
-**request:** `ElevenLabs.conversationalAi.PatchAgentConversationTicketRequestModel` 
+**request:** `ElevenLabs.PatchAgentIssueRequestModel` 
     
 </dd>
 </dl>
@@ -9283,7 +10078,7 @@ await client.conversationalAi.triageTickets.update("agentqa_ticket_id");
 </dl>
 </details>
 
-<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">addComment</a>(agentqa_ticket_id, { ...params }) -> ElevenLabs.AgentConversationTicketResponseModel</code></summary>
+<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">addComment</a>(agentqa_ticket_id, { ...params }) -> ElevenLabs.AgentIssueResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -9336,7 +10131,7 @@ await client.conversationalAi.triageTickets.addComment("agentqa_ticket_id", {
 <dl>
 <dd>
 
-**request:** `ElevenLabs.conversationalAi.AddTicketCommentRequestModel` 
+**request:** `ElevenLabs.AddIssueCommentRequestModel` 
     
 </dd>
 </dl>
@@ -9356,7 +10151,7 @@ await client.conversationalAi.triageTickets.addComment("agentqa_ticket_id", {
 </dl>
 </details>
 
-<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">merge</a>(agentqa_ticket_id, { ...params }) -> ElevenLabs.AgentConversationTicketResponseModel</code></summary>
+<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">merge</a>(agentqa_ticket_id, { ...params }) -> ElevenLabs.AgentIssueResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -9384,7 +10179,7 @@ Merge other open issues of the same agent into this pending, in-progress, or res
 
 ```typescript
 await client.conversationalAi.triageTickets.merge("agentqa_ticket_id", {
-    sourceTicketIds: ["source_ticket_ids"]
+    sourceIssueIds: ["source_issue_ids"]
 });
 
 ```
@@ -9409,7 +10204,7 @@ await client.conversationalAi.triageTickets.merge("agentqa_ticket_id", {
 <dl>
 <dd>
 
-**request:** `ElevenLabs.conversationalAi.MergeAgentConversationTicketsRequestModel` 
+**request:** `ElevenLabs.MergeAgentIssuesRequestModel` 
     
 </dd>
 </dl>
@@ -9429,7 +10224,7 @@ await client.conversationalAi.triageTickets.merge("agentqa_ticket_id", {
 </dl>
 </details>
 
-<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">addTurnComment</a>(agentqa_ticket_id, { ...params }) -> ElevenLabs.AgentConversationTicketResponseModel</code></summary>
+<details><summary><code>client.conversationalAi.triageTickets.<a href="/src/api/resources/conversationalAi/resources/triageTickets/client/Client.ts">addTurnComment</a>(agentqa_ticket_id, { ...params }) -> ElevenLabs.AgentIssueResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -9483,7 +10278,7 @@ await client.conversationalAi.triageTickets.addTurnComment("agentqa_ticket_id", 
 <dl>
 <dd>
 
-**request:** `ElevenLabs.conversationalAi.AddTurnCommentRequestModel` 
+**request:** `ElevenLabs.AddTurnCommentRequestModel` 
     
 </dd>
 </dl>
@@ -25731,7 +26526,7 @@ await client.dubbing.project.language.transcript.updateSegments("proj_1601kwkyxp
 </dl>
 </details>
 
-<details><summary><code>client.dubbing.project.language.transcript.<a href="/src/api/resources/dubbing/resources/project/resources/language/resources/transcript/client/Client.ts">regenerate</a>(project_id, language_id) -> ElevenLabs.DubbingRegenerateResponse</code></summary>
+<details><summary><code>client.dubbing.project.language.transcript.<a href="/src/api/resources/dubbing/resources/project/resources/language/resources/transcript/client/Client.ts">regenerate</a>(project_id, language_id, { ...params }) -> ElevenLabs.DubbingRegenerateResponse</code></summary>
 <dl>
 <dd>
 
@@ -25758,7 +26553,7 @@ Enterprise only. Re-dub a target from its edited transcript, re-synthesizing onl
 <dd>
 
 ```typescript
-await client.dubbing.project.language.transcript.regenerate("proj_1601kwkyxp0hfzvtmyxwqxx6mcy3", "lang_1001kwkyxp0je6ktn4knsfrasx5s");
+await client.dubbing.project.language.transcript.regenerate("project_id", "language_id");
 
 ```
 </dd>
@@ -25783,6 +26578,14 @@ await client.dubbing.project.language.transcript.regenerate("proj_1601kwkyxp0hfz
 <dd>
 
 **language_id:** `string` — Identifier of the language target.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.dubbing.project.language.BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost` 
     
 </dd>
 </dl>
@@ -32670,6 +33473,321 @@ await client.reception.tiers.list();
 </dl>
 </details>
 
+## Reception EmailBranding
+<details><summary><code>client.reception.emailBranding.<a href="/src/api/resources/reception/resources/emailBranding/client/Client.ts">get</a>() -> ElevenLabs.ResellerEmailBranding</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+The language and colors of the emails sent for you
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.emailBranding.get();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `EmailBrandingClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.reception.emailBranding.<a href="/src/api/resources/reception/resources/emailBranding/client/Client.ts">update</a>({ ...params }) -> ElevenLabs.ResellerEmailBranding</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update the language and colors of the emails sent for you. Fields left out keep their stored values; send null to clear a color. The support email has its own route (PUT /reseller/support-email). Refused while branding is off, when every email is Reception's, in English.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.emailBranding.update();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.ResellerEmailBrandingUpdate` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `EmailBrandingClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Reception WelcomeEmail
+<details><summary><code>client.reception.welcomeEmail.<a href="/src/api/resources/reception/resources/welcomeEmail/client/Client.ts">get</a>({ ...params }) -> ElevenLabs.ResellerWelcomeEmailResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+The welcome email sent to businesses you create for `language` (the current email language when left out), and whether it is the default
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.welcomeEmail.get({
+    language: "en"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.WelcomeEmailGetRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WelcomeEmailClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.reception.welcomeEmail.<a href="/src/api/resources/reception/resources/welcomeEmail/client/Client.ts">update</a>({ ...params }) -> ElevenLabs.ResellerWelcomeEmailResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace the welcome email sent to businesses you create, for `language` (the current email language when left out). Each language keeps its own text.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.welcomeEmail.update({
+    language: "en"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.ResellerWelcomeCopyRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WelcomeEmailClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.reception.welcomeEmail.<a href="/src/api/resources/reception/resources/welcomeEmail/client/Client.ts">reset</a>({ ...params }) -> ElevenLabs.ResellerWelcomeEmailResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Go back to the default welcome email for `language` (the current email language when left out)
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.welcomeEmail.reset({
+    language: "en"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.WelcomeEmailResetRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WelcomeEmailClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Reception Billing
 <details><summary><code>client.reception.billing.<a href="/src/api/resources/reception/resources/billing/client/Client.ts">listInvoices</a>({ ...params }) -> ElevenLabs.ResellerInvoicesResponse</code></summary>
 <dl>
@@ -32844,6 +33962,205 @@ await client.reception.billing.listUpcomingPayments();
 <dd>
 
 **requestOptions:** `BillingClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Reception BulkOperations
+<details><summary><code>client.reception.bulkOperations.<a href="/src/api/resources/reception/resources/bulkOperations/client/Client.ts">list</a>({ ...params }) -> ElevenLabs.BulkOperationsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+The reseller's bulk operations, newest first, without their rows.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.bulkOperations.list({
+    cursor: "cursor",
+    pageSize: 1
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.BulkOperationsListRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `BulkOperationsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.reception.bulkOperations.<a href="/src/api/resources/reception/resources/bulkOperations/client/Client.ts">create</a>({ ...params }) -> ElevenLabs.BulkOperationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Run one operation over up to 250 rows. Every row is checked first; then the batch runs in the background. Poll it for each row's outcome. `provision_workspace` rows take the body of `POST /v1/reception/reseller/workspaces`, without `idempotency_key`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.bulkOperations.create({
+    operation: "operation",
+    idempotencyKey: "idempotency_key",
+    rows: [{
+            "key": "value"
+        }]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.CreateBulkOperationRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `BulkOperationsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.reception.bulkOperations.<a href="/src/api/resources/reception/resources/bulkOperations/client/Client.ts">get</a>(batch_id) -> ElevenLabs.BulkOperationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+A bulk operation's status and every row's outcome.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.bulkOperations.get("batch_id");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**batch_id:** `string` — ID of the bulk operation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `BulkOperationsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -34110,7 +35427,9 @@ Email an invite to join the workspace. A pending invite takes a seat, so this is
 ```typescript
 await client.reception.team.invites.create({
     xiWorkspaceId: "xi-workspace-id",
-    email: "sam@example.com"
+    body: {
+        email: "sam@example.com"
+    }
 });
 
 ```
@@ -34127,7 +35446,7 @@ await client.reception.team.invites.create({
 <dl>
 <dd>
 
-**request:** `ElevenLabs.reception.team.CreateTeamInviteRequest` 
+**request:** `ElevenLabs.reception.team.InvitesCreateRequest` 
     
 </dd>
 </dl>
@@ -34202,6 +35521,360 @@ await client.reception.team.invites.cancel({
 <dd>
 
 **requestOptions:** `InvitesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Reception Workspaces Team
+<details><summary><code>client.reception.workspaces.team.<a href="/src/api/resources/reception/resources/workspaces/resources/team/client/Client.ts">get</a>(workspace_id) -> ElevenLabs.ReceptionResellerWorkspaceTeamResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+The workspace's members, pending invites and team cap.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.workspaces.team.get("3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**workspace_id:** `string` — ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TeamClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.reception.workspaces.team.<a href="/src/api/resources/reception/resources/workspaces/resources/team/client/Client.ts">invite</a>(workspace_id, { ...params }) -> ElevenLabs.ReceptionResellerWorkspaceTeamResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Email an invite to join the workspace, within the plan's team limit. Returns the updated team.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.workspaces.team.invite("3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93", {
+    email: "sam@example.com"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**workspace_id:** `string` — ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.CreateTeamInviteRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TeamClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.reception.workspaces.team.<a href="/src/api/resources/reception/resources/workspaces/resources/team/client/Client.ts">resendInvite</a>(workspace_id, { ...params }) -> ElevenLabs.ReceptionResellerWorkspaceTeamResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Email a pending invite again. Returns the updated team.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.workspaces.team.resendInvite("3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93", {
+    email: "email"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**workspace_id:** `string` — ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.workspaces.BodySmbResellerResendWorkspaceInvite` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TeamClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.reception.workspaces.team.<a href="/src/api/resources/reception/resources/workspaces/resources/team/client/Client.ts">revokeInvite</a>(workspace_id, { ...params }) -> ElevenLabs.ReceptionResellerWorkspaceTeamResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Cancel a pending invite, freeing its seat. Returns the updated team.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.workspaces.team.revokeInvite("3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93", {
+    email: "email"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**workspace_id:** `string` — ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.workspaces.BodySmbResellerRevokeWorkspaceInvite` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TeamClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.reception.workspaces.team.<a href="/src/api/resources/reception/resources/workspaces/resources/team/client/Client.ts">removeMember</a>(workspace_id, user_id) -> ElevenLabs.ReceptionResellerWorkspaceTeamResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Remove a member from the workspace. Their seat goes to a suspended member, if any. Returns the updated team.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.workspaces.team.removeMember("3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93", "user_id");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**workspace_id:** `string` — ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**user_id:** `string` — User ID of the member to remove
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TeamClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -38790,6 +40463,79 @@ await client.workspace.groups.search({
 </dl>
 </details>
 
+<details><summary><code>client.workspace.groups.<a href="/src/api/resources/workspace/resources/groups/client/Client.ts">updateUsageLimit</a>(group_id, { ...params }) -> ElevenLabs.UpdateWorkspaceGroupUsageLimitResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Sets the monthly credit usage limit of a billing group, or removes it with `unlimited`. Requires admin access.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.workspace.groups.updateUsageLimit("group_id", {
+    usageLimit: "unlimited"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**group_id:** `string` — The ID of the target group.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.workspace.UpdateWorkspaceGroupUsageLimitRequestModel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `GroupsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Workspace Invites
 <details><summary><code>client.workspace.invites.<a href="/src/api/resources/workspace/resources/invites/client/Client.ts">create</a>({ ...params }) -> ElevenLabs.AddWorkspaceInviteResponseModel</code></summary>
 <dl>
@@ -39107,6 +40853,69 @@ await client.workspace.members.update({
 </dl>
 </details>
 
+<details><summary><code>client.workspace.members.<a href="/src/api/resources/workspace/resources/members/client/Client.ts">getUsageLimit</a>(user_id) -> ElevenLabs.GetMemberUsageLimitResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the monthly credit usage limit of a workspace member or service account. Limited to workspace administrators and to service accounts with the `usage_limits_manage` workspace permission.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.workspace.members.getUsageLimit("user_id");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**user_id:** `string` — User ID of the target user.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `MembersClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.workspace.members.<a href="/src/api/resources/workspace/resources/members/client/Client.ts">updateUsageLimit</a>(user_id, { ...params }) -> ElevenLabs.UpdateMemberUsageLimitResponseModel</code></summary>
 <dl>
 <dd>
@@ -39119,7 +40928,7 @@ await client.workspace.members.update({
 <dl>
 <dd>
 
-Sets or clears the monthly credit usage limit of a workspace member or service account. This endpoint may only be called by workspace administrators.
+Sets or clears the monthly credit usage limit of a workspace member or service account. Limited to workspace administrators and to service accounts with the `usage_limits_manage` workspace permission.
 </dd>
 </dl>
 </dd>

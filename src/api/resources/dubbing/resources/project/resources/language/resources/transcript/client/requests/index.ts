@@ -1,1 +1,2 @@
+export type { BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost } from "./BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost";
 export type { DubbingBulkTargetSegmentUpdateRequest } from "./DubbingBulkTargetSegmentUpdateRequest";

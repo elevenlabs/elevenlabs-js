@@ -8,6 +8,8 @@ export interface ConvAiWebhooks {
     events?: ElevenLabs.WebhookEventType[];
     /** Format for transcript webhooks. */
     transcriptFormat?: ElevenLabs.WebhookTranscriptFormat;
+    /** When the transcript format is OpenTelemetry, send the webhook envelope around the OTLP export. Set false to POST the export itself. Stored as true for every other transcript format. */
+    includeEnvelope?: boolean;
     /** When true, JSON post-call transcription webhooks omit the turn-by-turn transcript. Analysis, metadata, and other conversation fields are still sent. Ignored for OpenTelemetry transcript format. */
     excludeTranscript?: boolean;
     /** DEPRECATED: Use 'events' field instead. Whether to send audio data with post-call webhooks for ConvAI conversations */

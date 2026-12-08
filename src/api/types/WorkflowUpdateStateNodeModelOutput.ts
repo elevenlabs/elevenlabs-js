@@ -3,12 +3,12 @@
 import type * as ElevenLabs from "../index";
 
 export interface WorkflowUpdateStateNodeModelOutput {
+    /** Human-readable label for the node used throughout the UI. */
+    label: string;
     /** Position of the node in the workflow. */
     position: ElevenLabs.PositionOutput;
     /** The ids of outgoing edges in the order they should be evaluated. */
     edgeOrder: string[];
-    /** Human-readable label for the node used throughout the UI. */
-    label: string;
     /** State updates applied when the workflow reaches this node. A node accepts at most 50 updates. */
     updates: ElevenLabs.WorkflowStateUpdateOutput[];
 }

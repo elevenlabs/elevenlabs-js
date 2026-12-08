@@ -97,4 +97,27 @@ describe("GroupsClient", () => {
             },
         ]);
     });
+
+    test("update_usage_limit", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+        const rawRequestBody = { usage_limit: "unlimited" };
+        const rawResponseBody = { status: "ok" };
+
+        server
+            .mockEndpoint()
+            .put("/v1/workspace/groups/group_id/usage-limit")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.workspace.groups.updateUsageLimit("group_id", {
+            usageLimit: "unlimited",
+        });
+        expect(response).toEqual({
+            status: "ok",
+        });
+    });
 });

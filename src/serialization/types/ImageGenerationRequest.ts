@@ -14,6 +14,8 @@ import { GptImage2Request } from "./GptImage2Request";
 import { GptImage15Request } from "./GptImage15Request";
 import { GptImage25FlareRequest } from "./GptImage25FlareRequest";
 import { GptImage25SunburstRequest } from "./GptImage25SunburstRequest";
+import { GptImage26FlareRequest } from "./GptImage26FlareRequest";
+import { GptImage26SunburstRequest } from "./GptImage26SunburstRequest";
 
 export const ImageGenerationRequest: core.serialization.Schema<
     serializers.ImageGenerationRequest.Raw,
@@ -31,6 +33,8 @@ export const ImageGenerationRequest: core.serialization.Schema<
         "gpt-image-2": GptImage2Request,
         "gpt-image-2.5-flare": GptImage25FlareRequest,
         "gpt-image-2.5-sunburst": GptImage25SunburstRequest,
+        "gpt-image-2.6-flare": GptImage26FlareRequest,
+        "gpt-image-2.6-sunburst": GptImage26SunburstRequest,
     })
     .transform<ElevenLabs.ImageGenerationRequest>({
         transform: (value) => value,
@@ -49,7 +53,9 @@ export declare namespace ImageGenerationRequest {
         | ImageGenerationRequest.GptImage15
         | ImageGenerationRequest.GptImage2
         | ImageGenerationRequest.GptImage25Flare
-        | ImageGenerationRequest.GptImage25Sunburst;
+        | ImageGenerationRequest.GptImage25Sunburst
+        | ImageGenerationRequest.GptImage26Flare
+        | ImageGenerationRequest.GptImage26Sunburst;
 
     export interface BytedanceSeedream5Lite extends BytedanceSeedream5LiteRequest.Raw {
         model_id: "bytedance-seedream-5-lite";
@@ -93,5 +99,13 @@ export declare namespace ImageGenerationRequest {
 
     export interface GptImage25Sunburst extends GptImage25SunburstRequest.Raw {
         model_id: "gpt-image-2.5-sunburst";
+    }
+
+    export interface GptImage26Flare extends GptImage26FlareRequest.Raw {
+        model_id: "gpt-image-2.6-flare";
+    }
+
+    export interface GptImage26Sunburst extends GptImage26SunburstRequest.Raw {
+        model_id: "gpt-image-2.6-sunburst";
     }
 }

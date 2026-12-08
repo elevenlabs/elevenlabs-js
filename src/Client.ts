@@ -68,13 +68,13 @@ export class ElevenLabsClient {
     protected _workspace: WorkspaceClient | undefined;
     protected _serviceAccounts: ServiceAccountsClient | undefined;
     protected _webhooks: WebhooksClient | undefined;
-    protected _music: MusicClient | undefined;
     protected _speechToText: SpeechToTextClient | undefined;
     protected _forcedAlignment: ForcedAlignmentClient | undefined;
     protected _conversationalAi: ConversationalAiClient | undefined;
     protected _speechEngine: SpeechEngineClient | undefined;
     protected _environmentVariables: EnvironmentVariablesClient | undefined;
     protected _environments: EnvironmentsClient | undefined;
+    protected _music: MusicClient | undefined;
     protected _assets: AssetsClient | undefined;
     protected _customerSupport: CustomerSupportClient | undefined;
     protected _flows: FlowsClient | undefined;
@@ -171,10 +171,6 @@ export class ElevenLabsClient {
         return (this._webhooks ??= new WebhooksClient(this._options));
     }
 
-    public get music(): MusicClient {
-        return (this._music ??= new MusicClient(this._options));
-    }
-
     public get speechToText(): SpeechToTextClient {
         return (this._speechToText ??= new SpeechToTextClient(this._options));
     }
@@ -197,6 +193,10 @@ export class ElevenLabsClient {
 
     public get environments(): EnvironmentsClient {
         return (this._environments ??= new EnvironmentsClient(this._options));
+    }
+
+    public get music(): MusicClient {
+        return (this._music ??= new MusicClient(this._options));
     }
 
     public get assets(): AssetsClient {

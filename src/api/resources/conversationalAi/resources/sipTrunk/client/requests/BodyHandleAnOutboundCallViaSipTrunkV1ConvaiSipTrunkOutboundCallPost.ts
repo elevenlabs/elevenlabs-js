@@ -16,4 +16,6 @@ export interface BodyHandleAnOutboundCallViaSipTrunkV1ConvaiSipTrunkOutboundCall
     toNumber: string;
     conversationInitiationClientData?: ElevenLabs.ConversationInitiationClientDataRequestInput;
     telephonyCallConfig?: ElevenLabs.TelephonyCallConfigInput;
+    /** Return as soon as the call is dispatched, without waiting for it to be answered. The response then carries the `conversation_id` and `sip_call_id`; busy, no-answer and errors are reported on the conversation and through the `call_initiation_failure` webhook. */
+    async?: boolean;
 }

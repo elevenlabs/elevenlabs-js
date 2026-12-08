@@ -10,6 +10,7 @@ export const WorkflowEndNodeModelOutput: core.serialization.ObjectSchema<
     serializers.WorkflowEndNodeModelOutput.Raw,
     ElevenLabs.WorkflowEndNodeModelOutput
 > = core.serialization.object({
+    label: core.serialization.string().optional(),
     position: PositionOutput,
     edgeOrder: core.serialization.property("edge_order", core.serialization.list(core.serialization.string())),
     outcome: WorkflowEndNodeOutcome,
@@ -17,6 +18,7 @@ export const WorkflowEndNodeModelOutput: core.serialization.ObjectSchema<
 
 export declare namespace WorkflowEndNodeModelOutput {
     export interface Raw {
+        label?: string | null;
         position: PositionOutput.Raw;
         edge_order: string[];
         outcome: WorkflowEndNodeOutcome.Raw;

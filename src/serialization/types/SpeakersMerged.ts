@@ -12,6 +12,7 @@ export const SpeakersMerged: core.serialization.ObjectSchema<
         "message_type",
         core.serialization.stringLiteral("speakers_merged").optional(),
     ),
+    channelIndex: core.serialization.property("channel_index", core.serialization.number().optional()),
     fromSpeakerId: core.serialization.property("from_speaker_id", core.serialization.string()),
     toSpeakerId: core.serialization.property("to_speaker_id", core.serialization.string()),
 });
@@ -19,6 +20,7 @@ export const SpeakersMerged: core.serialization.ObjectSchema<
 export declare namespace SpeakersMerged {
     export interface Raw {
         message_type?: "speakers_merged" | null;
+        channel_index?: number | null;
         from_speaker_id: string;
         to_speaker_id: string;
     }

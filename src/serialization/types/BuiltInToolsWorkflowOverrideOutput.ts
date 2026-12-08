@@ -10,6 +10,7 @@ export const BuiltInToolsWorkflowOverrideOutput: core.serialization.ObjectSchema
     ElevenLabs.BuiltInToolsWorkflowOverrideOutput
 > = core.serialization.object({
     transferToAgent: core.serialization.property("transfer_to_agent", SystemToolConfigOutput.optional()),
+    updateState: core.serialization.property("update_state", SystemToolConfigOutput.optional()),
     endCall: core.serialization.property("end_call", SystemToolConfigOutput.optional()),
     languageDetection: core.serialization.property("language_detection", SystemToolConfigOutput.optional()),
     transferToNumber: core.serialization.property("transfer_to_number", SystemToolConfigOutput.optional()),
@@ -21,6 +22,7 @@ export const BuiltInToolsWorkflowOverrideOutput: core.serialization.ObjectSchema
 export declare namespace BuiltInToolsWorkflowOverrideOutput {
     export interface Raw {
         transfer_to_agent?: SystemToolConfigOutput.Raw | null;
+        update_state?: SystemToolConfigOutput.Raw | null;
         end_call?: SystemToolConfigOutput.Raw | null;
         language_detection?: SystemToolConfigOutput.Raw | null;
         transfer_to_number?: SystemToolConfigOutput.Raw | null;

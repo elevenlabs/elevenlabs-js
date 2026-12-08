@@ -9,6 +9,7 @@ export const WorkflowStartProcedureNodeModelInput: core.serialization.ObjectSche
     serializers.WorkflowStartProcedureNodeModelInput.Raw,
     ElevenLabs.WorkflowStartProcedureNodeModelInput
 > = core.serialization.object({
+    label: core.serialization.string().optional(),
     position: PositionInput.optional(),
     edgeOrder: core.serialization.property(
         "edge_order",
@@ -19,6 +20,7 @@ export const WorkflowStartProcedureNodeModelInput: core.serialization.ObjectSche
 
 export declare namespace WorkflowStartProcedureNodeModelInput {
     export interface Raw {
+        label?: string | null;
         position?: PositionInput.Raw | null;
         edge_order?: string[] | null;
         procedure_id: string;

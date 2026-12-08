@@ -15,6 +15,7 @@ export const ReceptionProcedureResponse: core.serialization.ObjectSchema<
     body: core.serialization.string().optional(),
     id: core.serialization.string().optional(),
     createdAtUnix: core.serialization.property("created_at_unix", UnixTimestamp.optional()),
+    updatedAtUnix: core.serialization.property("updated_at_unix", UnixTimestamp.optional()),
     sourceKey: core.serialization.property("source_key", core.serialization.string().optional()),
     missingTools: core.serialization.property(
         "missing_tools",
@@ -29,6 +30,7 @@ export declare namespace ReceptionProcedureResponse {
         body?: string | null;
         id?: string | null;
         created_at_unix?: UnixTimestamp.Raw | null;
+        updated_at_unix?: UnixTimestamp.Raw | null;
         source_key?: string | null;
         missing_tools?: string[] | null;
     }

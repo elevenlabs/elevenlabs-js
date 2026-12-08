@@ -21,6 +21,10 @@ export interface User {
     showComplianceTerms?: boolean;
     /** First name of the user. */
     firstName?: string;
+    /** Email address of the user. */
+    email: string;
+    /** URL of the photo from the user's sign-in provider, such as Google. Null unless requested with `include_picture`, and when there is none or it can't be read. */
+    picture?: string;
     /** Whether the user's API key is hashed. */
     isApiKeyHashed?: boolean;
     /** The preview of the user's API key. */

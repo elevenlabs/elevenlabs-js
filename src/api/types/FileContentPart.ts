@@ -3,5 +3,6 @@
 import type * as ElevenLabs from "../index";
 
 export interface FileContentPart {
+    type: "file";
     source: ElevenLabs.FileContentPartSource;
 }

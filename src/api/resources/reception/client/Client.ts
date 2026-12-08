@@ -4,7 +4,9 @@ import type { BaseClientOptions } from "../../../../BaseClient";
 import { type NormalizedClientOptions, normalizeClientOptions } from "../../../../BaseClient";
 import { AssetsClient } from "../resources/assets/client/Client";
 import { BillingClient } from "../resources/billing/client/Client";
+import { BulkOperationsClient } from "../resources/bulkOperations/client/Client";
 import { BusinessProfileClient } from "../resources/businessProfile/client/Client";
+import { EmailBrandingClient } from "../resources/emailBranding/client/Client";
 import { HolidaysClient } from "../resources/holidays/client/Client";
 import { KnowledgeSourcesClient } from "../resources/knowledgeSources/client/Client";
 import { LocationsClient } from "../resources/locations/client/Client";
@@ -17,6 +19,7 @@ import { StaffClient } from "../resources/staff/client/Client";
 import { SubscriptionsClient } from "../resources/subscriptions/client/Client";
 import { TeamClient } from "../resources/team/client/Client";
 import { TiersClient } from "../resources/tiers/client/Client";
+import { WelcomeEmailClient } from "../resources/welcomeEmail/client/Client";
 import { WorkspacesClient } from "../resources/workspaces/client/Client";
 
 export declare namespace ReceptionClient {
@@ -39,7 +42,10 @@ export class ReceptionClient {
     protected _workspaces: WorkspacesClient | undefined;
     protected _subscriptions: SubscriptionsClient | undefined;
     protected _tiers: TiersClient | undefined;
+    protected _emailBranding: EmailBrandingClient | undefined;
+    protected _welcomeEmail: WelcomeEmailClient | undefined;
     protected _billing: BillingClient | undefined;
+    protected _bulkOperations: BulkOperationsClient | undefined;
     protected _team: TeamClient | undefined;
 
     constructor(options: ReceptionClient.Options = {}) {
@@ -102,8 +108,20 @@ export class ReceptionClient {
         return (this._tiers ??= new TiersClient(this._options));
     }
 
+    public get emailBranding(): EmailBrandingClient {
+        return (this._emailBranding ??= new EmailBrandingClient(this._options));
+    }
+
+    public get welcomeEmail(): WelcomeEmailClient {
+        return (this._welcomeEmail ??= new WelcomeEmailClient(this._options));
+    }
+
     public get billing(): BillingClient {
         return (this._billing ??= new BillingClient(this._options));
+    }
+
+    public get bulkOperations(): BulkOperationsClient {
+        return (this._bulkOperations ??= new BulkOperationsClient(this._options));
     }
 
     public get team(): TeamClient {

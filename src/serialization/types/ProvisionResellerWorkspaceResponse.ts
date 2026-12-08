@@ -18,6 +18,7 @@ export const ProvisionResellerWorkspaceResponse: core.serialization.ObjectSchema
     createdAtUnix: core.serialization.property("created_at_unix", core.serialization.number()),
     subscription: ResellerWorkspaceSubscription.optional(),
     chargeCustomer: core.serialization.property("charge_customer", core.serialization.boolean().optional()),
+    canDelete: core.serialization.property("can_delete", core.serialization.boolean().optional()),
     hasPaymentIssue: core.serialization.property("has_payment_issue", core.serialization.boolean().optional()),
     ownerEmail: core.serialization.property("owner_email", core.serialization.string().optional()),
     onboardingCompletedAtUnix: core.serialization.property(
@@ -38,6 +39,7 @@ export declare namespace ProvisionResellerWorkspaceResponse {
         created_at_unix: number;
         subscription?: ResellerWorkspaceSubscription.Raw | null;
         charge_customer?: boolean | null;
+        can_delete?: boolean | null;
         has_payment_issue?: boolean | null;
         owner_email?: string | null;
         onboarding_completed_at_unix?: number | null;

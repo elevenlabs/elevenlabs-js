@@ -27,6 +27,26 @@ export interface WidgetStyles {
     accentSubtle?: string;
     /** The color of primary text against the accent background. */
     accentPrimary?: string;
+    /** The launcher background color. Defaults to base. */
+    launcherBase?: string;
+    /** The color of the launcher background when hovered. Defaults to base_hover. */
+    launcherBaseHover?: string;
+    /** The color of the launcher background when active (clicked). Defaults to base_active. */
+    launcherBaseActive?: string;
+    /** The color of the border against the launcher background. Defaults to base_border. */
+    launcherBaseBorder?: string;
+    /** The color of subtle text against the launcher background. Defaults to base_subtle. */
+    launcherBaseSubtle?: string;
+    /** The color of primary text against the launcher background. Defaults to base_primary. */
+    launcherBasePrimary?: string;
+    /** The launcher accent background color. Defaults to accent. */
+    launcherAccent?: string;
+    /** The color of the launcher accent background when hovered. Defaults to accent_hover. */
+    launcherAccentHover?: string;
+    /** The color of the launcher accent background when active (clicked). Defaults to accent_active. */
+    launcherAccentActive?: string;
+    /** The color of primary text against the launcher accent background. Defaults to accent_primary. */
+    launcherAccentPrimary?: string;
     /** The padding around the edges of the viewport. */
     overlayPadding?: number;
     /** The radius of the buttons. */

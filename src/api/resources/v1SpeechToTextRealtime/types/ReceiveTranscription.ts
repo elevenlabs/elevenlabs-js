@@ -17,6 +17,8 @@ export type ReceiveTranscription =
     | ElevenLabs.RedactedTranscript
     | ElevenLabs.EditedTranscript
     | ElevenLabs.ScribeWarning
+    | ElevenLabs.KeytermsUpdated
+    | ElevenLabs.KeytermsUpdateRejected
     | ElevenLabs.ScribeErrorPayload
     | ElevenLabs.ScribeAuthErrorPayload
     | ElevenLabs.ScribeQuotaExceededErrorPayload

@@ -23,6 +23,8 @@ import { TransferToNumberResultErrorModel } from "./TransferToNumberResultErrorM
 import { TransferToNumberResultExotelSuccessModel } from "./TransferToNumberResultExotelSuccessModel";
 import { TransferToNumberResultSipSuccessModel } from "./TransferToNumberResultSipSuccessModel";
 import { TransferToNumberResultTwilioSuccessModel } from "./TransferToNumberResultTwilioSuccessModel";
+import { UpdateStateToolErrorModelOutput } from "./UpdateStateToolErrorModelOutput";
+import { UpdateStateToolSuccessModelOutput } from "./UpdateStateToolSuccessModelOutput";
 import { VoiceMailDetectionResultSuccessModel } from "./VoiceMailDetectionResultSuccessModel";
 
 export const ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult: core.serialization.Schema<
@@ -50,6 +52,8 @@ export const ConversationHistoryTranscriptSystemToolResultCommonModelOutputResul
         transfer_to_number_exotel_success: TransferToNumberResultExotelSuccessModel,
         transfer_to_number_sip_success: TransferToNumberResultSipSuccessModel,
         transfer_to_number_twilio_success: TransferToNumberResultTwilioSuccessModel,
+        update_state_error: UpdateStateToolErrorModelOutput,
+        update_state_success: UpdateStateToolSuccessModelOutput,
         voicemail_detection_success: VoiceMailDetectionResultSuccessModel,
     })
     .transform<ElevenLabs.ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult>({
@@ -79,6 +83,8 @@ export declare namespace ConversationHistoryTranscriptSystemToolResultCommonMode
         | ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult.TransferToNumberExotelSuccess
         | ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult.TransferToNumberSipSuccess
         | ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult.TransferToNumberTwilioSuccess
+        | ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult.UpdateStateError
+        | ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult.UpdateStateSuccess
         | ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult.VoicemailDetectionSuccess;
 
     export interface Dummy extends DummyToolResultModel.Raw {
@@ -159,6 +165,14 @@ export declare namespace ConversationHistoryTranscriptSystemToolResultCommonMode
 
     export interface TransferToNumberTwilioSuccess extends TransferToNumberResultTwilioSuccessModel.Raw {
         result_type: "transfer_to_number_twilio_success";
+    }
+
+    export interface UpdateStateError extends UpdateStateToolErrorModelOutput.Raw {
+        result_type: "update_state_error";
+    }
+
+    export interface UpdateStateSuccess extends UpdateStateToolSuccessModelOutput.Raw {
+        result_type: "update_state_success";
     }
 
     export interface VoicemailDetectionSuccess extends VoiceMailDetectionResultSuccessModel.Raw {

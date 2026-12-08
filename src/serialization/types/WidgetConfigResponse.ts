@@ -14,6 +14,7 @@ import { WidgetFeedbackMode } from "./WidgetFeedbackMode";
 import { WidgetLanguagePresetResponse } from "./WidgetLanguagePresetResponse";
 import { WidgetLayout } from "./WidgetLayout";
 import { WidgetPlacement } from "./WidgetPlacement";
+import { WidgetStartCollapsed } from "./WidgetStartCollapsed";
 import { WidgetStyles } from "./WidgetStyles";
 import { WidgetTextContents } from "./WidgetTextContents";
 
@@ -77,6 +78,7 @@ export const WidgetConfigResponse: core.serialization.ObjectSchema<
     defaultExpanded: core.serialization.property("default_expanded", core.serialization.boolean().optional()),
     alwaysExpanded: core.serialization.property("always_expanded", core.serialization.boolean().optional()),
     dismissible: core.serialization.boolean().optional(),
+    startCollapsed: core.serialization.property("start_collapsed", WidgetStartCollapsed.optional()),
     showAgentStatus: core.serialization.property("show_agent_status", core.serialization.boolean().optional()),
     showConversationId: core.serialization.property("show_conversation_id", core.serialization.boolean().optional()),
     stripAudioTags: core.serialization.property("strip_audio_tags", core.serialization.boolean().optional()),
@@ -153,6 +155,7 @@ export declare namespace WidgetConfigResponse {
         default_expanded?: boolean | null;
         always_expanded?: boolean | null;
         dismissible?: boolean | null;
+        start_collapsed?: WidgetStartCollapsed.Raw | null;
         show_agent_status?: boolean | null;
         show_conversation_id?: boolean | null;
         strip_audio_tags?: boolean | null;

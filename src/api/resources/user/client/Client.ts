@@ -32,6 +32,7 @@ export class UserClient {
     /**
      * Gets information about the user
      *
+     * @param {ElevenLabs.UserGetRequest} request
      * @param {UserClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ElevenLabs.UnprocessableEntityError}
@@ -39,13 +40,25 @@ export class UserClient {
      * @throws {@link errors.ElevenLabsTimeoutError}
      *
      * @example
-     *     await client.user.get()
+     *     await client.user.get({
+     *         includePicture: true
+     *     })
      */
-    public get(requestOptions?: UserClient.RequestOptions): core.HttpResponsePromise<ElevenLabs.User> {
-        return core.HttpResponsePromise.fromPromise(this.__get(requestOptions));
+    public get(
+        request: ElevenLabs.UserGetRequest = {},
+        requestOptions?: UserClient.RequestOptions,
+    ): core.HttpResponsePromise<ElevenLabs.User> {
+        return core.HttpResponsePromise.fromPromise(this.__get(request, requestOptions));
     }
 
-    private async __get(requestOptions?: UserClient.RequestOptions): Promise<core.WithRawResponse<ElevenLabs.User>> {
+    private async __get(
+        request: ElevenLabs.UserGetRequest = {},
+        requestOptions?: UserClient.RequestOptions,
+    ): Promise<core.WithRawResponse<ElevenLabs.User>> {
+        const { includePicture } = request;
+        const _queryParams: Record<string, unknown> = {
+            include_picture: includePicture,
+        };
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -62,7 +75,11 @@ export class UserClient {
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

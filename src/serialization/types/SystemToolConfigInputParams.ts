@@ -13,6 +13,7 @@ import { SkipTurnToolConfig } from "./SkipTurnToolConfig";
 import { StartProcedureToolConfig } from "./StartProcedureToolConfig";
 import { TransferToAgentToolConfigInput } from "./TransferToAgentToolConfigInput";
 import { TransferToNumberToolConfigInput } from "./TransferToNumberToolConfigInput";
+import { UpdateStateToolConfigInput } from "./UpdateStateToolConfigInput";
 import { VoicemailDetectionToolConfig } from "./VoicemailDetectionToolConfig";
 
 export const SystemToolConfigInputParams: core.serialization.Schema<
@@ -30,6 +31,7 @@ export const SystemToolConfigInputParams: core.serialization.Schema<
         start_procedure: StartProcedureToolConfig,
         transfer_to_agent: TransferToAgentToolConfigInput,
         transfer_to_number: TransferToNumberToolConfigInput,
+        update_state: UpdateStateToolConfigInput,
         voicemail_detection: VoicemailDetectionToolConfig,
     })
     .transform<ElevenLabs.SystemToolConfigInputParams>({
@@ -49,6 +51,7 @@ export declare namespace SystemToolConfigInputParams {
         | SystemToolConfigInputParams.StartProcedure
         | SystemToolConfigInputParams.TransferToAgent
         | SystemToolConfigInputParams.TransferToNumber
+        | SystemToolConfigInputParams.UpdateState
         | SystemToolConfigInputParams.VoicemailDetection;
 
     export interface EndCall extends EndCallToolConfig.Raw {
@@ -89,6 +92,10 @@ export declare namespace SystemToolConfigInputParams {
 
     export interface TransferToNumber extends TransferToNumberToolConfigInput.Raw {
         system_tool_type: "transfer_to_number";
+    }
+
+    export interface UpdateState extends UpdateStateToolConfigInput.Raw {
+        system_tool_type: "update_state";
     }
 
     export interface VoicemailDetection extends VoicemailDetectionToolConfig.Raw {

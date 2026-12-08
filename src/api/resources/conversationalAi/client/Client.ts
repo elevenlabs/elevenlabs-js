@@ -17,6 +17,7 @@ import { BatchCallsClient } from "../resources/batchCalls/client/Client";
 import { ConversationsClient } from "../resources/conversations/client/Client";
 import { DashboardClient } from "../resources/dashboard/client/Client";
 import { ExotelClient } from "../resources/exotel/client/Client";
+import { IssuesClient } from "../resources/issues/client/Client";
 import { KnowledgeBaseClient } from "../resources/knowledgeBase/client/Client";
 import { LlmClient } from "../resources/llm/client/Client";
 import { LlmUsageClient } from "../resources/llmUsage/client/Client";
@@ -51,6 +52,7 @@ export class ConversationalAiClient {
     protected _agents: AgentsClient | undefined;
     protected _tests: TestsClient | undefined;
     protected _users: UsersClient | undefined;
+    protected _issues: IssuesClient | undefined;
     protected _triageTickets: TriageTicketsClient | undefined;
     protected _phoneNumbers: PhoneNumbersClient | undefined;
     protected _llmUsage: LlmUsageClient | undefined;
@@ -101,6 +103,10 @@ export class ConversationalAiClient {
 
     public get users(): UsersClient {
         return (this._users ??= new UsersClient(this._options));
+    }
+
+    public get issues(): IssuesClient {
+        return (this._issues ??= new IssuesClient(this._options));
     }
 
     public get triageTickets(): TriageTicketsClient {

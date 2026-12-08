@@ -106,7 +106,7 @@ export class InvitesClient {
     /**
      * Email an invite to join the workspace. A pending invite takes a seat, so this is refused once members and invites reach the plan's team limit.
      *
-     * @param {ElevenLabs.reception.team.CreateTeamInviteRequest} request
+     * @param {ElevenLabs.reception.team.InvitesCreateRequest} request
      * @param {InvitesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ElevenLabs.UnprocessableEntityError}
@@ -116,21 +116,23 @@ export class InvitesClient {
      * @example
      *     await client.reception.team.invites.create({
      *         xiWorkspaceId: "xi-workspace-id",
-     *         email: "sam@example.com"
+     *         body: {
+     *             email: "sam@example.com"
+     *         }
      *     })
      */
     public create(
-        request: ElevenLabs.reception.team.CreateTeamInviteRequest,
+        request: ElevenLabs.reception.team.InvitesCreateRequest,
         requestOptions?: InvitesClient.RequestOptions,
     ): core.HttpResponsePromise<Record<string, string>> {
         return core.HttpResponsePromise.fromPromise(this.__create(request, requestOptions));
     }
 
     private async __create(
-        request: ElevenLabs.reception.team.CreateTeamInviteRequest,
+        request: ElevenLabs.reception.team.InvitesCreateRequest,
         requestOptions?: InvitesClient.RequestOptions,
     ): Promise<core.WithRawResponse<Record<string, string>>> {
-        const { xiWorkspaceId, ..._body } = request;
+        const { xiWorkspaceId, body: _body } = request;
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -152,9 +154,7 @@ export class InvitesClient {
             queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
             body: mergeAdditionalBodyParameters(
-                serializers.reception.team.CreateTeamInviteRequest.jsonOrThrow(_body, {
-                    unrecognizedObjectKeys: "strip",
-                }),
+                serializers.CreateTeamInviteRequest.jsonOrThrow(_body, { unrecognizedObjectKeys: "strip" }),
                 requestOptions?.additionalBodyParameters,
             ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,

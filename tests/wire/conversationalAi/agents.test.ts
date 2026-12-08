@@ -155,6 +155,21 @@ describe("AgentsClient", () => {
                                 ],
                                 params: { system_tool_type: "end_call" },
                             },
+                            update_state: {
+                                type: "system",
+                                name: "end_call",
+                                description: "",
+                                assignments: [
+                                    {
+                                        source: "response",
+                                        dynamic_variable: "user_name",
+                                        value_path: "user.name",
+                                        sanitize: false,
+                                        preserve_native_type: false,
+                                    },
+                                ],
+                                params: { system_tool_type: "end_call" },
+                            },
                             end_call: {
                                 type: "system",
                                 name: "end_call",
@@ -304,6 +319,7 @@ describe("AgentsClient", () => {
                     default_expanded: true,
                     always_expanded: true,
                     dismissible: true,
+                    start_collapsed: "never",
                     show_agent_status: true,
                     show_conversation_id: true,
                     strip_audio_tags: true,
@@ -589,6 +605,21 @@ describe("AgentsClient", () => {
                                             ],
                                             params: { system_tool_type: "end_call" },
                                         },
+                                        update_state: {
+                                            type: "system",
+                                            name: "end_call",
+                                            description: "",
+                                            assignments: [
+                                                {
+                                                    source: "response",
+                                                    dynamic_variable: "user_name",
+                                                    value_path: "user.name",
+                                                    sanitize: false,
+                                                    preserve_native_type: false,
+                                                },
+                                            ],
+                                            params: { system_tool_type: "end_call" },
+                                        },
                                         end_call: {
                                             type: "system",
                                             name: "end_call",
@@ -723,9 +754,9 @@ describe("AgentsClient", () => {
                             { type: "file", name: "My Knowledge Base", id: "123", usage_mode: "auto" },
                         ],
                         additional_tool_ids: ["additional_tool_ids"],
-                        label: "label",
                         entry_behavior: "generate_immediately",
                         allow_interruptions_on_entry: true,
+                        label: null,
                     },
                     failure_node: {
                         type: "override_agent",
@@ -796,6 +827,21 @@ describe("AgentsClient", () => {
                                             ],
                                             params: { system_tool_type: "end_call" },
                                         },
+                                        update_state: {
+                                            type: "system",
+                                            name: "end_call",
+                                            description: "",
+                                            assignments: [
+                                                {
+                                                    source: "response",
+                                                    dynamic_variable: "user_name",
+                                                    value_path: "user.name",
+                                                    sanitize: false,
+                                                    preserve_native_type: false,
+                                                },
+                                            ],
+                                            params: { system_tool_type: "end_call" },
+                                        },
                                         end_call: {
                                             type: "system",
                                             name: "end_call",
@@ -930,11 +976,16 @@ describe("AgentsClient", () => {
                             { type: "file", name: "My Knowledge Base", id: "123", usage_mode: "auto" },
                         ],
                         additional_tool_ids: ["additional_tool_ids"],
-                        label: "label",
                         entry_behavior: "generate_immediately",
                         allow_interruptions_on_entry: true,
+                        label: null,
                     },
-                    start_node: { type: "start", position: { x: 1.1, y: 1.1 }, edge_order: ["edge_order"] },
+                    start_node: {
+                        type: "start",
+                        position: { x: 1.1, y: 1.1 },
+                        edge_order: ["edge_order"],
+                        label: null,
+                    },
                     success_conversation: {
                         type: "override_agent",
                         position: { x: 1.1, y: 1.1 },
@@ -1004,6 +1055,21 @@ describe("AgentsClient", () => {
                                             ],
                                             params: { system_tool_type: "end_call" },
                                         },
+                                        update_state: {
+                                            type: "system",
+                                            name: "end_call",
+                                            description: "",
+                                            assignments: [
+                                                {
+                                                    source: "response",
+                                                    dynamic_variable: "user_name",
+                                                    value_path: "user.name",
+                                                    sanitize: false,
+                                                    preserve_native_type: false,
+                                                },
+                                            ],
+                                            params: { system_tool_type: "end_call" },
+                                        },
                                         end_call: {
                                             type: "system",
                                             name: "end_call",
@@ -1138,15 +1204,16 @@ describe("AgentsClient", () => {
                             { type: "file", name: "My Knowledge Base", id: "123", usage_mode: "auto" },
                         ],
                         additional_tool_ids: ["additional_tool_ids"],
-                        label: "label",
                         entry_behavior: "generate_immediately",
                         allow_interruptions_on_entry: true,
+                        label: null,
                     },
                     success_end: {
                         type: "end",
                         position: { x: 1.1, y: 1.1 },
                         edge_order: ["edge_order"],
                         outcome: "success",
+                        label: null,
                     },
                     success_phone: {
                         type: "phone_number",
@@ -1167,6 +1234,7 @@ describe("AgentsClient", () => {
                         ],
                         uui: null,
                         post_dial_digits: null,
+                        label: null,
                     },
                     success_transfer: {
                         type: "standalone_agent",
@@ -1176,6 +1244,7 @@ describe("AgentsClient", () => {
                         enable_transferred_agent_first_message: true,
                         preserve_client_tts_overrides: true,
                         preserve_voice_settings: true,
+                        label: null,
                         agent_id: null,
                         branch_id: null,
                         node_id: null,
@@ -1186,12 +1255,14 @@ describe("AgentsClient", () => {
                         position: { x: 1.1, y: 1.1 },
                         edge_order: ["edge_order"],
                         tools: [{ tool_id: "tool_id" }],
+                        label: null,
                     },
                     tool_node_b: {
                         type: "tool",
                         position: { x: 1.1, y: 1.1 },
                         edge_order: ["edge_order"],
                         tools: [{ tool_id: "tool_id" }],
+                        label: null,
                     },
                 },
                 prevent_subagent_loops: false,
@@ -1403,6 +1474,23 @@ describe("AgentsClient", () => {
                                     systemToolType: "end_call",
                                 },
                             },
+                            updateState: {
+                                type: "system",
+                                name: "end_call",
+                                description: "",
+                                assignments: [
+                                    {
+                                        source: "response",
+                                        dynamicVariable: "user_name",
+                                        valuePath: "user.name",
+                                        sanitize: false,
+                                        preserveNativeType: false,
+                                    },
+                                ],
+                                params: {
+                                    systemToolType: "end_call",
+                                },
+                            },
                             endCall: {
                                 type: "system",
                                 name: "end_call",
@@ -1585,6 +1673,7 @@ describe("AgentsClient", () => {
                     defaultExpanded: true,
                     alwaysExpanded: true,
                     dismissible: true,
+                    startCollapsed: "never",
                     showAgentStatus: true,
                     showConversationId: true,
                     stripAudioTags: true,
@@ -1997,6 +2086,23 @@ describe("AgentsClient", () => {
                                                 systemToolType: "end_call",
                                             },
                                         },
+                                        updateState: {
+                                            type: "system",
+                                            name: "end_call",
+                                            description: "",
+                                            assignments: [
+                                                {
+                                                    source: "response",
+                                                    dynamicVariable: "user_name",
+                                                    valuePath: "user.name",
+                                                    sanitize: false,
+                                                    preserveNativeType: false,
+                                                },
+                                            ],
+                                            params: {
+                                                systemToolType: "end_call",
+                                            },
+                                        },
                                         endCall: {
                                             type: "system",
                                             name: "end_call",
@@ -2153,7 +2259,6 @@ describe("AgentsClient", () => {
                             },
                         ],
                         additionalToolIds: ["additional_tool_ids"],
-                        label: "label",
                         entryBehavior: "generate_immediately",
                         allowInterruptionsOnEntry: true,
                     },
@@ -2240,6 +2345,23 @@ describe("AgentsClient", () => {
                                                 systemToolType: "end_call",
                                             },
                                         },
+                                        updateState: {
+                                            type: "system",
+                                            name: "end_call",
+                                            description: "",
+                                            assignments: [
+                                                {
+                                                    source: "response",
+                                                    dynamicVariable: "user_name",
+                                                    valuePath: "user.name",
+                                                    sanitize: false,
+                                                    preserveNativeType: false,
+                                                },
+                                            ],
+                                            params: {
+                                                systemToolType: "end_call",
+                                            },
+                                        },
                                         endCall: {
                                             type: "system",
                                             name: "end_call",
@@ -2396,7 +2518,6 @@ describe("AgentsClient", () => {
                             },
                         ],
                         additionalToolIds: ["additional_tool_ids"],
-                        label: "label",
                         entryBehavior: "generate_immediately",
                         allowInterruptionsOnEntry: true,
                     },
@@ -2491,6 +2612,23 @@ describe("AgentsClient", () => {
                                                 systemToolType: "end_call",
                                             },
                                         },
+                                        updateState: {
+                                            type: "system",
+                                            name: "end_call",
+                                            description: "",
+                                            assignments: [
+                                                {
+                                                    source: "response",
+                                                    dynamicVariable: "user_name",
+                                                    valuePath: "user.name",
+                                                    sanitize: false,
+                                                    preserveNativeType: false,
+                                                },
+                                            ],
+                                            params: {
+                                                systemToolType: "end_call",
+                                            },
+                                        },
                                         endCall: {
                                             type: "system",
                                             name: "end_call",
@@ -2647,7 +2785,6 @@ describe("AgentsClient", () => {
                             },
                         ],
                         additionalToolIds: ["additional_tool_ids"],
-                        label: "label",
                         entryBehavior: "generate_immediately",
                         allowInterruptionsOnEntry: true,
                     },
@@ -2915,6 +3052,21 @@ describe("AgentsClient", () => {
                                 ],
                                 params: { system_tool_type: "end_call" },
                             },
+                            update_state: {
+                                type: "system",
+                                name: "end_call",
+                                description: "",
+                                assignments: [
+                                    {
+                                        source: "response",
+                                        dynamic_variable: "user_name",
+                                        value_path: "user.name",
+                                        sanitize: false,
+                                        preserve_native_type: false,
+                                    },
+                                ],
+                                params: { system_tool_type: "end_call" },
+                            },
                             end_call: {
                                 type: "system",
                                 name: "end_call",
@@ -3064,6 +3216,7 @@ describe("AgentsClient", () => {
                     default_expanded: true,
                     always_expanded: true,
                     dismissible: true,
+                    start_collapsed: "never",
                     show_agent_status: true,
                     show_conversation_id: true,
                     strip_audio_tags: true,
@@ -3349,6 +3502,21 @@ describe("AgentsClient", () => {
                                             ],
                                             params: { system_tool_type: "end_call" },
                                         },
+                                        update_state: {
+                                            type: "system",
+                                            name: "end_call",
+                                            description: "",
+                                            assignments: [
+                                                {
+                                                    source: "response",
+                                                    dynamic_variable: "user_name",
+                                                    value_path: "user.name",
+                                                    sanitize: false,
+                                                    preserve_native_type: false,
+                                                },
+                                            ],
+                                            params: { system_tool_type: "end_call" },
+                                        },
                                         end_call: {
                                             type: "system",
                                             name: "end_call",
@@ -3483,9 +3651,9 @@ describe("AgentsClient", () => {
                             { type: "file", name: "My Knowledge Base", id: "123", usage_mode: "auto" },
                         ],
                         additional_tool_ids: ["additional_tool_ids"],
-                        label: "label",
                         entry_behavior: "generate_immediately",
                         allow_interruptions_on_entry: true,
+                        label: null,
                     },
                     failure_node: {
                         type: "override_agent",
@@ -3556,6 +3724,21 @@ describe("AgentsClient", () => {
                                             ],
                                             params: { system_tool_type: "end_call" },
                                         },
+                                        update_state: {
+                                            type: "system",
+                                            name: "end_call",
+                                            description: "",
+                                            assignments: [
+                                                {
+                                                    source: "response",
+                                                    dynamic_variable: "user_name",
+                                                    value_path: "user.name",
+                                                    sanitize: false,
+                                                    preserve_native_type: false,
+                                                },
+                                            ],
+                                            params: { system_tool_type: "end_call" },
+                                        },
                                         end_call: {
                                             type: "system",
                                             name: "end_call",
@@ -3690,11 +3873,16 @@ describe("AgentsClient", () => {
                             { type: "file", name: "My Knowledge Base", id: "123", usage_mode: "auto" },
                         ],
                         additional_tool_ids: ["additional_tool_ids"],
-                        label: "label",
                         entry_behavior: "generate_immediately",
                         allow_interruptions_on_entry: true,
+                        label: null,
                     },
-                    start_node: { type: "start", position: { x: 1.1, y: 1.1 }, edge_order: ["edge_order"] },
+                    start_node: {
+                        type: "start",
+                        position: { x: 1.1, y: 1.1 },
+                        edge_order: ["edge_order"],
+                        label: null,
+                    },
                     success_conversation: {
                         type: "override_agent",
                         position: { x: 1.1, y: 1.1 },
@@ -3764,6 +3952,21 @@ describe("AgentsClient", () => {
                                             ],
                                             params: { system_tool_type: "end_call" },
                                         },
+                                        update_state: {
+                                            type: "system",
+                                            name: "end_call",
+                                            description: "",
+                                            assignments: [
+                                                {
+                                                    source: "response",
+                                                    dynamic_variable: "user_name",
+                                                    value_path: "user.name",
+                                                    sanitize: false,
+                                                    preserve_native_type: false,
+                                                },
+                                            ],
+                                            params: { system_tool_type: "end_call" },
+                                        },
                                         end_call: {
                                             type: "system",
                                             name: "end_call",
@@ -3898,15 +4101,16 @@ describe("AgentsClient", () => {
                             { type: "file", name: "My Knowledge Base", id: "123", usage_mode: "auto" },
                         ],
                         additional_tool_ids: ["additional_tool_ids"],
-                        label: "label",
                         entry_behavior: "generate_immediately",
                         allow_interruptions_on_entry: true,
+                        label: null,
                     },
                     success_end: {
                         type: "end",
                         position: { x: 1.1, y: 1.1 },
                         edge_order: ["edge_order"],
                         outcome: "success",
+                        label: null,
                     },
                     success_phone: {
                         type: "phone_number",
@@ -3927,6 +4131,7 @@ describe("AgentsClient", () => {
                         ],
                         uui: null,
                         post_dial_digits: null,
+                        label: null,
                     },
                     success_transfer: {
                         type: "standalone_agent",
@@ -3936,6 +4141,7 @@ describe("AgentsClient", () => {
                         enable_transferred_agent_first_message: true,
                         preserve_client_tts_overrides: true,
                         preserve_voice_settings: true,
+                        label: null,
                         agent_id: null,
                         branch_id: null,
                         node_id: null,
@@ -3946,12 +4152,14 @@ describe("AgentsClient", () => {
                         position: { x: 1.1, y: 1.1 },
                         edge_order: ["edge_order"],
                         tools: [{ tool_id: "tool_id" }],
+                        label: null,
                     },
                     tool_node_b: {
                         type: "tool",
                         position: { x: 1.1, y: 1.1 },
                         edge_order: ["edge_order"],
                         tools: [{ tool_id: "tool_id" }],
+                        label: null,
                     },
                 },
                 prevent_subagent_loops: false,
@@ -4164,6 +4372,23 @@ describe("AgentsClient", () => {
                                     systemToolType: "end_call",
                                 },
                             },
+                            updateState: {
+                                type: "system",
+                                name: "end_call",
+                                description: "",
+                                assignments: [
+                                    {
+                                        source: "response",
+                                        dynamicVariable: "user_name",
+                                        valuePath: "user.name",
+                                        sanitize: false,
+                                        preserveNativeType: false,
+                                    },
+                                ],
+                                params: {
+                                    systemToolType: "end_call",
+                                },
+                            },
                             endCall: {
                                 type: "system",
                                 name: "end_call",
@@ -4346,6 +4571,7 @@ describe("AgentsClient", () => {
                     defaultExpanded: true,
                     alwaysExpanded: true,
                     dismissible: true,
+                    startCollapsed: "never",
                     showAgentStatus: true,
                     showConversationId: true,
                     stripAudioTags: true,
@@ -4758,6 +4984,23 @@ describe("AgentsClient", () => {
                                                 systemToolType: "end_call",
                                             },
                                         },
+                                        updateState: {
+                                            type: "system",
+                                            name: "end_call",
+                                            description: "",
+                                            assignments: [
+                                                {
+                                                    source: "response",
+                                                    dynamicVariable: "user_name",
+                                                    valuePath: "user.name",
+                                                    sanitize: false,
+                                                    preserveNativeType: false,
+                                                },
+                                            ],
+                                            params: {
+                                                systemToolType: "end_call",
+                                            },
+                                        },
                                         endCall: {
                                             type: "system",
                                             name: "end_call",
@@ -4914,7 +5157,6 @@ describe("AgentsClient", () => {
                             },
                         ],
                         additionalToolIds: ["additional_tool_ids"],
-                        label: "label",
                         entryBehavior: "generate_immediately",
                         allowInterruptionsOnEntry: true,
                     },
@@ -5001,6 +5243,23 @@ describe("AgentsClient", () => {
                                                 systemToolType: "end_call",
                                             },
                                         },
+                                        updateState: {
+                                            type: "system",
+                                            name: "end_call",
+                                            description: "",
+                                            assignments: [
+                                                {
+                                                    source: "response",
+                                                    dynamicVariable: "user_name",
+                                                    valuePath: "user.name",
+                                                    sanitize: false,
+                                                    preserveNativeType: false,
+                                                },
+                                            ],
+                                            params: {
+                                                systemToolType: "end_call",
+                                            },
+                                        },
                                         endCall: {
                                             type: "system",
                                             name: "end_call",
@@ -5157,7 +5416,6 @@ describe("AgentsClient", () => {
                             },
                         ],
                         additionalToolIds: ["additional_tool_ids"],
-                        label: "label",
                         entryBehavior: "generate_immediately",
                         allowInterruptionsOnEntry: true,
                     },
@@ -5252,6 +5510,23 @@ describe("AgentsClient", () => {
                                                 systemToolType: "end_call",
                                             },
                                         },
+                                        updateState: {
+                                            type: "system",
+                                            name: "end_call",
+                                            description: "",
+                                            assignments: [
+                                                {
+                                                    source: "response",
+                                                    dynamicVariable: "user_name",
+                                                    valuePath: "user.name",
+                                                    sanitize: false,
+                                                    preserveNativeType: false,
+                                                },
+                                            ],
+                                            params: {
+                                                systemToolType: "end_call",
+                                            },
+                                        },
                                         endCall: {
                                             type: "system",
                                             name: "end_call",
@@ -5408,7 +5683,6 @@ describe("AgentsClient", () => {
                             },
                         ],
                         additionalToolIds: ["additional_tool_ids"],
-                        label: "label",
                         entryBehavior: "generate_immediately",
                         allowInterruptionsOnEntry: true,
                     },

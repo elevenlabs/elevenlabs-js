@@ -20,5 +20,7 @@ export interface BodyCreateAMergeProposalV1ConvaiAgentsAgentIdMergeProposalsPost
     /** User IDs to request a review from. */
     requestedReviewerUserIds?: string[];
     /** Issue of this agent that the merge_proposal resolves. Merging it resolves the issue if still open. */
+    issueId?: string;
+    /** Deprecated: use `issue_id`. */
     triageTicketId?: string;
 }

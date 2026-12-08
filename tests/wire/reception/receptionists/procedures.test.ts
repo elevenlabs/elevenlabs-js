@@ -15,6 +15,7 @@ describe("ProceduresClient", () => {
                 body: "1. Ask for the caller's name and order number.\n2. Look up the order and read back its status.",
                 id: "agtprc_4801jx8k3m5n7p9q2r4s6t8v0w2y",
                 created_at_unix: 1,
+                updated_at_unix: 1,
                 source_key: "source_key",
                 missing_tools: ["missing_tools"],
             },
@@ -39,6 +40,7 @@ describe("ProceduresClient", () => {
                 body: "1. Ask for the caller's name and order number.\n2. Look up the order and read back its status.",
                 id: "agtprc_4801jx8k3m5n7p9q2r4s6t8v0w2y",
                 createdAtUnix: 1,
+                updatedAtUnix: 1,
                 sourceKey: "source_key",
                 missingTools: ["missing_tools"],
             },
@@ -55,6 +57,7 @@ describe("ProceduresClient", () => {
             body: "1. Ask for the caller's name and order number.\n2. Look up the order and read back its status.",
             id: "agtprc_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             created_at_unix: 1,
+            updated_at_unix: 1,
             source_key: "source_key",
         };
 
@@ -79,6 +82,7 @@ describe("ProceduresClient", () => {
             body: "1. Ask for the caller's name and order number.\n2. Look up the order and read back its status.",
             id: "agtprc_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             createdAtUnix: 1,
+            updatedAtUnix: 1,
             sourceKey: "source_key",
         });
     });
@@ -93,6 +97,7 @@ describe("ProceduresClient", () => {
             body: "1. Ask for the caller's name and order number.\n2. Look up the order and read back its status.",
             id: "agtprc_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             created_at_unix: 1,
+            updated_at_unix: 1,
             source_key: "source_key",
         };
 
@@ -123,6 +128,7 @@ describe("ProceduresClient", () => {
             body: "1. Ask for the caller's name and order number.\n2. Look up the order and read back its status.",
             id: "agtprc_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             createdAtUnix: 1,
+            updatedAtUnix: 1,
             sourceKey: "source_key",
         });
     });

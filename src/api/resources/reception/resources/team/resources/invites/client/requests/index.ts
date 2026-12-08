@@ -1,3 +1,3 @@
 export type { BodySmbCancelTeamInvite } from "./BodySmbCancelTeamInvite";
-export type { CreateTeamInviteRequest } from "./CreateTeamInviteRequest";
+export type { InvitesCreateRequest } from "./InvitesCreateRequest";
 export type { InvitesListRequest } from "./InvitesListRequest";

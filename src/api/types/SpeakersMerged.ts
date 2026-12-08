@@ -7,6 +7,8 @@
  */
 export interface SpeakersMerged {
     messageType?: "speakers_merged";
+    /** Zero-based audio channel index, present on multichannel sessions. */
+    channelIndex?: number;
     fromSpeakerId: string;
     toSpeakerId: string;
 }

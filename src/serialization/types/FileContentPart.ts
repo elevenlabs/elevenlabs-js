@@ -9,11 +9,13 @@ export const FileContentPart: core.serialization.ObjectSchema<
     serializers.FileContentPart.Raw,
     ElevenLabs.FileContentPart
 > = core.serialization.object({
+    type: core.serialization.stringLiteral("file"),
     source: FileContentPartSource,
 });
 
 export declare namespace FileContentPart {
     export interface Raw {
+        type: "file";
         source: FileContentPartSource.Raw;
     }
 }

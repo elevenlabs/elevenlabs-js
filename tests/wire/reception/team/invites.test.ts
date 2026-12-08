@@ -57,7 +57,9 @@ describe("InvitesClient", () => {
 
         const response = await client.reception.team.invites.create({
             xiWorkspaceId: "xi-workspace-id",
-            email: "sam@example.com",
+            body: {
+                email: "sam@example.com",
+            },
         });
         expect(response).toEqual({
             key: "value",

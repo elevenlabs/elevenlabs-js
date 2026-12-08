@@ -12,4 +12,6 @@ export interface ClientToolResultItem {
     isError: boolean;
     /** Optional category for the failure reason. When set, `is_error` is treated as true. `user_rejected` is special-cased to mark the tool as not having been called. */
     errorType?: ElevenLabs.ClientToolResultItemErrorType;
+    /** Files that the tool returned, such as images, up to 5. The agent sees them with the tool result. They do not count toward the input size limit. */
+    files?: ElevenLabs.FileContentPart[];
 }

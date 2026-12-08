@@ -7,6 +7,7 @@ import type * as ElevenLabs from "../../../../../../index";
  *     {
  *         pageSize: 1,
  *         agentId: "agent_id",
+ *         conversationId: "conversation_id",
  *         status: "open",
  *         sources: ["qa"],
  *         priorities: ["low"],
@@ -14,6 +15,7 @@ import type * as ElevenLabs from "../../../../../../index";
  *         ownerUserId: "owner_user_id",
  *         assigneeUserId: "assignee_user_id",
  *         label: "label",
+ *         mergedIntoIssueId: "merged_into_issue_id",
  *         mergedIntoTicketId: "merged_into_ticket_id",
  *         search: "search",
  *         cursor: "cursor"
@@ -24,14 +26,16 @@ export interface TriageTicketsListForWorkspaceRequest {
     pageSize?: number;
     /** Only issues for this agent. */
     agentId?: string;
+    /** Filter agent issues by conversation id. */
+    conversationId?: string;
     /** Filter agent issues by status. */
-    status?: ElevenLabs.AgentConversationTicketStatus;
+    status?: ElevenLabs.AgentIssueStatus;
     /** Filter agent issues by how they were raised (qa, agent, manual). Repeat the parameter to filter by multiple sources. */
-    sources?: ElevenLabs.AgentConversationTicketSource | ElevenLabs.AgentConversationTicketSource[];
+    sources?: ElevenLabs.AgentIssueSource | ElevenLabs.AgentIssueSource[];
     /** Filter agent issues by priority. Repeat the parameter to filter by multiple priorities. */
-    priorities?: ElevenLabs.AgentConversationTicketPriority | ElevenLabs.AgentConversationTicketPriority[];
+    priorities?: ElevenLabs.AgentIssuePriority | ElevenLabs.AgentIssuePriority[];
     /** Order by most recently created, by priority (most urgent first, then most recently created), by most recently reported (the newest report merged into the agent issue, else its creation), or by report count (most reports merged into the agent issue first, then most recently created). */
-    sortBy?: ElevenLabs.AgentConversationTicketSortBy;
+    sortBy?: ElevenLabs.AgentIssueSortBy;
     /** Filter agent issues by creator. Use 'agent' for agent-raised issues. */
     ownerUserId?: string;
     /** Filter agent issues by assignee. Use 'unassigned' for issues with no assignee. */
@@ -39,6 +43,8 @@ export interface TriageTicketsListForWorkspaceRequest {
     /** Filter agent issues by an exact label. */
     label?: string;
     /** Filter agent issues merged into this issue. */
+    mergedIntoIssueId?: string;
+    /** Deprecated: use `merged_into_issue_id`. */
     mergedIntoTicketId?: string;
     /** Case-insensitive free-text search across the agent issue's title, description, comments, and turn comments. */
     search?: string;

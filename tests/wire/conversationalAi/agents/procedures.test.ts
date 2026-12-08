@@ -120,7 +120,13 @@ describe("ProceduresClient", () => {
                     },
                 },
                 nodes: {
-                    key: { type: "end", position: { x: 1.1, y: 1.1 }, edge_order: ["edge_order"], outcome: "success" },
+                    key: {
+                        type: "end",
+                        position: { x: 1.1, y: 1.1 },
+                        edge_order: ["edge_order"],
+                        outcome: "success",
+                        label: null,
+                    },
                 },
                 prevent_subagent_loops: true,
             },

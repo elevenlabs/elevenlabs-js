@@ -25,7 +25,9 @@ export class TriageTicketsClient {
     }
 
     /**
-     * List an agent's issues, ordered by most recently created first unless sorted by priority. These are issues about the agent's own performance on a conversation (to work on with Architect), not tickets an agent opens for end users.
+     * @deprecated
+     *
+     * List an agent's issues, ordered by most recently created first unless sorted by priority. These are issues about the agent's own performance on a conversation (to work on with Architect), not issues an agent opens for end users.
      *
      * @param {string} agent_id
      * @param {ElevenLabs.conversationalAi.TriageTicketsListRequest} request
@@ -46,6 +48,7 @@ export class TriageTicketsClient {
      *         ownerUserId: "owner_user_id",
      *         assigneeUserId: "assignee_user_id",
      *         label: "label",
+     *         mergedIntoIssueId: "merged_into_issue_id",
      *         mergedIntoTicketId: "merged_into_ticket_id",
      *         search: "search",
      *         cursor: "cursor"
@@ -55,7 +58,7 @@ export class TriageTicketsClient {
         agent_id: string,
         request: ElevenLabs.conversationalAi.TriageTicketsListRequest = {},
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): core.HttpResponsePromise<ElevenLabs.GetAgentConversationTicketsPageResponseModel> {
+    ): core.HttpResponsePromise<ElevenLabs.GetAgentIssuesPageResponseModel> {
         return core.HttpResponsePromise.fromPromise(this.__list(agent_id, request, requestOptions));
     }
 
@@ -63,7 +66,7 @@ export class TriageTicketsClient {
         agent_id: string,
         request: ElevenLabs.conversationalAi.TriageTicketsListRequest = {},
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<ElevenLabs.GetAgentConversationTicketsPageResponseModel>> {
+    ): Promise<core.WithRawResponse<ElevenLabs.GetAgentIssuesPageResponseModel>> {
         const {
             pageSize,
             conversationId,
@@ -74,6 +77,7 @@ export class TriageTicketsClient {
             ownerUserId,
             assigneeUserId,
             label,
+            mergedIntoIssueId,
             mergedIntoTicketId,
             search,
             cursor,
@@ -83,33 +87,30 @@ export class TriageTicketsClient {
             conversation_id: conversationId,
             status:
                 status != null
-                    ? serializers.AgentConversationTicketStatus.jsonOrThrow(status, { unrecognizedObjectKeys: "strip" })
+                    ? serializers.AgentIssueStatus.jsonOrThrow(status, { unrecognizedObjectKeys: "strip" })
                     : undefined,
             sources: Array.isArray(sources)
                 ? sources.map((item) =>
-                      serializers.AgentConversationTicketSource.jsonOrThrow(item, { unrecognizedObjectKeys: "strip" }),
+                      serializers.AgentIssueSource.jsonOrThrow(item, { unrecognizedObjectKeys: "strip" }),
                   )
                 : sources != null
-                  ? serializers.AgentConversationTicketSource.jsonOrThrow(sources, { unrecognizedObjectKeys: "strip" })
+                  ? serializers.AgentIssueSource.jsonOrThrow(sources, { unrecognizedObjectKeys: "strip" })
                   : undefined,
             priorities: Array.isArray(priorities)
                 ? priorities.map((item) =>
-                      serializers.AgentConversationTicketPriority.jsonOrThrow(item, {
-                          unrecognizedObjectKeys: "strip",
-                      }),
+                      serializers.AgentIssuePriority.jsonOrThrow(item, { unrecognizedObjectKeys: "strip" }),
                   )
                 : priorities != null
-                  ? serializers.AgentConversationTicketPriority.jsonOrThrow(priorities, {
-                        unrecognizedObjectKeys: "strip",
-                    })
+                  ? serializers.AgentIssuePriority.jsonOrThrow(priorities, { unrecognizedObjectKeys: "strip" })
                   : undefined,
             sort_by:
                 sortBy != null
-                    ? serializers.AgentConversationTicketSortBy.jsonOrThrow(sortBy, { unrecognizedObjectKeys: "strip" })
+                    ? serializers.AgentIssueSortBy.jsonOrThrow(sortBy, { unrecognizedObjectKeys: "strip" })
                     : undefined,
             owner_user_id: ownerUserId,
             assignee_user_id: assigneeUserId,
             label,
+            merged_into_issue_id: mergedIntoIssueId,
             merged_into_ticket_id: mergedIntoTicketId,
             search,
             cursor,
@@ -143,7 +144,7 @@ export class TriageTicketsClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.GetAgentConversationTicketsPageResponseModel.parseOrThrow(_response.body, {
+                data: serializers.GetAgentIssuesPageResponseModel.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -175,10 +176,12 @@ export class TriageTicketsClient {
     }
 
     /**
+     * @deprecated
+     *
      * Manually raise a follow-up issue against an agent, not tied to any conversation (for example a task like 'add the KB about X'). Without a title, one is derived from the comment. Requires viewer access to the agent.
      *
      * @param {string} agent_id
-     * @param {ElevenLabs.conversationalAi.CreateManualTicketRequestModel} request
+     * @param {ElevenLabs.CreateManualIssueRequestModel} request
      * @param {TriageTicketsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ElevenLabs.UnprocessableEntityError}
@@ -192,17 +195,17 @@ export class TriageTicketsClient {
      */
     public createManual(
         agent_id: string,
-        request: ElevenLabs.conversationalAi.CreateManualTicketRequestModel,
+        request: ElevenLabs.CreateManualIssueRequestModel,
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): core.HttpResponsePromise<ElevenLabs.AgentConversationTicketResponseModel> {
+    ): core.HttpResponsePromise<ElevenLabs.AgentIssueResponseModel> {
         return core.HttpResponsePromise.fromPromise(this.__createManual(agent_id, request, requestOptions));
     }
 
     private async __createManual(
         agent_id: string,
-        request: ElevenLabs.conversationalAi.CreateManualTicketRequestModel,
+        request: ElevenLabs.CreateManualIssueRequestModel,
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<ElevenLabs.AgentConversationTicketResponseModel>> {
+    ): Promise<core.WithRawResponse<ElevenLabs.AgentIssueResponseModel>> {
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -223,9 +226,7 @@ export class TriageTicketsClient {
             queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
             body: mergeAdditionalBodyParameters(
-                serializers.conversationalAi.CreateManualTicketRequestModel.jsonOrThrow(request, {
-                    unrecognizedObjectKeys: "strip",
-                }),
+                serializers.CreateManualIssueRequestModel.jsonOrThrow(request, { unrecognizedObjectKeys: "strip" }),
                 requestOptions?.additionalBodyParameters,
             ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,
@@ -236,7 +237,7 @@ export class TriageTicketsClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.AgentConversationTicketResponseModel.parseOrThrow(_response.body, {
+                data: serializers.AgentIssueResponseModel.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -268,6 +269,8 @@ export class TriageTicketsClient {
     }
 
     /**
+     * @deprecated
+     *
      * List agent issues across every agent in the workspace, ordered by most recently created first. Use this to build a workspace-wide view (for example, issues assigned to the caller). Supports the same filters, sorting and search as the per-agent endpoint. Issues for agents the caller cannot access are omitted.
      *
      * @param {ElevenLabs.conversationalAi.TriageTicketsListForWorkspaceRequest} request
@@ -281,6 +284,7 @@ export class TriageTicketsClient {
      *     await client.conversationalAi.triageTickets.listForWorkspace({
      *         pageSize: 1,
      *         agentId: "agent_id",
+     *         conversationId: "conversation_id",
      *         status: "open",
      *         sources: ["qa"],
      *         priorities: ["low"],
@@ -288,6 +292,7 @@ export class TriageTicketsClient {
      *         ownerUserId: "owner_user_id",
      *         assigneeUserId: "assignee_user_id",
      *         label: "label",
+     *         mergedIntoIssueId: "merged_into_issue_id",
      *         mergedIntoTicketId: "merged_into_ticket_id",
      *         search: "search",
      *         cursor: "cursor"
@@ -296,17 +301,18 @@ export class TriageTicketsClient {
     public listForWorkspace(
         request: ElevenLabs.conversationalAi.TriageTicketsListForWorkspaceRequest = {},
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): core.HttpResponsePromise<ElevenLabs.GetAgentConversationTicketsPageResponseModel> {
+    ): core.HttpResponsePromise<ElevenLabs.GetAgentIssuesPageResponseModel> {
         return core.HttpResponsePromise.fromPromise(this.__listForWorkspace(request, requestOptions));
     }
 
     private async __listForWorkspace(
         request: ElevenLabs.conversationalAi.TriageTicketsListForWorkspaceRequest = {},
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<ElevenLabs.GetAgentConversationTicketsPageResponseModel>> {
+    ): Promise<core.WithRawResponse<ElevenLabs.GetAgentIssuesPageResponseModel>> {
         const {
             pageSize,
             agentId,
+            conversationId,
             status,
             sources,
             priorities,
@@ -314,6 +320,7 @@ export class TriageTicketsClient {
             ownerUserId,
             assigneeUserId,
             label,
+            mergedIntoIssueId,
             mergedIntoTicketId,
             search,
             cursor,
@@ -321,35 +328,33 @@ export class TriageTicketsClient {
         const _queryParams: Record<string, unknown> = {
             page_size: pageSize,
             agent_id: agentId,
+            conversation_id: conversationId,
             status:
                 status != null
-                    ? serializers.AgentConversationTicketStatus.jsonOrThrow(status, { unrecognizedObjectKeys: "strip" })
+                    ? serializers.AgentIssueStatus.jsonOrThrow(status, { unrecognizedObjectKeys: "strip" })
                     : undefined,
             sources: Array.isArray(sources)
                 ? sources.map((item) =>
-                      serializers.AgentConversationTicketSource.jsonOrThrow(item, { unrecognizedObjectKeys: "strip" }),
+                      serializers.AgentIssueSource.jsonOrThrow(item, { unrecognizedObjectKeys: "strip" }),
                   )
                 : sources != null
-                  ? serializers.AgentConversationTicketSource.jsonOrThrow(sources, { unrecognizedObjectKeys: "strip" })
+                  ? serializers.AgentIssueSource.jsonOrThrow(sources, { unrecognizedObjectKeys: "strip" })
                   : undefined,
             priorities: Array.isArray(priorities)
                 ? priorities.map((item) =>
-                      serializers.AgentConversationTicketPriority.jsonOrThrow(item, {
-                          unrecognizedObjectKeys: "strip",
-                      }),
+                      serializers.AgentIssuePriority.jsonOrThrow(item, { unrecognizedObjectKeys: "strip" }),
                   )
                 : priorities != null
-                  ? serializers.AgentConversationTicketPriority.jsonOrThrow(priorities, {
-                        unrecognizedObjectKeys: "strip",
-                    })
+                  ? serializers.AgentIssuePriority.jsonOrThrow(priorities, { unrecognizedObjectKeys: "strip" })
                   : undefined,
             sort_by:
                 sortBy != null
-                    ? serializers.AgentConversationTicketSortBy.jsonOrThrow(sortBy, { unrecognizedObjectKeys: "strip" })
+                    ? serializers.AgentIssueSortBy.jsonOrThrow(sortBy, { unrecognizedObjectKeys: "strip" })
                     : undefined,
             owner_user_id: ownerUserId,
             assignee_user_id: assigneeUserId,
             label,
+            merged_into_issue_id: mergedIntoIssueId,
             merged_into_ticket_id: mergedIntoTicketId,
             search,
             cursor,
@@ -383,7 +388,7 @@ export class TriageTicketsClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.GetAgentConversationTicketsPageResponseModel.parseOrThrow(_response.body, {
+                data: serializers.GetAgentIssuesPageResponseModel.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -410,9 +415,11 @@ export class TriageTicketsClient {
     }
 
     /**
+     * @deprecated
+     *
      * Raise an issue about an agent's performance on a conversation, to work on with Architect. Provide an overall comment and/or turn-level comments describing what went wrong.
      *
-     * @param {ElevenLabs.conversationalAi.CreateAgentConversationTicketRequestModel} request
+     * @param {ElevenLabs.CreateAgentIssueRequestModel} request
      * @param {TriageTicketsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ElevenLabs.UnprocessableEntityError}
@@ -425,16 +432,16 @@ export class TriageTicketsClient {
      *     })
      */
     public create(
-        request: ElevenLabs.conversationalAi.CreateAgentConversationTicketRequestModel,
+        request: ElevenLabs.CreateAgentIssueRequestModel,
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): core.HttpResponsePromise<ElevenLabs.AgentConversationTicketResponseModel> {
+    ): core.HttpResponsePromise<ElevenLabs.AgentIssueResponseModel> {
         return core.HttpResponsePromise.fromPromise(this.__create(request, requestOptions));
     }
 
     private async __create(
-        request: ElevenLabs.conversationalAi.CreateAgentConversationTicketRequestModel,
+        request: ElevenLabs.CreateAgentIssueRequestModel,
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<ElevenLabs.AgentConversationTicketResponseModel>> {
+    ): Promise<core.WithRawResponse<ElevenLabs.AgentIssueResponseModel>> {
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -455,9 +462,7 @@ export class TriageTicketsClient {
             queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
             body: mergeAdditionalBodyParameters(
-                serializers.conversationalAi.CreateAgentConversationTicketRequestModel.jsonOrThrow(request, {
-                    unrecognizedObjectKeys: "strip",
-                }),
+                serializers.CreateAgentIssueRequestModel.jsonOrThrow(request, { unrecognizedObjectKeys: "strip" }),
                 requestOptions?.additionalBodyParameters,
             ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,
@@ -468,7 +473,7 @@ export class TriageTicketsClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.AgentConversationTicketResponseModel.parseOrThrow(_response.body, {
+                data: serializers.AgentIssueResponseModel.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -495,6 +500,8 @@ export class TriageTicketsClient {
     }
 
     /**
+     * @deprecated
+     *
      * All non-service-account workspace members, each flagged with whether they currently have at least viewer access to the agent. Members without access are included (not filtered out) so the UI can offer them as an assignee and prompt to grant access first.
      *
      * @param {string} agent_id
@@ -578,6 +585,8 @@ export class TriageTicketsClient {
     }
 
     /**
+     * @deprecated
+     *
      * Get an agent issue by ID.
      *
      * @param {string} agentqa_ticket_id
@@ -593,14 +602,14 @@ export class TriageTicketsClient {
     public get(
         agentqa_ticket_id: string,
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): core.HttpResponsePromise<ElevenLabs.AgentConversationTicketResponseModel> {
+    ): core.HttpResponsePromise<ElevenLabs.AgentIssueResponseModel> {
         return core.HttpResponsePromise.fromPromise(this.__get(agentqa_ticket_id, requestOptions));
     }
 
     private async __get(
         agentqa_ticket_id: string,
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<ElevenLabs.AgentConversationTicketResponseModel>> {
+    ): Promise<core.WithRawResponse<ElevenLabs.AgentIssueResponseModel>> {
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -626,7 +635,7 @@ export class TriageTicketsClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.AgentConversationTicketResponseModel.parseOrThrow(_response.body, {
+                data: serializers.AgentIssueResponseModel.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -658,6 +667,8 @@ export class TriageTicketsClient {
     }
 
     /**
+     * @deprecated
+     *
      * Delete an agent issue. Restricted to the issue creator or a workspace admin.
      *
      * @param {string} agentqa_ticket_id
@@ -730,10 +741,12 @@ export class TriageTicketsClient {
     }
 
     /**
+     * @deprecated
+     *
      * Update an agent issue's title, comment, status, priority, and/or assignee. Requires viewer access to the issue's agent.
      *
      * @param {string} agentqa_ticket_id
-     * @param {ElevenLabs.conversationalAi.PatchAgentConversationTicketRequestModel} request
+     * @param {ElevenLabs.PatchAgentIssueRequestModel} request
      * @param {TriageTicketsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ElevenLabs.UnprocessableEntityError}
@@ -741,21 +754,21 @@ export class TriageTicketsClient {
      * @throws {@link errors.ElevenLabsTimeoutError}
      *
      * @example
-     *     await client.conversationalAi.triageTickets.update("agentqa_ticket_id")
+     *     await client.conversationalAi.triageTickets.update("agentqa_ticket_id", {})
      */
     public update(
         agentqa_ticket_id: string,
-        request: ElevenLabs.conversationalAi.PatchAgentConversationTicketRequestModel = {},
+        request: ElevenLabs.PatchAgentIssueRequestModel,
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): core.HttpResponsePromise<ElevenLabs.AgentConversationTicketResponseModel> {
+    ): core.HttpResponsePromise<ElevenLabs.AgentIssueResponseModel> {
         return core.HttpResponsePromise.fromPromise(this.__update(agentqa_ticket_id, request, requestOptions));
     }
 
     private async __update(
         agentqa_ticket_id: string,
-        request: ElevenLabs.conversationalAi.PatchAgentConversationTicketRequestModel = {},
+        request: ElevenLabs.PatchAgentIssueRequestModel,
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<ElevenLabs.AgentConversationTicketResponseModel>> {
+    ): Promise<core.WithRawResponse<ElevenLabs.AgentIssueResponseModel>> {
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -776,9 +789,7 @@ export class TriageTicketsClient {
             queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
             body: mergeAdditionalBodyParameters(
-                serializers.conversationalAi.PatchAgentConversationTicketRequestModel.jsonOrThrow(request, {
-                    unrecognizedObjectKeys: "strip",
-                }),
+                serializers.PatchAgentIssueRequestModel.jsonOrThrow(request, { unrecognizedObjectKeys: "strip" }),
                 requestOptions?.additionalBodyParameters,
             ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,
@@ -789,7 +800,7 @@ export class TriageTicketsClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.AgentConversationTicketResponseModel.parseOrThrow(_response.body, {
+                data: serializers.AgentIssueResponseModel.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -821,10 +832,12 @@ export class TriageTicketsClient {
     }
 
     /**
+     * @deprecated
+     *
      * Append a comment discussing how to resolve the agent issue. Requires viewer access to the issue's agent.
      *
      * @param {string} agentqa_ticket_id
-     * @param {ElevenLabs.conversationalAi.AddTicketCommentRequestModel} request
+     * @param {ElevenLabs.AddIssueCommentRequestModel} request
      * @param {TriageTicketsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ElevenLabs.UnprocessableEntityError}
@@ -838,17 +851,17 @@ export class TriageTicketsClient {
      */
     public addComment(
         agentqa_ticket_id: string,
-        request: ElevenLabs.conversationalAi.AddTicketCommentRequestModel,
+        request: ElevenLabs.AddIssueCommentRequestModel,
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): core.HttpResponsePromise<ElevenLabs.AgentConversationTicketResponseModel> {
+    ): core.HttpResponsePromise<ElevenLabs.AgentIssueResponseModel> {
         return core.HttpResponsePromise.fromPromise(this.__addComment(agentqa_ticket_id, request, requestOptions));
     }
 
     private async __addComment(
         agentqa_ticket_id: string,
-        request: ElevenLabs.conversationalAi.AddTicketCommentRequestModel,
+        request: ElevenLabs.AddIssueCommentRequestModel,
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<ElevenLabs.AgentConversationTicketResponseModel>> {
+    ): Promise<core.WithRawResponse<ElevenLabs.AgentIssueResponseModel>> {
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -869,9 +882,7 @@ export class TriageTicketsClient {
             queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
             body: mergeAdditionalBodyParameters(
-                serializers.conversationalAi.AddTicketCommentRequestModel.jsonOrThrow(request, {
-                    unrecognizedObjectKeys: "strip",
-                }),
+                serializers.AddIssueCommentRequestModel.jsonOrThrow(request, { unrecognizedObjectKeys: "strip" }),
                 requestOptions?.additionalBodyParameters,
             ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,
@@ -882,7 +893,7 @@ export class TriageTicketsClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.AgentConversationTicketResponseModel.parseOrThrow(_response.body, {
+                data: serializers.AgentIssueResponseModel.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -914,10 +925,12 @@ export class TriageTicketsClient {
     }
 
     /**
+     * @deprecated
+     *
      * Merge other open issues of the same agent into this pending, in-progress, or resolved one. Their conversations move onto this issue, its priority is raised to the highest among them, and they are kept with status 'merged'. Requires viewer access to the issue's agent.
      *
      * @param {string} agentqa_ticket_id
-     * @param {ElevenLabs.conversationalAi.MergeAgentConversationTicketsRequestModel} request
+     * @param {ElevenLabs.MergeAgentIssuesRequestModel} request
      * @param {TriageTicketsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ElevenLabs.UnprocessableEntityError}
@@ -926,22 +939,22 @@ export class TriageTicketsClient {
      *
      * @example
      *     await client.conversationalAi.triageTickets.merge("agentqa_ticket_id", {
-     *         sourceTicketIds: ["source_ticket_ids"]
+     *         sourceIssueIds: ["source_issue_ids"]
      *     })
      */
     public merge(
         agentqa_ticket_id: string,
-        request: ElevenLabs.conversationalAi.MergeAgentConversationTicketsRequestModel,
+        request: ElevenLabs.MergeAgentIssuesRequestModel,
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): core.HttpResponsePromise<ElevenLabs.AgentConversationTicketResponseModel> {
+    ): core.HttpResponsePromise<ElevenLabs.AgentIssueResponseModel> {
         return core.HttpResponsePromise.fromPromise(this.__merge(agentqa_ticket_id, request, requestOptions));
     }
 
     private async __merge(
         agentqa_ticket_id: string,
-        request: ElevenLabs.conversationalAi.MergeAgentConversationTicketsRequestModel,
+        request: ElevenLabs.MergeAgentIssuesRequestModel,
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<ElevenLabs.AgentConversationTicketResponseModel>> {
+    ): Promise<core.WithRawResponse<ElevenLabs.AgentIssueResponseModel>> {
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -962,9 +975,7 @@ export class TriageTicketsClient {
             queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
             body: mergeAdditionalBodyParameters(
-                serializers.conversationalAi.MergeAgentConversationTicketsRequestModel.jsonOrThrow(request, {
-                    unrecognizedObjectKeys: "strip",
-                }),
+                serializers.MergeAgentIssuesRequestModel.jsonOrThrow(request, { unrecognizedObjectKeys: "strip" }),
                 requestOptions?.additionalBodyParameters,
             ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,
@@ -975,7 +986,7 @@ export class TriageTicketsClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.AgentConversationTicketResponseModel.parseOrThrow(_response.body, {
+                data: serializers.AgentIssueResponseModel.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -1007,10 +1018,12 @@ export class TriageTicketsClient {
     }
 
     /**
+     * @deprecated
+     *
      * Append a turn-level comment to an agent issue. Requires viewer access to the issue's agent.
      *
      * @param {string} agentqa_ticket_id
-     * @param {ElevenLabs.conversationalAi.AddTurnCommentRequestModel} request
+     * @param {ElevenLabs.AddTurnCommentRequestModel} request
      * @param {TriageTicketsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ElevenLabs.UnprocessableEntityError}
@@ -1025,17 +1038,17 @@ export class TriageTicketsClient {
      */
     public addTurnComment(
         agentqa_ticket_id: string,
-        request: ElevenLabs.conversationalAi.AddTurnCommentRequestModel,
+        request: ElevenLabs.AddTurnCommentRequestModel,
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): core.HttpResponsePromise<ElevenLabs.AgentConversationTicketResponseModel> {
+    ): core.HttpResponsePromise<ElevenLabs.AgentIssueResponseModel> {
         return core.HttpResponsePromise.fromPromise(this.__addTurnComment(agentqa_ticket_id, request, requestOptions));
     }
 
     private async __addTurnComment(
         agentqa_ticket_id: string,
-        request: ElevenLabs.conversationalAi.AddTurnCommentRequestModel,
+        request: ElevenLabs.AddTurnCommentRequestModel,
         requestOptions?: TriageTicketsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<ElevenLabs.AgentConversationTicketResponseModel>> {
+    ): Promise<core.WithRawResponse<ElevenLabs.AgentIssueResponseModel>> {
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -1056,9 +1069,7 @@ export class TriageTicketsClient {
             queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
             body: mergeAdditionalBodyParameters(
-                serializers.conversationalAi.AddTurnCommentRequestModel.jsonOrThrow(request, {
-                    unrecognizedObjectKeys: "strip",
-                }),
+                serializers.AddTurnCommentRequestModel.jsonOrThrow(request, { unrecognizedObjectKeys: "strip" }),
                 requestOptions?.additionalBodyParameters,
             ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,
@@ -1069,7 +1080,7 @@ export class TriageTicketsClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.AgentConversationTicketResponseModel.parseOrThrow(_response.body, {
+                data: serializers.AgentIssueResponseModel.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,

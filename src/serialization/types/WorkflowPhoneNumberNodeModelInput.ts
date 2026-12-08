@@ -33,6 +33,7 @@ export const WorkflowPhoneNumberNodeModelInput: core.serialization.ObjectSchema<
         "post_dial_digits",
         WorkflowPhoneNumberNodeModelInputPostDialDigits.optional(),
     ),
+    label: core.serialization.string().optional(),
     position: PositionInput.optional(),
     edgeOrder: core.serialization.property(
         "edge_order",
@@ -52,6 +53,7 @@ export declare namespace WorkflowPhoneNumberNodeModelInput {
         sip_refer_play_dialtone?: boolean | null;
         uui?: UuiTransferConfig.Raw | null;
         post_dial_digits?: WorkflowPhoneNumberNodeModelInputPostDialDigits.Raw | null;
+        label?: string | null;
         position?: PositionInput.Raw | null;
         edge_order?: string[] | null;
         provider_configs?: WorkflowPhoneNumberNodeModelInputProviderConfigsItem.Raw[] | null;

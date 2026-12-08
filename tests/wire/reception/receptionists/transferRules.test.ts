@@ -15,6 +15,7 @@ describe("TransferRulesClient", () => {
             post_dial_digits: "post_dial_digits",
             id: "transferrule_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             created_at_unix: 1,
+            updated_at_unix: 1,
         };
 
         server
@@ -43,6 +44,7 @@ describe("TransferRulesClient", () => {
             postDialDigits: "post_dial_digits",
             id: "transferrule_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             createdAtUnix: 1,
+            updatedAtUnix: 1,
         });
     });
 
@@ -57,6 +59,7 @@ describe("TransferRulesClient", () => {
             post_dial_digits: "post_dial_digits",
             id: "transferrule_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             created_at_unix: 1,
+            updated_at_unix: 1,
         };
 
         server
@@ -88,6 +91,7 @@ describe("TransferRulesClient", () => {
             postDialDigits: "post_dial_digits",
             id: "transferrule_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             createdAtUnix: 1,
+            updatedAtUnix: 1,
         });
     });
 

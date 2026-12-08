@@ -10,17 +10,17 @@ export const WorkflowUpdateStateNodeModelOutput: core.serialization.ObjectSchema
     serializers.WorkflowUpdateStateNodeModelOutput.Raw,
     ElevenLabs.WorkflowUpdateStateNodeModelOutput
 > = core.serialization.object({
+    label: core.serialization.string(),
     position: PositionOutput,
     edgeOrder: core.serialization.property("edge_order", core.serialization.list(core.serialization.string())),
-    label: core.serialization.string(),
     updates: core.serialization.list(WorkflowStateUpdateOutput),
 });
 
 export declare namespace WorkflowUpdateStateNodeModelOutput {
     export interface Raw {
+        label: string;
         position: PositionOutput.Raw;
         edge_order: string[];
-        label: string;
         updates: WorkflowStateUpdateOutput.Raw[];
     }
 }

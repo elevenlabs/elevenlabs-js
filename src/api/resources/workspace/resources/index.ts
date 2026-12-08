@@ -5,6 +5,7 @@ export * as authConnections from "./authConnections";
 export * from "./authConnections/types";
 export * as groups from "./groups";
 export * from "./groups/client/requests";
+export * from "./groups/types";
 export * as invites from "./invites";
 export * from "./invites/client/requests";
 export * as members from "./members";
