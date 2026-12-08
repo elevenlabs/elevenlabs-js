@@ -13,6 +13,7 @@ export type SystemToolConfigOutputParams =
     | ElevenLabs.SystemToolConfigOutputParams.StartProcedure
     | ElevenLabs.SystemToolConfigOutputParams.TransferToAgent
     | ElevenLabs.SystemToolConfigOutputParams.TransferToNumber
+    | ElevenLabs.SystemToolConfigOutputParams.UpdateState
     | ElevenLabs.SystemToolConfigOutputParams.VoicemailDetection;
 
 export namespace SystemToolConfigOutputParams {
@@ -54,6 +55,10 @@ export namespace SystemToolConfigOutputParams {
 
     export interface TransferToNumber extends ElevenLabs.TransferToNumberToolConfigOutput {
         systemToolType: "transfer_to_number";
+    }
+
+    export interface UpdateState extends ElevenLabs.UpdateStateToolConfigOutput {
+        systemToolType: "update_state";
     }
 
     export interface VoicemailDetection extends ElevenLabs.VoicemailDetectionToolConfig {

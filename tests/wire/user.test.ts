@@ -42,6 +42,8 @@ describe("UserClient", () => {
             is_onboarding_checklist_completed: true,
             show_compliance_terms: false,
             first_name: "John",
+            email: "john@example.com",
+            picture: "picture",
             is_api_key_hashed: false,
             xi_api_key_preview: "xi_api_key_preview",
             referral_link_code: "referral_link_code",
@@ -52,7 +54,9 @@ describe("UserClient", () => {
 
         server.mockEndpoint().get("/v1/user").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
 
-        const response = await client.user.get();
+        const response = await client.user.get({
+            includePicture: true,
+        });
         expect(response).toEqual({
             userId: "1234567890",
             workspaceId: "0987654321",
@@ -90,6 +94,8 @@ describe("UserClient", () => {
             isOnboardingChecklistCompleted: true,
             showComplianceTerms: false,
             firstName: "John",
+            email: "john@example.com",
+            picture: "picture",
             isApiKeyHashed: false,
             xiApiKeyPreview: "xi_api_key_preview",
             referralLinkCode: "referral_link_code",

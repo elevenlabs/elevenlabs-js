@@ -18,4 +18,6 @@ export interface ReceptionTransferRule {
     id?: string;
     /** When the transfer rule was created, as a Unix timestamp in seconds. */
     createdAtUnix?: ElevenLabs.UnixTimestamp;
+    /** When the transfer rule was last edited, as a Unix timestamp in seconds; unset until its first edit. */
+    updatedAtUnix?: ElevenLabs.UnixTimestamp;
 }

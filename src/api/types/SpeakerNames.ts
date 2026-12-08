@@ -7,5 +7,7 @@
  */
 export interface SpeakerNames {
     messageType?: "speaker_names";
+    /** Zero-based audio channel index, present on multichannel sessions. */
+    channelIndex?: number;
     speakerNames: Record<string, string>;
 }

@@ -316,26 +316,28 @@ export class TranscriptClient {
      *
      * @param {string} project_id - Identifier of the dubbing project.
      * @param {string} language_id - Identifier of the language target.
+     * @param {ElevenLabs.dubbing.project.language.BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost} request
      * @param {TranscriptClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ElevenLabs.UnprocessableEntityError}
      * @throws {@link errors.ElevenLabsError}
      * @throws {@link errors.ElevenLabsTimeoutError}
-     *
-     * @example
-     *     await client.dubbing.project.language.transcript.regenerate("proj_1601kwkyxp0hfzvtmyxwqxx6mcy3", "lang_1001kwkyxp0je6ktn4knsfrasx5s")
      */
     public regenerate(
         project_id: string,
         language_id: string,
+        request: ElevenLabs.dubbing.project.language.BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost = {},
         requestOptions?: TranscriptClient.RequestOptions,
     ): core.HttpResponsePromise<ElevenLabs.DubbingRegenerateResponse> {
-        return core.HttpResponsePromise.fromPromise(this.__regenerate(project_id, language_id, requestOptions));
+        return core.HttpResponsePromise.fromPromise(
+            this.__regenerate(project_id, language_id, request, requestOptions),
+        );
     }
 
     private async __regenerate(
         project_id: string,
         language_id: string,
+        request: ElevenLabs.dubbing.project.language.BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost = {},
         requestOptions?: TranscriptClient.RequestOptions,
     ): Promise<core.WithRawResponse<ElevenLabs.DubbingRegenerateResponse>> {
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -354,7 +356,16 @@ export class TranscriptClient {
             ),
             method: "POST",
             headers: _headers,
+            contentType: "application/json",
             queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(
+                serializers.dubbing.project.language.BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost.jsonOrThrow(
+                    request,
+                    { unrecognizedObjectKeys: "strip" },
+                ),
+                requestOptions?.additionalBodyParameters,
+            ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

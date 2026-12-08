@@ -11,6 +11,7 @@ export const OpenAiFunctionTool: core.serialization.ObjectSchema<
     name: core.serialization.string(),
     description: core.serialization.string().optional(),
     parameters: core.serialization.record(core.serialization.string(), core.serialization.unknown()).optional(),
+    responseTimeoutSecs: core.serialization.property("response_timeout_secs", core.serialization.number().optional()),
 });
 
 export declare namespace OpenAiFunctionTool {
@@ -18,5 +19,6 @@ export declare namespace OpenAiFunctionTool {
         name: string;
         description?: string | null;
         parameters?: Record<string, unknown> | null;
+        response_timeout_secs?: number | null;
     }
 }

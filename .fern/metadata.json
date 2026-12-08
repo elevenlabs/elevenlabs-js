@@ -29,10 +29,10 @@
             "@types/ws": "^8.18.1"
         }
     },
-    "originGitCommit": "2e02de392942a51a48fac0231d6597e4ede351c2",
+    "originGitCommit": "9c64935c0f7eaf9102d544288eed70cf14f996eb",
     "originGitCommitIsDirty": false,
     "invokedBy": "ci",
-    "requestedVersion": "2.81.0",
+    "requestedVersion": "2.82.0",
     "ciProvider": "github",
-    "sdkVersion": "2.81.0"
+    "sdkVersion": "2.82.0"
 }

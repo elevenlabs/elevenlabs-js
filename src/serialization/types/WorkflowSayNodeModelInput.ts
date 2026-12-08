@@ -12,6 +12,7 @@ export const WorkflowSayNodeModelInput: core.serialization.ObjectSchema<
     serializers.WorkflowSayNodeModelInput.Raw,
     ElevenLabs.WorkflowSayNodeModelInput
 > = core.serialization.object({
+    label: core.serialization.string(),
     position: PositionInput.optional(),
     edgeOrder: core.serialization.property(
         "edge_order",
@@ -30,7 +31,6 @@ export const WorkflowSayNodeModelInput: core.serialization.ObjectSchema<
         "additional_tool_ids",
         core.serialization.list(core.serialization.string()).optional(),
     ),
-    label: core.serialization.string(),
     message: WorkflowSayNodeModelInputMessage,
     waitForSpeechCompletion: core.serialization.property(
         "wait_for_speech_completion",
@@ -41,13 +41,13 @@ export const WorkflowSayNodeModelInput: core.serialization.ObjectSchema<
 
 export declare namespace WorkflowSayNodeModelInput {
     export interface Raw {
+        label: string;
         position?: PositionInput.Raw | null;
         edge_order?: string[] | null;
         conversation_config?: ConversationalConfigApiModelWorkflowOverrideInput.Raw | null;
         additional_prompt?: string | null;
         additional_knowledge_base?: KnowledgeBaseLocator.Raw[] | null;
         additional_tool_ids?: string[] | null;
-        label: string;
         message: WorkflowSayNodeModelInputMessage.Raw;
         wait_for_speech_completion?: boolean | null;
         wait_for_user_response?: boolean | null;

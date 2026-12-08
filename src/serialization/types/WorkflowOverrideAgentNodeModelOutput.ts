@@ -12,6 +12,7 @@ export const WorkflowOverrideAgentNodeModelOutput: core.serialization.ObjectSche
     serializers.WorkflowOverrideAgentNodeModelOutput.Raw,
     ElevenLabs.WorkflowOverrideAgentNodeModelOutput
 > = core.serialization.object({
+    label: core.serialization.string().optional(),
     position: PositionOutput,
     edgeOrder: core.serialization.property("edge_order", core.serialization.list(core.serialization.string())),
     conversationConfig: core.serialization.property(
@@ -27,7 +28,6 @@ export const WorkflowOverrideAgentNodeModelOutput: core.serialization.ObjectSche
         "additional_tool_ids",
         core.serialization.list(core.serialization.string()),
     ),
-    label: core.serialization.string(),
     entryBehavior: core.serialization.property("entry_behavior", EntryBehavior),
     allowInterruptionsOnEntry: core.serialization.property(
         "allow_interruptions_on_entry",
@@ -37,13 +37,13 @@ export const WorkflowOverrideAgentNodeModelOutput: core.serialization.ObjectSche
 
 export declare namespace WorkflowOverrideAgentNodeModelOutput {
     export interface Raw {
+        label?: string | null;
         position: PositionOutput.Raw;
         edge_order: string[];
         conversation_config: ConversationalConfigApiModelWorkflowOverrideOutput.Raw;
         additional_prompt: string;
         additional_knowledge_base: KnowledgeBaseLocator.Raw[];
         additional_tool_ids: string[];
-        label: string;
         entry_behavior: EntryBehavior.Raw;
         allow_interruptions_on_entry: boolean;
     }

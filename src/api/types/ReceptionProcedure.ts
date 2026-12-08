@@ -16,6 +16,8 @@ export interface ReceptionProcedure {
     id?: string;
     /** When the procedure was created, as a Unix timestamp in seconds. */
     createdAtUnix?: ElevenLabs.UnixTimestamp;
+    /** When the procedure was last edited, as a Unix timestamp in seconds; unset until its first edit. */
+    updatedAtUnix?: ElevenLabs.UnixTimestamp;
     /** Set when the procedure was copied from an integration's template; null for procedures you create. */
     sourceKey?: string;
 }

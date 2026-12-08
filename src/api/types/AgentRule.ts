@@ -16,4 +16,6 @@ export interface AgentRule {
     id?: string;
     /** When the rule was created, as a Unix timestamp in seconds. */
     createdAtUnix?: ElevenLabs.UnixTimestamp;
+    /** When the rule was last edited, as a Unix timestamp in seconds; unset until its first edit. */
+    updatedAtUnix?: ElevenLabs.UnixTimestamp;
 }

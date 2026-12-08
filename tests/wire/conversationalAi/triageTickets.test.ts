@@ -9,8 +9,9 @@ describe("TriageTicketsClient", () => {
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            agent_conversation_tickets: [
+            issues: [
                 {
+                    issue_id: "issue_id",
                     agentqa_ticket_id: "agentqa_ticket_id",
                     workspace_id: "workspace_id",
                     owner_user_id: "owner_user_id",
@@ -22,12 +23,44 @@ describe("TriageTicketsClient", () => {
                     first_seen_unix_secs: 1,
                     last_seen_unix_secs: 1,
                     qa_comment: "qa_comment",
+                    comments: [{ comment: "comment", created_at_unix_secs: 1 }],
                     ticket_comments: [{ comment: "comment", created_at_unix_secs: 1 }],
                     turn_comments: [{ turn_index: 1, comment: "comment", created_at_unix_secs: 1 }],
                     status: "open",
                     priority: "low",
                     priority_changes: [{ changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
                     status_changes: [{ status: "open", changed_at_unix_secs: 1 }],
+                    merged_into_issue_id: "merged_into_issue_id",
+                    merged_into_ticket_id: "merged_into_ticket_id",
+                    source: "qa",
+                    assignee_user_id: "assignee_user_id",
+                    created_at_unix_secs: 1,
+                    updated_at_unix_secs: 1,
+                    search_match: { field: "title", snippet: "snippet", highlight_start: 1, highlight_end: 1 },
+                },
+            ],
+            agent_conversation_tickets: [
+                {
+                    issue_id: "issue_id",
+                    agentqa_ticket_id: "agentqa_ticket_id",
+                    workspace_id: "workspace_id",
+                    owner_user_id: "owner_user_id",
+                    agent_id: "agent_id",
+                    needs_clustering: true,
+                    title: "title",
+                    labels: ["labels"],
+                    conversation_ids: ["conversation_ids"],
+                    first_seen_unix_secs: 1,
+                    last_seen_unix_secs: 1,
+                    qa_comment: "qa_comment",
+                    comments: [{ comment: "comment", created_at_unix_secs: 1 }],
+                    ticket_comments: [{ comment: "comment", created_at_unix_secs: 1 }],
+                    turn_comments: [{ turn_index: 1, comment: "comment", created_at_unix_secs: 1 }],
+                    status: "open",
+                    priority: "low",
+                    priority_changes: [{ changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
+                    status_changes: [{ status: "open", changed_at_unix_secs: 1 }],
+                    merged_into_issue_id: "merged_into_issue_id",
                     merged_into_ticket_id: "merged_into_ticket_id",
                     source: "qa",
                     assignee_user_id: "assignee_user_id",
@@ -58,13 +91,15 @@ describe("TriageTicketsClient", () => {
             ownerUserId: "owner_user_id",
             assigneeUserId: "assignee_user_id",
             label: "label",
+            mergedIntoIssueId: "merged_into_issue_id",
             mergedIntoTicketId: "merged_into_ticket_id",
             search: "search",
             cursor: "cursor",
         });
         expect(response).toEqual({
-            agentConversationTickets: [
+            issues: [
                 {
+                    issueId: "issue_id",
                     agentqaTicketId: "agentqa_ticket_id",
                     workspaceId: "workspace_id",
                     ownerUserId: "owner_user_id",
@@ -76,6 +111,12 @@ describe("TriageTicketsClient", () => {
                     firstSeenUnixSecs: 1,
                     lastSeenUnixSecs: 1,
                     qaComment: "qa_comment",
+                    comments: [
+                        {
+                            comment: "comment",
+                            createdAtUnixSecs: 1,
+                        },
+                    ],
                     ticketComments: [
                         {
                             comment: "comment",
@@ -103,6 +144,68 @@ describe("TriageTicketsClient", () => {
                             changedAtUnixSecs: 1,
                         },
                     ],
+                    mergedIntoIssueId: "merged_into_issue_id",
+                    mergedIntoTicketId: "merged_into_ticket_id",
+                    source: "qa",
+                    assigneeUserId: "assignee_user_id",
+                    createdAtUnixSecs: 1,
+                    updatedAtUnixSecs: 1,
+                    searchMatch: {
+                        field: "title",
+                        snippet: "snippet",
+                        highlightStart: 1,
+                        highlightEnd: 1,
+                    },
+                },
+            ],
+            agentConversationTickets: [
+                {
+                    issueId: "issue_id",
+                    agentqaTicketId: "agentqa_ticket_id",
+                    workspaceId: "workspace_id",
+                    ownerUserId: "owner_user_id",
+                    agentId: "agent_id",
+                    needsClustering: true,
+                    title: "title",
+                    labels: ["labels"],
+                    conversationIds: ["conversation_ids"],
+                    firstSeenUnixSecs: 1,
+                    lastSeenUnixSecs: 1,
+                    qaComment: "qa_comment",
+                    comments: [
+                        {
+                            comment: "comment",
+                            createdAtUnixSecs: 1,
+                        },
+                    ],
+                    ticketComments: [
+                        {
+                            comment: "comment",
+                            createdAtUnixSecs: 1,
+                        },
+                    ],
+                    turnComments: [
+                        {
+                            turnIndex: 1,
+                            comment: "comment",
+                            createdAtUnixSecs: 1,
+                        },
+                    ],
+                    status: "open",
+                    priority: "low",
+                    priorityChanges: [
+                        {
+                            changedByUserId: "changed_by_user_id",
+                            changedAtUnixSecs: 1,
+                        },
+                    ],
+                    statusChanges: [
+                        {
+                            status: "open",
+                            changedAtUnixSecs: 1,
+                        },
+                    ],
+                    mergedIntoIssueId: "merged_into_issue_id",
                     mergedIntoTicketId: "merged_into_ticket_id",
                     source: "qa",
                     assigneeUserId: "assignee_user_id",
@@ -126,6 +229,7 @@ describe("TriageTicketsClient", () => {
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
         const rawRequestBody = { qa_comment: "qa_comment" };
         const rawResponseBody = {
+            issue_id: "issue_id",
             agentqa_ticket_id: "agentqa_ticket_id",
             workspace_id: "workspace_id",
             owner_user_id: "owner_user_id",
@@ -137,6 +241,7 @@ describe("TriageTicketsClient", () => {
             first_seen_unix_secs: 1,
             last_seen_unix_secs: 1,
             qa_comment: "qa_comment",
+            comments: [{ comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" }],
             ticket_comments: [{ comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" }],
             turn_comments: [
                 { turn_index: 1, comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" },
@@ -145,6 +250,7 @@ describe("TriageTicketsClient", () => {
             priority: "low",
             priority_changes: [{ priority: "low", changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
             status_changes: [{ status: "open", changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
+            merged_into_issue_id: "merged_into_issue_id",
             merged_into_ticket_id: "merged_into_ticket_id",
             source: "qa",
             assignee_user_id: "assignee_user_id",
@@ -166,6 +272,7 @@ describe("TriageTicketsClient", () => {
             qaComment: "qa_comment",
         });
         expect(response).toEqual({
+            issueId: "issue_id",
             agentqaTicketId: "agentqa_ticket_id",
             workspaceId: "workspace_id",
             ownerUserId: "owner_user_id",
@@ -177,6 +284,13 @@ describe("TriageTicketsClient", () => {
             firstSeenUnixSecs: 1,
             lastSeenUnixSecs: 1,
             qaComment: "qa_comment",
+            comments: [
+                {
+                    comment: "comment",
+                    createdAtUnixSecs: 1,
+                    ownerUserId: "owner_user_id",
+                },
+            ],
             ticketComments: [
                 {
                     comment: "comment",
@@ -208,6 +322,7 @@ describe("TriageTicketsClient", () => {
                     changedAtUnixSecs: 1,
                 },
             ],
+            mergedIntoIssueId: "merged_into_issue_id",
             mergedIntoTicketId: "merged_into_ticket_id",
             source: "qa",
             assigneeUserId: "assignee_user_id",
@@ -228,8 +343,9 @@ describe("TriageTicketsClient", () => {
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            agent_conversation_tickets: [
+            issues: [
                 {
+                    issue_id: "issue_id",
                     agentqa_ticket_id: "agentqa_ticket_id",
                     workspace_id: "workspace_id",
                     owner_user_id: "owner_user_id",
@@ -241,12 +357,44 @@ describe("TriageTicketsClient", () => {
                     first_seen_unix_secs: 1,
                     last_seen_unix_secs: 1,
                     qa_comment: "qa_comment",
+                    comments: [{ comment: "comment", created_at_unix_secs: 1 }],
                     ticket_comments: [{ comment: "comment", created_at_unix_secs: 1 }],
                     turn_comments: [{ turn_index: 1, comment: "comment", created_at_unix_secs: 1 }],
                     status: "open",
                     priority: "low",
                     priority_changes: [{ changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
                     status_changes: [{ status: "open", changed_at_unix_secs: 1 }],
+                    merged_into_issue_id: "merged_into_issue_id",
+                    merged_into_ticket_id: "merged_into_ticket_id",
+                    source: "qa",
+                    assignee_user_id: "assignee_user_id",
+                    created_at_unix_secs: 1,
+                    updated_at_unix_secs: 1,
+                    search_match: { field: "title", snippet: "snippet", highlight_start: 1, highlight_end: 1 },
+                },
+            ],
+            agent_conversation_tickets: [
+                {
+                    issue_id: "issue_id",
+                    agentqa_ticket_id: "agentqa_ticket_id",
+                    workspace_id: "workspace_id",
+                    owner_user_id: "owner_user_id",
+                    agent_id: "agent_id",
+                    needs_clustering: true,
+                    title: "title",
+                    labels: ["labels"],
+                    conversation_ids: ["conversation_ids"],
+                    first_seen_unix_secs: 1,
+                    last_seen_unix_secs: 1,
+                    qa_comment: "qa_comment",
+                    comments: [{ comment: "comment", created_at_unix_secs: 1 }],
+                    ticket_comments: [{ comment: "comment", created_at_unix_secs: 1 }],
+                    turn_comments: [{ turn_index: 1, comment: "comment", created_at_unix_secs: 1 }],
+                    status: "open",
+                    priority: "low",
+                    priority_changes: [{ changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
+                    status_changes: [{ status: "open", changed_at_unix_secs: 1 }],
+                    merged_into_issue_id: "merged_into_issue_id",
                     merged_into_ticket_id: "merged_into_ticket_id",
                     source: "qa",
                     assignee_user_id: "assignee_user_id",
@@ -270,6 +418,7 @@ describe("TriageTicketsClient", () => {
         const response = await client.conversationalAi.triageTickets.listForWorkspace({
             pageSize: 1,
             agentId: "agent_id",
+            conversationId: "conversation_id",
             status: "open",
             sources: ["qa"],
             priorities: ["low"],
@@ -277,13 +426,15 @@ describe("TriageTicketsClient", () => {
             ownerUserId: "owner_user_id",
             assigneeUserId: "assignee_user_id",
             label: "label",
+            mergedIntoIssueId: "merged_into_issue_id",
             mergedIntoTicketId: "merged_into_ticket_id",
             search: "search",
             cursor: "cursor",
         });
         expect(response).toEqual({
-            agentConversationTickets: [
+            issues: [
                 {
+                    issueId: "issue_id",
                     agentqaTicketId: "agentqa_ticket_id",
                     workspaceId: "workspace_id",
                     ownerUserId: "owner_user_id",
@@ -295,6 +446,12 @@ describe("TriageTicketsClient", () => {
                     firstSeenUnixSecs: 1,
                     lastSeenUnixSecs: 1,
                     qaComment: "qa_comment",
+                    comments: [
+                        {
+                            comment: "comment",
+                            createdAtUnixSecs: 1,
+                        },
+                    ],
                     ticketComments: [
                         {
                             comment: "comment",
@@ -322,6 +479,68 @@ describe("TriageTicketsClient", () => {
                             changedAtUnixSecs: 1,
                         },
                     ],
+                    mergedIntoIssueId: "merged_into_issue_id",
+                    mergedIntoTicketId: "merged_into_ticket_id",
+                    source: "qa",
+                    assigneeUserId: "assignee_user_id",
+                    createdAtUnixSecs: 1,
+                    updatedAtUnixSecs: 1,
+                    searchMatch: {
+                        field: "title",
+                        snippet: "snippet",
+                        highlightStart: 1,
+                        highlightEnd: 1,
+                    },
+                },
+            ],
+            agentConversationTickets: [
+                {
+                    issueId: "issue_id",
+                    agentqaTicketId: "agentqa_ticket_id",
+                    workspaceId: "workspace_id",
+                    ownerUserId: "owner_user_id",
+                    agentId: "agent_id",
+                    needsClustering: true,
+                    title: "title",
+                    labels: ["labels"],
+                    conversationIds: ["conversation_ids"],
+                    firstSeenUnixSecs: 1,
+                    lastSeenUnixSecs: 1,
+                    qaComment: "qa_comment",
+                    comments: [
+                        {
+                            comment: "comment",
+                            createdAtUnixSecs: 1,
+                        },
+                    ],
+                    ticketComments: [
+                        {
+                            comment: "comment",
+                            createdAtUnixSecs: 1,
+                        },
+                    ],
+                    turnComments: [
+                        {
+                            turnIndex: 1,
+                            comment: "comment",
+                            createdAtUnixSecs: 1,
+                        },
+                    ],
+                    status: "open",
+                    priority: "low",
+                    priorityChanges: [
+                        {
+                            changedByUserId: "changed_by_user_id",
+                            changedAtUnixSecs: 1,
+                        },
+                    ],
+                    statusChanges: [
+                        {
+                            status: "open",
+                            changedAtUnixSecs: 1,
+                        },
+                    ],
+                    mergedIntoIssueId: "merged_into_issue_id",
                     mergedIntoTicketId: "merged_into_ticket_id",
                     source: "qa",
                     assigneeUserId: "assignee_user_id",
@@ -345,6 +564,7 @@ describe("TriageTicketsClient", () => {
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
         const rawRequestBody = { conversation_id: "conversation_id" };
         const rawResponseBody = {
+            issue_id: "issue_id",
             agentqa_ticket_id: "agentqa_ticket_id",
             workspace_id: "workspace_id",
             owner_user_id: "owner_user_id",
@@ -356,6 +576,7 @@ describe("TriageTicketsClient", () => {
             first_seen_unix_secs: 1,
             last_seen_unix_secs: 1,
             qa_comment: "qa_comment",
+            comments: [{ comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" }],
             ticket_comments: [{ comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" }],
             turn_comments: [
                 { turn_index: 1, comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" },
@@ -364,6 +585,7 @@ describe("TriageTicketsClient", () => {
             priority: "low",
             priority_changes: [{ priority: "low", changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
             status_changes: [{ status: "open", changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
+            merged_into_issue_id: "merged_into_issue_id",
             merged_into_ticket_id: "merged_into_ticket_id",
             source: "qa",
             assignee_user_id: "assignee_user_id",
@@ -385,6 +607,7 @@ describe("TriageTicketsClient", () => {
             conversationId: "conversation_id",
         });
         expect(response).toEqual({
+            issueId: "issue_id",
             agentqaTicketId: "agentqa_ticket_id",
             workspaceId: "workspace_id",
             ownerUserId: "owner_user_id",
@@ -396,6 +619,13 @@ describe("TriageTicketsClient", () => {
             firstSeenUnixSecs: 1,
             lastSeenUnixSecs: 1,
             qaComment: "qa_comment",
+            comments: [
+                {
+                    comment: "comment",
+                    createdAtUnixSecs: 1,
+                    ownerUserId: "owner_user_id",
+                },
+            ],
             ticketComments: [
                 {
                     comment: "comment",
@@ -427,6 +657,7 @@ describe("TriageTicketsClient", () => {
                     changedAtUnixSecs: 1,
                 },
             ],
+            mergedIntoIssueId: "merged_into_issue_id",
             mergedIntoTicketId: "merged_into_ticket_id",
             source: "qa",
             assigneeUserId: "assignee_user_id",
@@ -481,6 +712,7 @@ describe("TriageTicketsClient", () => {
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
+            issue_id: "issue_id",
             agentqa_ticket_id: "agentqa_ticket_id",
             workspace_id: "workspace_id",
             owner_user_id: "owner_user_id",
@@ -492,6 +724,7 @@ describe("TriageTicketsClient", () => {
             first_seen_unix_secs: 1,
             last_seen_unix_secs: 1,
             qa_comment: "qa_comment",
+            comments: [{ comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" }],
             ticket_comments: [{ comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" }],
             turn_comments: [
                 { turn_index: 1, comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" },
@@ -500,6 +733,7 @@ describe("TriageTicketsClient", () => {
             priority: "low",
             priority_changes: [{ priority: "low", changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
             status_changes: [{ status: "open", changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
+            merged_into_issue_id: "merged_into_issue_id",
             merged_into_ticket_id: "merged_into_ticket_id",
             source: "qa",
             assignee_user_id: "assignee_user_id",
@@ -518,6 +752,7 @@ describe("TriageTicketsClient", () => {
 
         const response = await client.conversationalAi.triageTickets.get("agentqa_ticket_id");
         expect(response).toEqual({
+            issueId: "issue_id",
             agentqaTicketId: "agentqa_ticket_id",
             workspaceId: "workspace_id",
             ownerUserId: "owner_user_id",
@@ -529,6 +764,13 @@ describe("TriageTicketsClient", () => {
             firstSeenUnixSecs: 1,
             lastSeenUnixSecs: 1,
             qaComment: "qa_comment",
+            comments: [
+                {
+                    comment: "comment",
+                    createdAtUnixSecs: 1,
+                    ownerUserId: "owner_user_id",
+                },
+            ],
             ticketComments: [
                 {
                     comment: "comment",
@@ -560,6 +802,7 @@ describe("TriageTicketsClient", () => {
                     changedAtUnixSecs: 1,
                 },
             ],
+            mergedIntoIssueId: "merged_into_issue_id",
             mergedIntoTicketId: "merged_into_ticket_id",
             source: "qa",
             assigneeUserId: "assignee_user_id",
@@ -595,6 +838,7 @@ describe("TriageTicketsClient", () => {
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
         const rawRequestBody = {};
         const rawResponseBody = {
+            issue_id: "issue_id",
             agentqa_ticket_id: "agentqa_ticket_id",
             workspace_id: "workspace_id",
             owner_user_id: "owner_user_id",
@@ -606,6 +850,7 @@ describe("TriageTicketsClient", () => {
             first_seen_unix_secs: 1,
             last_seen_unix_secs: 1,
             qa_comment: "qa_comment",
+            comments: [{ comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" }],
             ticket_comments: [{ comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" }],
             turn_comments: [
                 { turn_index: 1, comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" },
@@ -614,6 +859,7 @@ describe("TriageTicketsClient", () => {
             priority: "low",
             priority_changes: [{ priority: "low", changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
             status_changes: [{ status: "open", changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
+            merged_into_issue_id: "merged_into_issue_id",
             merged_into_ticket_id: "merged_into_ticket_id",
             source: "qa",
             assignee_user_id: "assignee_user_id",
@@ -631,8 +877,9 @@ describe("TriageTicketsClient", () => {
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.conversationalAi.triageTickets.update("agentqa_ticket_id");
+        const response = await client.conversationalAi.triageTickets.update("agentqa_ticket_id", {});
         expect(response).toEqual({
+            issueId: "issue_id",
             agentqaTicketId: "agentqa_ticket_id",
             workspaceId: "workspace_id",
             ownerUserId: "owner_user_id",
@@ -644,6 +891,13 @@ describe("TriageTicketsClient", () => {
             firstSeenUnixSecs: 1,
             lastSeenUnixSecs: 1,
             qaComment: "qa_comment",
+            comments: [
+                {
+                    comment: "comment",
+                    createdAtUnixSecs: 1,
+                    ownerUserId: "owner_user_id",
+                },
+            ],
             ticketComments: [
                 {
                     comment: "comment",
@@ -675,6 +929,7 @@ describe("TriageTicketsClient", () => {
                     changedAtUnixSecs: 1,
                 },
             ],
+            mergedIntoIssueId: "merged_into_issue_id",
             mergedIntoTicketId: "merged_into_ticket_id",
             source: "qa",
             assigneeUserId: "assignee_user_id",
@@ -695,6 +950,7 @@ describe("TriageTicketsClient", () => {
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
         const rawRequestBody = { comment: "comment" };
         const rawResponseBody = {
+            issue_id: "issue_id",
             agentqa_ticket_id: "agentqa_ticket_id",
             workspace_id: "workspace_id",
             owner_user_id: "owner_user_id",
@@ -706,6 +962,7 @@ describe("TriageTicketsClient", () => {
             first_seen_unix_secs: 1,
             last_seen_unix_secs: 1,
             qa_comment: "qa_comment",
+            comments: [{ comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" }],
             ticket_comments: [{ comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" }],
             turn_comments: [
                 { turn_index: 1, comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" },
@@ -714,6 +971,7 @@ describe("TriageTicketsClient", () => {
             priority: "low",
             priority_changes: [{ priority: "low", changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
             status_changes: [{ status: "open", changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
+            merged_into_issue_id: "merged_into_issue_id",
             merged_into_ticket_id: "merged_into_ticket_id",
             source: "qa",
             assignee_user_id: "assignee_user_id",
@@ -735,6 +993,7 @@ describe("TriageTicketsClient", () => {
             comment: "comment",
         });
         expect(response).toEqual({
+            issueId: "issue_id",
             agentqaTicketId: "agentqa_ticket_id",
             workspaceId: "workspace_id",
             ownerUserId: "owner_user_id",
@@ -746,6 +1005,13 @@ describe("TriageTicketsClient", () => {
             firstSeenUnixSecs: 1,
             lastSeenUnixSecs: 1,
             qaComment: "qa_comment",
+            comments: [
+                {
+                    comment: "comment",
+                    createdAtUnixSecs: 1,
+                    ownerUserId: "owner_user_id",
+                },
+            ],
             ticketComments: [
                 {
                     comment: "comment",
@@ -777,6 +1043,7 @@ describe("TriageTicketsClient", () => {
                     changedAtUnixSecs: 1,
                 },
             ],
+            mergedIntoIssueId: "merged_into_issue_id",
             mergedIntoTicketId: "merged_into_ticket_id",
             source: "qa",
             assigneeUserId: "assignee_user_id",
@@ -795,8 +1062,9 @@ describe("TriageTicketsClient", () => {
     test("merge", async () => {
         const server = mockServerPool.createServer();
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
-        const rawRequestBody = { source_ticket_ids: ["source_ticket_ids"] };
+        const rawRequestBody = { source_issue_ids: ["source_issue_ids"] };
         const rawResponseBody = {
+            issue_id: "issue_id",
             agentqa_ticket_id: "agentqa_ticket_id",
             workspace_id: "workspace_id",
             owner_user_id: "owner_user_id",
@@ -808,6 +1076,7 @@ describe("TriageTicketsClient", () => {
             first_seen_unix_secs: 1,
             last_seen_unix_secs: 1,
             qa_comment: "qa_comment",
+            comments: [{ comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" }],
             ticket_comments: [{ comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" }],
             turn_comments: [
                 { turn_index: 1, comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" },
@@ -816,6 +1085,7 @@ describe("TriageTicketsClient", () => {
             priority: "low",
             priority_changes: [{ priority: "low", changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
             status_changes: [{ status: "open", changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
+            merged_into_issue_id: "merged_into_issue_id",
             merged_into_ticket_id: "merged_into_ticket_id",
             source: "qa",
             assignee_user_id: "assignee_user_id",
@@ -834,9 +1104,10 @@ describe("TriageTicketsClient", () => {
             .build();
 
         const response = await client.conversationalAi.triageTickets.merge("agentqa_ticket_id", {
-            sourceTicketIds: ["source_ticket_ids"],
+            sourceIssueIds: ["source_issue_ids"],
         });
         expect(response).toEqual({
+            issueId: "issue_id",
             agentqaTicketId: "agentqa_ticket_id",
             workspaceId: "workspace_id",
             ownerUserId: "owner_user_id",
@@ -848,6 +1119,13 @@ describe("TriageTicketsClient", () => {
             firstSeenUnixSecs: 1,
             lastSeenUnixSecs: 1,
             qaComment: "qa_comment",
+            comments: [
+                {
+                    comment: "comment",
+                    createdAtUnixSecs: 1,
+                    ownerUserId: "owner_user_id",
+                },
+            ],
             ticketComments: [
                 {
                     comment: "comment",
@@ -879,6 +1157,7 @@ describe("TriageTicketsClient", () => {
                     changedAtUnixSecs: 1,
                 },
             ],
+            mergedIntoIssueId: "merged_into_issue_id",
             mergedIntoTicketId: "merged_into_ticket_id",
             source: "qa",
             assigneeUserId: "assignee_user_id",
@@ -899,6 +1178,7 @@ describe("TriageTicketsClient", () => {
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
         const rawRequestBody = { turn_index: 1, comment: "comment" };
         const rawResponseBody = {
+            issue_id: "issue_id",
             agentqa_ticket_id: "agentqa_ticket_id",
             workspace_id: "workspace_id",
             owner_user_id: "owner_user_id",
@@ -910,6 +1190,7 @@ describe("TriageTicketsClient", () => {
             first_seen_unix_secs: 1,
             last_seen_unix_secs: 1,
             qa_comment: "qa_comment",
+            comments: [{ comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" }],
             ticket_comments: [{ comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" }],
             turn_comments: [
                 { turn_index: 1, comment: "comment", created_at_unix_secs: 1, owner_user_id: "owner_user_id" },
@@ -918,6 +1199,7 @@ describe("TriageTicketsClient", () => {
             priority: "low",
             priority_changes: [{ priority: "low", changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
             status_changes: [{ status: "open", changed_by_user_id: "changed_by_user_id", changed_at_unix_secs: 1 }],
+            merged_into_issue_id: "merged_into_issue_id",
             merged_into_ticket_id: "merged_into_ticket_id",
             source: "qa",
             assignee_user_id: "assignee_user_id",
@@ -940,6 +1222,7 @@ describe("TriageTicketsClient", () => {
             comment: "comment",
         });
         expect(response).toEqual({
+            issueId: "issue_id",
             agentqaTicketId: "agentqa_ticket_id",
             workspaceId: "workspace_id",
             ownerUserId: "owner_user_id",
@@ -951,6 +1234,13 @@ describe("TriageTicketsClient", () => {
             firstSeenUnixSecs: 1,
             lastSeenUnixSecs: 1,
             qaComment: "qa_comment",
+            comments: [
+                {
+                    comment: "comment",
+                    createdAtUnixSecs: 1,
+                    ownerUserId: "owner_user_id",
+                },
+            ],
             ticketComments: [
                 {
                     comment: "comment",
@@ -982,6 +1272,7 @@ describe("TriageTicketsClient", () => {
                     changedAtUnixSecs: 1,
                 },
             ],
+            mergedIntoIssueId: "merged_into_issue_id",
             mergedIntoTicketId: "merged_into_ticket_id",
             source: "qa",
             assigneeUserId: "assignee_user_id",

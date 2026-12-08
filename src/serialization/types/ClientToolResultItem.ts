@@ -4,6 +4,7 @@ import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
 import { ClientToolResultItemErrorType } from "./ClientToolResultItemErrorType";
+import { FileContentPart } from "./FileContentPart";
 
 export const ClientToolResultItem: core.serialization.ObjectSchema<
     serializers.ClientToolResultItem.Raw,
@@ -13,6 +14,7 @@ export const ClientToolResultItem: core.serialization.ObjectSchema<
     result: core.serialization.string(),
     isError: core.serialization.property("is_error", core.serialization.boolean()),
     errorType: core.serialization.property("error_type", ClientToolResultItemErrorType.optional()),
+    files: core.serialization.list(FileContentPart).optional(),
 });
 
 export declare namespace ClientToolResultItem {
@@ -21,5 +23,6 @@ export declare namespace ClientToolResultItem {
         result: string;
         is_error: boolean;
         error_type?: ClientToolResultItemErrorType.Raw | null;
+        files?: FileContentPart.Raw[] | null;
     }
 }

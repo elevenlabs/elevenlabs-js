@@ -10,12 +10,14 @@ export const ScribeWarning: core.serialization.ObjectSchema<serializers.ScribeWa
             "message_type",
             core.serialization.stringLiteral("warning").optional(),
         ),
+        channelIndex: core.serialization.property("channel_index", core.serialization.number().optional()),
         warning: core.serialization.string(),
     });
 
 export declare namespace ScribeWarning {
     export interface Raw {
         message_type?: "warning" | null;
+        channel_index?: number | null;
         warning: string;
     }
 }

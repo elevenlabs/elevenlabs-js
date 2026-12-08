@@ -9,6 +9,7 @@ export const WorkflowStandaloneAgentNodeModelInput: core.serialization.ObjectSch
     serializers.WorkflowStandaloneAgentNodeModelInput.Raw,
     ElevenLabs.WorkflowStandaloneAgentNodeModelInput
 > = core.serialization.object({
+    label: core.serialization.string().optional(),
     position: PositionInput.optional(),
     edgeOrder: core.serialization.property(
         "edge_order",
@@ -35,6 +36,7 @@ export const WorkflowStandaloneAgentNodeModelInput: core.serialization.ObjectSch
 
 export declare namespace WorkflowStandaloneAgentNodeModelInput {
     export interface Raw {
+        label?: string | null;
         position?: PositionInput.Raw | null;
         edge_order?: string[] | null;
         agent_id?: string | null;

@@ -8,6 +8,8 @@ import type * as ElevenLabs from "../index";
  */
 export interface DiarizedTranscript {
     messageType?: "diarized_transcript";
+    /** Zero-based audio channel index, present on multichannel sessions. */
+    channelIndex?: number;
     /** The segment_index of the committed_transcript the words are of. */
     segmentIndex: number;
     /** The committed transcript text the words are of. */

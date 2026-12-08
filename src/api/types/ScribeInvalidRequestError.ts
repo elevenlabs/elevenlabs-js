@@ -3,4 +3,6 @@
 export interface ScribeInvalidRequestError {
     messageType: "invalid_request";
     error: string;
+    /** Zero-based audio channel index, present on multichannel sessions. */
+    channelIndex?: number;
 }

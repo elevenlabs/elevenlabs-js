@@ -9,6 +9,7 @@ export const EditedTranscript: core.serialization.ObjectSchema<
     ElevenLabs.EditedTranscript
 > = core.serialization.object({
     messageType: core.serialization.property("message_type", core.serialization.string().optional()),
+    channelIndex: core.serialization.property("channel_index", core.serialization.number().optional()),
     text: core.serialization.string(),
     editedText: core.serialization.property("edited_text", core.serialization.string()),
 });
@@ -16,6 +17,7 @@ export const EditedTranscript: core.serialization.ObjectSchema<
 export declare namespace EditedTranscript {
     export interface Raw {
         message_type?: string | null;
+        channel_index?: number | null;
         text: string;
         edited_text: string;
     }

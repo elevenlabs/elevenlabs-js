@@ -22,6 +22,8 @@ export const User: core.serialization.ObjectSchema<serializers.User.Raw, ElevenL
     ),
     showComplianceTerms: core.serialization.property("show_compliance_terms", core.serialization.boolean().optional()),
     firstName: core.serialization.property("first_name", core.serialization.string().optional()),
+    email: core.serialization.string(),
+    picture: core.serialization.string().optional(),
     isApiKeyHashed: core.serialization.property("is_api_key_hashed", core.serialization.boolean().optional()),
     xiApiKeyPreview: core.serialization.property("xi_api_key_preview", core.serialization.string().optional()),
     referralLinkCode: core.serialization.property("referral_link_code", core.serialization.string().optional()),
@@ -44,6 +46,8 @@ export declare namespace User {
         is_onboarding_checklist_completed: boolean;
         show_compliance_terms?: boolean | null;
         first_name?: string | null;
+        email: string;
+        picture?: string | null;
         is_api_key_hashed?: boolean | null;
         xi_api_key_preview?: string | null;
         referral_link_code?: string | null;

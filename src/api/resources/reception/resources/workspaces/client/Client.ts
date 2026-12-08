@@ -10,6 +10,7 @@ import { handleNonStatusCodeError } from "../../../../../../errors/handleNonStat
 import * as errors from "../../../../../../errors/index";
 import * as serializers from "../../../../../../serialization/index";
 import * as ElevenLabs from "../../../../../index";
+import { TeamClient } from "../resources/team/client/Client";
 
 export declare namespace WorkspacesClient {
     export type Options = BaseClientOptions;
@@ -19,9 +20,14 @@ export declare namespace WorkspacesClient {
 
 export class WorkspacesClient {
     protected readonly _options: NormalizedClientOptions<WorkspacesClient.Options>;
+    protected _team: TeamClient | undefined;
 
     constructor(options: WorkspacesClient.Options = {}) {
         this._options = normalizeClientOptions(options);
+    }
+
+    public get team(): TeamClient {
+        return (this._team ??= new TeamClient(this._options));
     }
 
     /**

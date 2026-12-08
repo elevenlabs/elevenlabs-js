@@ -10,11 +10,13 @@ export const ScribeInvalidRequestError: core.serialization.ObjectSchema<
 > = core.serialization.object({
     messageType: core.serialization.property("message_type", core.serialization.stringLiteral("invalid_request")),
     error: core.serialization.string(),
+    channelIndex: core.serialization.property("channel_index", core.serialization.number().optional()),
 });
 
 export declare namespace ScribeInvalidRequestError {
     export interface Raw {
         message_type: "invalid_request";
         error: string;
+        channel_index?: number | null;
     }
 }

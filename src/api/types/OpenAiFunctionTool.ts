@@ -4,4 +4,6 @@ export interface OpenAiFunctionTool {
     name: string;
     description?: string;
     parameters?: Record<string, unknown>;
+    /** ElevenLabs extension: seconds to wait for this function's output before the call times out. Between 1 and 120, or -1 to wait indefinitely. Defaults to 20. */
+    responseTimeoutSecs?: number;
 }

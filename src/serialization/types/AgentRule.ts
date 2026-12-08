@@ -14,6 +14,7 @@ export const AgentRule: core.serialization.ObjectSchema<serializers.AgentRule.Ra
         priority: RulePriority.optional(),
         id: core.serialization.string().optional(),
         createdAtUnix: core.serialization.property("created_at_unix", UnixTimestamp.optional()),
+        updatedAtUnix: core.serialization.property("updated_at_unix", UnixTimestamp.optional()),
     });
 
 export declare namespace AgentRule {
@@ -23,5 +24,6 @@ export declare namespace AgentRule {
         priority?: RulePriority.Raw | null;
         id?: string | null;
         created_at_unix?: UnixTimestamp.Raw | null;
+        updated_at_unix?: UnixTimestamp.Raw | null;
     }
 }

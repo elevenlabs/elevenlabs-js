@@ -13,6 +13,8 @@ export interface ResellerWorkspaceSummary {
     subscription?: ElevenLabs.ResellerWorkspaceSubscription;
     /** The workspace pays for its own subscription, so its tier can't be assigned or changed here. */
     chargeCustomer?: boolean;
+    /** Whether this workspace can be soft-deleted. Standard billing requires it to have no paid plan or ongoing Stripe subscription. */
+    canDelete?: boolean;
     /** A charge for this workspace is unpaid. Assigning or changing a tier is refused until it clears, so surface it rather than letting it fail. */
     hasPaymentIssue?: boolean;
     /** The customer's main contact: the email of the workspace's earliest admin that is a person. None until someone invited as admin joins. */

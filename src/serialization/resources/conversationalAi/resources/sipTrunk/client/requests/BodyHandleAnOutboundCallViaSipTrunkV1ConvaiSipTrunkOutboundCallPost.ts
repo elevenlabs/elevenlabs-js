@@ -18,6 +18,7 @@ export const BodyHandleAnOutboundCallViaSipTrunkV1ConvaiSipTrunkOutboundCallPost
         ConversationInitiationClientDataRequestInput.optional(),
     ),
     telephonyCallConfig: core.serialization.property("telephony_call_config", TelephonyCallConfigInput.optional()),
+    async: core.serialization.boolean().optional(),
 });
 
 export declare namespace BodyHandleAnOutboundCallViaSipTrunkV1ConvaiSipTrunkOutboundCallPost {
@@ -27,5 +28,6 @@ export declare namespace BodyHandleAnOutboundCallViaSipTrunkV1ConvaiSipTrunkOutb
         to_number: string;
         conversation_initiation_client_data?: ConversationInitiationClientDataRequestInput.Raw | null;
         telephony_call_config?: TelephonyCallConfigInput.Raw | null;
+        async?: boolean | null;
     }
 }

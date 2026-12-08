@@ -10,6 +10,7 @@ export const BuiltInToolsInput: core.serialization.ObjectSchema<
     ElevenLabs.BuiltInToolsInput
 > = core.serialization.object({
     transferToAgent: core.serialization.property("transfer_to_agent", SystemToolConfigInput.optional()),
+    updateState: core.serialization.property("update_state", SystemToolConfigInput.optional()),
     endCall: core.serialization.property("end_call", SystemToolConfigInput.optional()),
     languageDetection: core.serialization.property("language_detection", SystemToolConfigInput.optional()),
     transferToNumber: core.serialization.property("transfer_to_number", SystemToolConfigInput.optional()),
@@ -21,6 +22,7 @@ export const BuiltInToolsInput: core.serialization.ObjectSchema<
 export declare namespace BuiltInToolsInput {
     export interface Raw {
         transfer_to_agent?: SystemToolConfigInput.Raw | null;
+        update_state?: SystemToolConfigInput.Raw | null;
         end_call?: SystemToolConfigInput.Raw | null;
         language_detection?: SystemToolConfigInput.Raw | null;
         transfer_to_number?: SystemToolConfigInput.Raw | null;

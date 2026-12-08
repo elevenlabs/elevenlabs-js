@@ -13,6 +13,8 @@ export interface WorkflowPhoneNumberNodeModelInput {
     uui?: ElevenLabs.UuiTransferConfig;
     /** DTMF digits to send after call connects (e.g., 'ww1234' for extension). Can be either a static value or a dynamic variable reference. Use 'w' for 0.5s pause. Only supported for Twilio transfers. */
     postDialDigits?: ElevenLabs.WorkflowPhoneNumberNodeModelInputPostDialDigits;
+    /** Human-readable label for the node used throughout the UI. */
+    label?: string;
     /** Position of the node in the workflow. */
     position?: ElevenLabs.PositionInput;
     /** The ids of outgoing edges in the order they should be evaluated. */

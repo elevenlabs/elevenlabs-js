@@ -3,6 +3,8 @@
 import type * as ElevenLabs from "../index";
 
 export interface WorkflowSayNodeModelOutput {
+    /** Human-readable label for the node used throughout the UI. */
+    label: string;
     /** Position of the node in the workflow. */
     position: ElevenLabs.PositionOutput;
     /** The ids of outgoing edges in the order they should be evaluated. */
@@ -15,8 +17,6 @@ export interface WorkflowSayNodeModelOutput {
     additionalKnowledgeBase: ElevenLabs.KnowledgeBaseLocator[];
     /** Accepted for consistency with subagent nodes but not used. A say node cannot call tools. */
     additionalToolIds: string[];
-    /** Human-readable label for the node used throughout the UI. */
-    label: string;
     /** Message spoken by this node. Use `literal` for exact text or `prompt` to have the LLM generate the message from a description. */
     message: ElevenLabs.WorkflowSayNodeModelOutputMessage;
     /** When true, the workflow only moves to the next node after the message has been fully spoken. */

@@ -2,5 +2,7 @@
 
 export interface ScribeWarning {
     messageType?: "warning";
+    /** Zero-based audio channel index, present on multichannel sessions. */
+    channelIndex?: number;
     warning: string;
 }

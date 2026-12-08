@@ -3,6 +3,8 @@
 import type * as ElevenLabs from "../index";
 
 export interface WorkflowOverrideAgentNodeModelInput {
+    /** Human-readable label for the node used throughout the UI. */
+    label?: string;
     /** Position of the node in the workflow. */
     position?: ElevenLabs.PositionInput;
     /** The ids of outgoing edges in the order they should be evaluated. */
@@ -15,8 +17,6 @@ export interface WorkflowOverrideAgentNodeModelInput {
     additionalKnowledgeBase?: ElevenLabs.KnowledgeBaseLocator[];
     /** IDs of additional tools that the subagent has access to. These will be used in addition to the main agent's tools. */
     additionalToolIds?: string[];
-    /** Human-readable label for the node used throughout the UI. */
-    label: string;
     /** Dictates whether this node should immediately generate a response upon entry or wait for the user input. When set to "auto", the behavior will be decided based on the type of the preceding node: "wait_for_user" after the "say" and "start" nodes and "generate_immediately" otherwise. */
     entryBehavior?: ElevenLabs.EntryBehavior;
     /** Lets the caller interrupt the response this node gives on entry. Ignored unless entry_behavior is "generate_immediately". */

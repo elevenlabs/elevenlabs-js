@@ -10,6 +10,7 @@ export const SpeakerNames: core.serialization.ObjectSchema<serializers.SpeakerNa
             "message_type",
             core.serialization.stringLiteral("speaker_names").optional(),
         ),
+        channelIndex: core.serialization.property("channel_index", core.serialization.number().optional()),
         speakerNames: core.serialization.property(
             "speaker_names",
             core.serialization.record(core.serialization.string(), core.serialization.string()),
@@ -19,6 +20,7 @@ export const SpeakerNames: core.serialization.ObjectSchema<serializers.SpeakerNa
 export declare namespace SpeakerNames {
     export interface Raw {
         message_type?: "speaker_names" | null;
+        channel_index?: number | null;
         speaker_names: Record<string, string>;
     }
 }

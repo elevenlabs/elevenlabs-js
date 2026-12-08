@@ -19,6 +19,28 @@ export const WidgetStyles: core.serialization.ObjectSchema<serializers.WidgetSty
         accentBorder: core.serialization.property("accent_border", core.serialization.string().optional()),
         accentSubtle: core.serialization.property("accent_subtle", core.serialization.string().optional()),
         accentPrimary: core.serialization.property("accent_primary", core.serialization.string().optional()),
+        launcherBase: core.serialization.property("launcher_base", core.serialization.string().optional()),
+        launcherBaseHover: core.serialization.property("launcher_base_hover", core.serialization.string().optional()),
+        launcherBaseActive: core.serialization.property("launcher_base_active", core.serialization.string().optional()),
+        launcherBaseBorder: core.serialization.property("launcher_base_border", core.serialization.string().optional()),
+        launcherBaseSubtle: core.serialization.property("launcher_base_subtle", core.serialization.string().optional()),
+        launcherBasePrimary: core.serialization.property(
+            "launcher_base_primary",
+            core.serialization.string().optional(),
+        ),
+        launcherAccent: core.serialization.property("launcher_accent", core.serialization.string().optional()),
+        launcherAccentHover: core.serialization.property(
+            "launcher_accent_hover",
+            core.serialization.string().optional(),
+        ),
+        launcherAccentActive: core.serialization.property(
+            "launcher_accent_active",
+            core.serialization.string().optional(),
+        ),
+        launcherAccentPrimary: core.serialization.property(
+            "launcher_accent_primary",
+            core.serialization.string().optional(),
+        ),
         overlayPadding: core.serialization.property("overlay_padding", core.serialization.number().optional()),
         buttonRadius: core.serialization.property("button_radius", core.serialization.number().optional()),
         inputRadius: core.serialization.property("input_radius", core.serialization.number().optional()),
@@ -46,6 +68,16 @@ export declare namespace WidgetStyles {
         accent_border?: string | null;
         accent_subtle?: string | null;
         accent_primary?: string | null;
+        launcher_base?: string | null;
+        launcher_base_hover?: string | null;
+        launcher_base_active?: string | null;
+        launcher_base_border?: string | null;
+        launcher_base_subtle?: string | null;
+        launcher_base_primary?: string | null;
+        launcher_accent?: string | null;
+        launcher_accent_hover?: string | null;
+        launcher_accent_active?: string | null;
+        launcher_accent_primary?: string | null;
         overlay_padding?: number | null;
         button_radius?: number | null;
         input_radius?: number | null;

@@ -23,6 +23,8 @@ export type ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult
     | ElevenLabs.ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult.TransferToNumberExotelSuccess
     | ElevenLabs.ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult.TransferToNumberSipSuccess
     | ElevenLabs.ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult.TransferToNumberTwilioSuccess
+    | ElevenLabs.ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult.UpdateStateError
+    | ElevenLabs.ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult.UpdateStateSuccess
     | ElevenLabs.ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult.VoicemailDetectionSuccess;
 
 export namespace ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult {
@@ -105,6 +107,14 @@ export namespace ConversationHistoryTranscriptSystemToolResultCommonModelOutputR
 
     export interface TransferToNumberTwilioSuccess extends ElevenLabs.TransferToNumberResultTwilioSuccessModel {
         resultType: "transfer_to_number_twilio_success";
+    }
+
+    export interface UpdateStateError extends ElevenLabs.UpdateStateToolErrorModelOutput {
+        resultType: "update_state_error";
+    }
+
+    export interface UpdateStateSuccess extends ElevenLabs.UpdateStateToolSuccessModelOutput {
+        resultType: "update_state_success";
     }
 
     export interface VoicemailDetectionSuccess extends ElevenLabs.VoiceMailDetectionResultSuccessModel {

@@ -79,6 +79,8 @@ export interface WidgetConfigResponse {
     alwaysExpanded?: boolean;
     /** Whether the widget can be dismissed by the user */
     dismissible?: boolean;
+    /** Whether the launcher starts as just the agent's logo: never, on screens under 768px wide, or always */
+    startCollapsed?: ElevenLabs.WidgetStartCollapsed;
     /** Whether to show agent working/done/error status during tool use */
     showAgentStatus?: boolean;
     /** Whether to show the conversation ID after disconnection. */

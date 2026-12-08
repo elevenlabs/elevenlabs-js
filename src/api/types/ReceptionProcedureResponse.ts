@@ -16,6 +16,8 @@ export interface ReceptionProcedureResponse {
     id?: string;
     /** When the procedure was created, as a Unix timestamp in seconds. */
     createdAtUnix?: ElevenLabs.UnixTimestamp;
+    /** When the procedure was last edited, as a Unix timestamp in seconds; unset until its first edit. */
+    updatedAtUnix?: ElevenLabs.UnixTimestamp;
     /** Set when the procedure was copied from an integration's template; null for procedures you create. */
     sourceKey?: string;
     /** Tool API names the steps point at that the receptionist does not have. While non-empty the procedure is left off calls. */

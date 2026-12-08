@@ -12,6 +12,7 @@ export const RedactedTranscript: core.serialization.ObjectSchema<
         "message_type",
         core.serialization.stringLiteral("redacted_transcript").optional(),
     ),
+    channelIndex: core.serialization.property("channel_index", core.serialization.number().optional()),
     text: core.serialization.string(),
     redactedText: core.serialization.property("redacted_text", core.serialization.string()),
 });
@@ -19,6 +20,7 @@ export const RedactedTranscript: core.serialization.ObjectSchema<
 export declare namespace RedactedTranscript {
     export interface Raw {
         message_type?: "redacted_transcript" | null;
+        channel_index?: number | null;
         text: string;
         redacted_text: string;
     }

@@ -13,6 +13,7 @@ export const DiarizedTranscript: core.serialization.ObjectSchema<
         "message_type",
         core.serialization.stringLiteral("diarized_transcript").optional(),
     ),
+    channelIndex: core.serialization.property("channel_index", core.serialization.number().optional()),
     segmentIndex: core.serialization.property("segment_index", core.serialization.number()),
     text: core.serialization.string(),
     words: core.serialization.list(DiarizedTranscriptWordsItem),
@@ -21,6 +22,7 @@ export const DiarizedTranscript: core.serialization.ObjectSchema<
 export declare namespace DiarizedTranscript {
     export interface Raw {
         message_type?: "diarized_transcript" | null;
+        channel_index?: number | null;
         segment_index: number;
         text: string;
         words: DiarizedTranscriptWordsItem.Raw[];

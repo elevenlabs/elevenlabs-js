@@ -6,9 +6,13 @@ import type * as serializers from "../index";
 import { AgentChatResponsePartClientEvent } from "./AgentChatResponsePartClientEvent";
 import { AgentReasoningResponsePartClientEvent } from "./AgentReasoningResponsePartClientEvent";
 import { AgentResponseClientEvent } from "./AgentResponseClientEvent";
+import { AgentResponseMetadataStreamedEvent } from "./AgentResponseMetadataStreamedEvent";
 import { AgentToolRequestStreamedEvent } from "./AgentToolRequestStreamedEvent";
+import { AgentToolResponseFullPayloadStreamedEvent } from "./AgentToolResponseFullPayloadStreamedEvent";
 import { AgentToolResponseStreamedEvent } from "./AgentToolResponseStreamedEvent";
 import { ClientToolCallEvent } from "./ClientToolCallEvent";
+import { ContextUsageClientEvent } from "./ContextUsageClientEvent";
+import { McpToolCallClientEvent } from "./McpToolCallClientEvent";
 import { StreamEndedEvent } from "./StreamEndedEvent";
 
 export const StreamEnvelopeEvent: core.serialization.Schema<
@@ -19,9 +23,13 @@ export const StreamEnvelopeEvent: core.serialization.Schema<
         agent_chat_response_part: AgentChatResponsePartClientEvent,
         agent_reasoning_response_part: AgentReasoningResponsePartClientEvent,
         agent_response: AgentResponseClientEvent,
+        agent_response_metadata: AgentResponseMetadataStreamedEvent,
         agent_tool_request: AgentToolRequestStreamedEvent,
         agent_tool_response: AgentToolResponseStreamedEvent,
+        agent_tool_response_full_payload: AgentToolResponseFullPayloadStreamedEvent,
         client_tool_call: ClientToolCallEvent,
+        context_usage: ContextUsageClientEvent,
+        mcp_tool_call: McpToolCallClientEvent,
         stream_ended: StreamEndedEvent,
     })
     .transform<ElevenLabs.StreamEnvelopeEvent>({
@@ -34,9 +42,13 @@ export declare namespace StreamEnvelopeEvent {
         | StreamEnvelopeEvent.AgentChatResponsePart
         | StreamEnvelopeEvent.AgentReasoningResponsePart
         | StreamEnvelopeEvent.AgentResponse
+        | StreamEnvelopeEvent.AgentResponseMetadata
         | StreamEnvelopeEvent.AgentToolRequest
         | StreamEnvelopeEvent.AgentToolResponse
+        | StreamEnvelopeEvent.AgentToolResponseFullPayload
         | StreamEnvelopeEvent.ClientToolCall
+        | StreamEnvelopeEvent.ContextUsage
+        | StreamEnvelopeEvent.McpToolCall
         | StreamEnvelopeEvent.StreamEnded;
 
     export interface AgentChatResponsePart extends AgentChatResponsePartClientEvent.Raw {
@@ -51,6 +63,10 @@ export declare namespace StreamEnvelopeEvent {
         type: "agent_response";
     }
 
+    export interface AgentResponseMetadata extends AgentResponseMetadataStreamedEvent.Raw {
+        type: "agent_response_metadata";
+    }
+
     export interface AgentToolRequest extends AgentToolRequestStreamedEvent.Raw {
         type: "agent_tool_request";
     }
@@ -59,8 +75,20 @@ export declare namespace StreamEnvelopeEvent {
         type: "agent_tool_response";
     }
 
+    export interface AgentToolResponseFullPayload extends AgentToolResponseFullPayloadStreamedEvent.Raw {
+        type: "agent_tool_response_full_payload";
+    }
+
     export interface ClientToolCall extends ClientToolCallEvent.Raw {
         type: "client_tool_call";
+    }
+
+    export interface ContextUsage extends ContextUsageClientEvent.Raw {
+        type: "context_usage";
+    }
+
+    export interface McpToolCall extends McpToolCallClientEvent.Raw {
+        type: "mcp_tool_call";
     }
 
     export interface StreamEnded extends StreamEndedEvent.Raw {

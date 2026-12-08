@@ -63,6 +63,26 @@ describe("MembersClient", () => {
         });
     });
 
+    test("get_usage_limit", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { usage_limit: 1 };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspace/members/user_id/usage-limit")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.workspace.members.getUsageLimit("user_id");
+        expect(response).toEqual({
+            usageLimit: 1,
+        });
+    });
+
     test("update_usage_limit", async () => {
         const server = mockServerPool.createServer();
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });

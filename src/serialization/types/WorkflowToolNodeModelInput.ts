@@ -10,6 +10,7 @@ export const WorkflowToolNodeModelInput: core.serialization.ObjectSchema<
     serializers.WorkflowToolNodeModelInput.Raw,
     ElevenLabs.WorkflowToolNodeModelInput
 > = core.serialization.object({
+    label: core.serialization.string().optional(),
     position: PositionInput.optional(),
     edgeOrder: core.serialization.property(
         "edge_order",
@@ -20,6 +21,7 @@ export const WorkflowToolNodeModelInput: core.serialization.ObjectSchema<
 
 export declare namespace WorkflowToolNodeModelInput {
     export interface Raw {
+        label?: string | null;
         position?: PositionInput.Raw | null;
         edge_order?: string[] | null;
         tools?: WorkflowToolLocator.Raw[] | null;

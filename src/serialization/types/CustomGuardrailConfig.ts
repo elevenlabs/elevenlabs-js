@@ -20,6 +20,7 @@ export const CustomGuardrailConfig: core.serialization.ObjectSchema<
     serviceTier: core.serialization.property("service_tier", LlmServiceTier.optional()),
     historyMessageCount: core.serialization.property("history_message_count", core.serialization.number().optional()),
     triggerAction: core.serialization.property("trigger_action", CustomGuardrailConfigTriggerAction.optional()),
+    includeRationale: core.serialization.property("include_rationale", core.serialization.boolean().optional()),
     evaluateFullResponseOnly: core.serialization.property(
         "evaluate_full_response_only",
         core.serialization.boolean().optional(),
@@ -36,6 +37,7 @@ export declare namespace CustomGuardrailConfig {
         service_tier?: LlmServiceTier.Raw | null;
         history_message_count?: number | null;
         trigger_action?: CustomGuardrailConfigTriggerAction.Raw | null;
+        include_rationale?: boolean | null;
         evaluate_full_response_only?: boolean | null;
     }
 }

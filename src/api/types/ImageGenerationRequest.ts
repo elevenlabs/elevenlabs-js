@@ -13,7 +13,9 @@ export type ImageGenerationRequest =
     | ElevenLabs.ImageGenerationRequest.GptImage15
     | ElevenLabs.ImageGenerationRequest.GptImage2
     | ElevenLabs.ImageGenerationRequest.GptImage25Flare
-    | ElevenLabs.ImageGenerationRequest.GptImage25Sunburst;
+    | ElevenLabs.ImageGenerationRequest.GptImage25Sunburst
+    | ElevenLabs.ImageGenerationRequest.GptImage26Flare
+    | ElevenLabs.ImageGenerationRequest.GptImage26Sunburst;
 
 export namespace ImageGenerationRequest {
     export interface BytedanceSeedream5Lite extends ElevenLabs.BytedanceSeedream5LiteRequest {
@@ -58,5 +60,13 @@ export namespace ImageGenerationRequest {
 
     export interface GptImage25Sunburst extends ElevenLabs.GptImage25SunburstRequest {
         modelId: "gpt-image-2.5-sunburst";
+    }
+
+    export interface GptImage26Flare extends ElevenLabs.GptImage26FlareRequest {
+        modelId: "gpt-image-2.6-flare";
+    }
+
+    export interface GptImage26Sunburst extends ElevenLabs.GptImage26SunburstRequest {
+        modelId: "gpt-image-2.6-sunburst";
     }
 }

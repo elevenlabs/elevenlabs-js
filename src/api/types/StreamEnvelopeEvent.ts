@@ -6,9 +6,13 @@ export type StreamEnvelopeEvent =
     | ElevenLabs.StreamEnvelopeEvent.AgentChatResponsePart
     | ElevenLabs.StreamEnvelopeEvent.AgentReasoningResponsePart
     | ElevenLabs.StreamEnvelopeEvent.AgentResponse
+    | ElevenLabs.StreamEnvelopeEvent.AgentResponseMetadata
     | ElevenLabs.StreamEnvelopeEvent.AgentToolRequest
     | ElevenLabs.StreamEnvelopeEvent.AgentToolResponse
+    | ElevenLabs.StreamEnvelopeEvent.AgentToolResponseFullPayload
     | ElevenLabs.StreamEnvelopeEvent.ClientToolCall
+    | ElevenLabs.StreamEnvelopeEvent.ContextUsage
+    | ElevenLabs.StreamEnvelopeEvent.McpToolCall
     | ElevenLabs.StreamEnvelopeEvent.StreamEnded;
 
 export namespace StreamEnvelopeEvent {
@@ -24,6 +28,10 @@ export namespace StreamEnvelopeEvent {
         type: "agent_response";
     }
 
+    export interface AgentResponseMetadata extends ElevenLabs.AgentResponseMetadataStreamedEvent {
+        type: "agent_response_metadata";
+    }
+
     export interface AgentToolRequest extends ElevenLabs.AgentToolRequestStreamedEvent {
         type: "agent_tool_request";
     }
@@ -32,8 +40,20 @@ export namespace StreamEnvelopeEvent {
         type: "agent_tool_response";
     }
 
+    export interface AgentToolResponseFullPayload extends ElevenLabs.AgentToolResponseFullPayloadStreamedEvent {
+        type: "agent_tool_response_full_payload";
+    }
+
     export interface ClientToolCall extends ElevenLabs.ClientToolCallEvent {
         type: "client_tool_call";
+    }
+
+    export interface ContextUsage extends ElevenLabs.ContextUsageClientEvent {
+        type: "context_usage";
+    }
+
+    export interface McpToolCall extends ElevenLabs.McpToolCallClientEvent {
+        type: "mcp_tool_call";
     }
 
     export interface StreamEnded extends ElevenLabs.StreamEndedEvent {
@@ -44,8 +64,12 @@ export namespace StreamEnvelopeEvent {
         | ElevenLabs.StreamEnvelopeEvent.AgentChatResponsePart
         | ElevenLabs.StreamEnvelopeEvent.AgentReasoningResponsePart
         | ElevenLabs.StreamEnvelopeEvent.AgentResponse
+        | ElevenLabs.StreamEnvelopeEvent.AgentResponseMetadata
         | ElevenLabs.StreamEnvelopeEvent.AgentToolRequest
         | ElevenLabs.StreamEnvelopeEvent.AgentToolResponse
+        | ElevenLabs.StreamEnvelopeEvent.AgentToolResponseFullPayload
         | ElevenLabs.StreamEnvelopeEvent.ClientToolCall
+        | ElevenLabs.StreamEnvelopeEvent.ContextUsage
+        | ElevenLabs.StreamEnvelopeEvent.McpToolCall
         | ElevenLabs.StreamEnvelopeEvent.StreamEnded;
 }

@@ -2,6 +2,8 @@
 
 export interface RedactedTranscript {
     messageType?: "redacted_transcript";
+    /** Zero-based audio channel index, present on multichannel sessions. */
+    channelIndex?: number;
     text: string;
     redactedText: string;
 }

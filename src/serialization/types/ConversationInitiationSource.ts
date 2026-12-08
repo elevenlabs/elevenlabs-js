@@ -15,6 +15,12 @@ export const ConversationInitiationSource: core.serialization.Schema<
     "react_sdk",
     "js_sdk",
     "python_sdk",
+    "dotnet_sdk",
+    "go_sdk",
+    "java_sdk",
+    "php_sdk",
+    "ruby_sdk",
+    "rust_sdk",
     "widget",
     "sip_trunk",
     "twilio",
@@ -50,6 +56,12 @@ export declare namespace ConversationInitiationSource {
         | "react_sdk"
         | "js_sdk"
         | "python_sdk"
+        | "dotnet_sdk"
+        | "go_sdk"
+        | "java_sdk"
+        | "php_sdk"
+        | "ruby_sdk"
+        | "rust_sdk"
         | "widget"
         | "sip_trunk"
         | "twilio"

@@ -5,6 +5,8 @@ import type * as ElevenLabs from "../index";
 export interface BuiltInToolsWorkflowOverrideOutput {
     /** The transfer to agent tool */
     transferToAgent?: ElevenLabs.SystemToolConfigOutput;
+    /** The update state tool */
+    updateState?: ElevenLabs.SystemToolConfigOutput;
     /** The end call tool */
     endCall?: ElevenLabs.SystemToolConfigOutput;
     /** The language detection tool */
