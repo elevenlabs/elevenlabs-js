@@ -12,6 +12,8 @@ const GCE_METADATA_HOST_ENV = "GCE_METADATA_HOST";
 const GCE_METADATA_DEFAULT_HOST = "metadata.google.internal";
 const AZURE_IMDS_ENV = "AZURE_POD_IDENTITY_AUTHORITY_HOST";
 const AZURE_IMDS_DEFAULT = "http://169.254.169.254";
+/** Set by Azure App Service, Functions and Container Apps, whose managed identity endpoint is not VM IMDS. */
+const AZURE_APP_IDENTITY_ENV = "IDENTITY_ENDPOINT";
 
 /** Produces one source ID token per call. Subclasses implement `fetchRaw`. */
 export abstract class TokenSource {
@@ -290,6 +292,12 @@ export class AzureSource extends TokenSource {
     }
 
     protected async fetchRaw(): Promise<string> {
+        // App Service, Functions and Container Apps have no VM IMDS: without this, the fetch would time out.
+        if (env(AZURE_IMDS_ENV) === undefined && env(AZURE_APP_IDENTITY_ENV) !== undefined) {
+            throw sourceUnavailable(
+                `${AZURE_APP_IDENTITY_ENV} is set: App Service, Functions and Container Apps are not supported by the azure source; use a callback source`,
+            );
+        }
         const base = (env(AZURE_IMDS_ENV) ?? AZURE_IMDS_DEFAULT).replace(/\/+$/, "");
         let url: URL;
         try {

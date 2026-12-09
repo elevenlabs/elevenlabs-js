@@ -31,6 +31,7 @@ export class AwsSource extends TokenSource {
     }
 
     protected async fetchRaw(): Promise<string> {
+        rejectIrsa();
         const imds = new Imds();
         const region = env("AWS_REGION") ?? env("AWS_DEFAULT_REGION") ?? (await imds.get("meta-data/placement/region"));
         const credentials = await getCredentials(imds);
@@ -116,6 +117,22 @@ async function getCredentials(imds: Imds): Promise<Credentials> {
     const roles = await imds.get("meta-data/iam/security-credentials/");
     const role = roles.split(/\r?\n/)[0] ?? "";
     return parseCredentials(await imds.get(`meta-data/iam/security-credentials/${role}`), "IMDS credentials");
+}
+
+/**
+ * On an IRSA pod with no other credentials, IMDS would sign as the node role, which every pod on the node
+ * shares; fail instead of quietly using a different identity.
+ */
+function rejectIrsa(): void {
+    const hasOtherCredentials =
+        (env("AWS_ACCESS_KEY_ID") !== undefined && env("AWS_SECRET_ACCESS_KEY") !== undefined) ||
+        env("AWS_CONTAINER_CREDENTIALS_FULL_URI") !== undefined ||
+        env("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI") !== undefined;
+    if (env("AWS_WEB_IDENTITY_TOKEN_FILE") !== undefined && !hasOtherCredentials) {
+        throw sourceUnavailable(
+            "AWS_WEB_IDENTITY_TOKEN_FILE is set: IRSA is not supported by the aws source; use a file source on that token file",
+        );
+    }
 }
 
 /**

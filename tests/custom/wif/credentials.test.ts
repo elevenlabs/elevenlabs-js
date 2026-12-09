@@ -30,6 +30,9 @@ const ENV_NAMES = [
     "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
     "AWS_CONTAINER_AUTHORIZATION_TOKEN",
     "AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE",
+    "AWS_WEB_IDENTITY_TOKEN_FILE",
+    "AZURE_POD_IDENTITY_AUTHORITY_HOST",
+    "IDENTITY_ENDPOINT",
 ];
 
 function config(overrides: Record<string, unknown> = {}, source: Record<string, unknown> = { type: "gcp" }) {
@@ -221,6 +224,64 @@ describe("AWS container credentials", () => {
             globalThis.fetch = realFetch;
         }
         expect(calls).toEqual([]);
+    });
+});
+
+describe("platforms the cloud sources do not cover", () => {
+    /** Runs `source.fetch()` with a global fetch that records every URL and answers HTTP 500. */
+    async function fetchFailure(source: TokenSource): Promise<{ error: ElevenLabsWifError; calls: string[] }> {
+        const calls: string[] = [];
+        const realFetch = globalThis.fetch;
+        globalThis.fetch = (async (input: RequestInfo | URL) => {
+            calls.push(String(input));
+            return new Response("{}", { status: 500 });
+        }) as typeof fetch;
+        try {
+            await source.fetch();
+        } catch (e) {
+            return { error: e as ElevenLabsWifError, calls };
+        } finally {
+            globalThis.fetch = realFetch;
+        }
+        throw new Error("expected the fetch to fail");
+    }
+
+    it("fails at once on an IRSA pod instead of signing as the node role", async () => {
+        Object.assign(process.env, { AWS_REGION: "us-east-1", AWS_WEB_IDENTITY_TOKEN_FILE: "/var/run/token" });
+        const { error, calls } = await fetchFailure(new AwsSource(POOL));
+        expect(error.category).toBe("source_token_unavailable");
+        expect(error.message).toContain("IRSA is not supported by the aws source; use a file source");
+        expect(calls).toEqual([]);
+    });
+
+    it("still uses explicit credentials next to an IRSA token file", async () => {
+        Object.assign(process.env, {
+            AWS_REGION: "us-east-1",
+            AWS_WEB_IDENTITY_TOKEN_FILE: "/var/run/token",
+            AWS_ACCESS_KEY_ID: "AKIDEXAMPLE",
+            AWS_SECRET_ACCESS_KEY: "secret",
+        });
+        const { error, calls } = await fetchFailure(new AwsSource(POOL));
+        expect(error.message).not.toContain("IRSA");
+        expect(calls).toEqual(["https://sts.us-east-1.amazonaws.com/"]);
+    });
+
+    it("fails at once on App Service, Functions and Container Apps", async () => {
+        process.env.IDENTITY_ENDPOINT = "http://localhost:42356/msi/token";
+        const { error, calls } = await fetchFailure(new AzureSource(POOL));
+        expect(error.category).toBe("source_token_unavailable");
+        expect(error.message).toContain("not supported by the azure source; use a callback source");
+        expect(calls).toEqual([]);
+    });
+
+    it("still calls an explicitly configured IMDS host", async () => {
+        Object.assign(process.env, {
+            IDENTITY_ENDPOINT: "http://localhost:42356/msi/token",
+            AZURE_POD_IDENTITY_AUTHORITY_HOST: "http://127.0.0.1:9",
+        });
+        const { calls } = await fetchFailure(new AzureSource(POOL));
+        expect(calls).toHaveLength(1);
+        expect(calls[0]).toMatch(/^http:\/\/127\.0\.0\.1:9\/metadata\/identity\/oauth2\/token/);
     });
 });
 
