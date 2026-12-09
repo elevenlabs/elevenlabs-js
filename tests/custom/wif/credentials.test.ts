@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { AudioFormat, ElevenLabsClient } from "../../../src/wrapper";
+import { AudioFormat, ElevenLabsClient, RealtimeEvents } from "../../../src/wrapper";
 import { ElevenLabsWifError, TokenSource, WorkloadIdentityCredentials } from "../../../src/wrapper/wif";
 import { AwsSource, containerRelativeUrl } from "../../../src/wrapper/wif/aws";
 import {
@@ -591,5 +591,76 @@ describe("credential precedence", () => {
         await client.fetch("/v1/user");
         expect(requests[2]?.url).toBe("http://127.0.0.1:9/v1/user");
         expect(requests[2]?.headers.get("authorization")).toBe("Bearer wif_access_token");
+    });
+});
+
+describe("realtime auth_error under WIF", () => {
+    /** A realtime endpoint on loopback that answers every handshake with `firstMessage`, then closes. */
+    async function realtimeServer(firstMessage: Record<string, unknown>) {
+        const { WebSocketServer } = await import("ws");
+        const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
+        await new Promise<void>((resolve) => server.once("listening", () => resolve()));
+        server.on("connection", (socket) => {
+            socket.send(JSON.stringify(firstMessage));
+            socket.close();
+        });
+        const { port } = server.address() as { port: number };
+        return { baseUrl: `http://127.0.0.1:${port}`, close: () => new Promise((r) => server.close(r)) };
+    }
+
+    async function connectUntilClosed(client: ElevenLabsClient): Promise<string[]> {
+        const connection = await client.speechToText.realtime.connect({
+            modelId: "scribe_v2_realtime",
+            audioFormat: AudioFormat.PCM_16000,
+            sampleRate: 16000,
+        });
+        const seen: string[] = [];
+        await new Promise<void>((resolve) => {
+            connection.on(RealtimeEvents.AUTH_ERROR, () => seen.push("auth_error"));
+            connection.on(RealtimeEvents.ERROR, () => undefined);
+            connection.on(RealtimeEvents.CLOSE, () => resolve());
+        });
+        return seen;
+    }
+
+    function exchanges(requests: Array<{ url: string }>): number {
+        return requests.filter((r) => r.url.endsWith("/v1/oidc/token")).length;
+    }
+
+    it("drops the rejected token, so the next connect exchanges a fresh one", async () => {
+        const server = await realtimeServer({ message_type: "auth_error", error: "You must be authenticated." });
+        try {
+            const { requests, transport } = recordingFetch();
+            const client = new ElevenLabsClient({
+                baseUrl: server.baseUrl,
+                fetch: transport,
+                credentials: wifCredentials(),
+            });
+
+            expect(await connectUntilClosed(client)).toEqual(["auth_error"]);
+            expect(exchanges(requests)).toBe(1);
+            await connectUntilClosed(client);
+            expect(exchanges(requests)).toBe(2);
+        } finally {
+            await server.close();
+        }
+    });
+
+    it("keeps the token when the session is not rejected", async () => {
+        const server = await realtimeServer({ message_type: "session_started", session_id: "s", config: {} });
+        try {
+            const { requests, transport } = recordingFetch();
+            const client = new ElevenLabsClient({
+                baseUrl: server.baseUrl,
+                fetch: transport,
+                credentials: wifCredentials(),
+            });
+
+            await connectUntilClosed(client);
+            await connectUntilClosed(client);
+            expect(exchanges(requests)).toBe(1);
+        } finally {
+            await server.close();
+        }
     });
 });

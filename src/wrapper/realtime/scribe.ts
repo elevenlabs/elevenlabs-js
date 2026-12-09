@@ -1,6 +1,6 @@
 import type { SpeechToTextClient } from "../../api/resources/speechToText/client/Client";
 import WebSocket from "ws";
-import { RealtimeConnection } from "./connection";
+import { RealtimeConnection, RealtimeEvents } from "./connection";
 import * as core from "../../core";
 import * as environments from "../../environments";
 import { getWifAuth } from "../wif/auth";
@@ -409,7 +409,13 @@ export class ScribeRealtime {
             }
             // Build the URI once and check that same URI before it gets the token.
             const uri = await this.buildWebSocketUri(options);
-            return this.open(options, await wif.headers(uri), uri);
+            const headers = await wif.headers(uri);
+            const connection = await this.open(options, headers, uri);
+            // The server accepts first and rejects in-band, so no handshake 401 is ever seen; without
+            // this, every reconnect would reuse the rejected token until it expires.
+            const token = headers.Authorization.slice("Bearer ".length);
+            connection.on(RealtimeEvents.AUTH_ERROR, () => wif.manager.invalidate(token));
+            return connection;
         }
 
         let apiKey = usingToken ? undefined : this.options.apiKey;
