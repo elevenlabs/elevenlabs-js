@@ -5,6 +5,8 @@ import { requireHttpsOrLoopback } from "./urls";
 
 export const MAX_SOURCE_TOKEN_BYTES: number = 16 * 1024;
 export const SOURCE_TIMEOUT_MS = 5000;
+/** How long a callback or custom source may take before the attempt counts as failed. */
+export const SOURCE_FETCH_TIMEOUT_MS = 10_000;
 
 const GCE_METADATA_HOST_ENV = "GCE_METADATA_HOST";
 const GCE_METADATA_DEFAULT_HOST = "metadata.google.internal";
@@ -13,10 +15,13 @@ const AZURE_IMDS_DEFAULT = "http://169.254.169.254";
 
 /** Produces one source ID token per call. Subclasses implement `fetchRaw`. */
 export abstract class TokenSource {
+    /** Bounds `fetchRaw`, so a source that never settles cannot hold up every later refresh; undefined for none. */
+    protected readonly fetchTimeoutMs: number | undefined = SOURCE_FETCH_TIMEOUT_MS;
+
     public async fetch(): Promise<string> {
         let raw: string;
         try {
-            raw = await this.fetchRaw();
+            raw = await this.fetchRawWithin(this.fetchTimeoutMs);
         } catch (e) {
             if (e instanceof ElevenLabsWifError) {
                 throw e;
@@ -26,7 +31,30 @@ export abstract class TokenSource {
         return checkJws(this.describe(), raw);
     }
 
-    protected abstract fetchRaw(): Promise<string>;
+    /** `signal` aborts once the source has run out of time; the result is no longer awaited then. */
+    protected abstract fetchRaw(signal?: AbortSignal): Promise<string>;
+
+    private fetchRawWithin(timeoutMs: number | undefined): Promise<string> {
+        if (timeoutMs === undefined) {
+            return this.fetchRaw();
+        }
+        const signal = AbortSignal.timeout(timeoutMs);
+        return new Promise<string>((resolve, reject) => {
+            const onTimeout = () =>
+                reject(sourceUnavailable(`${this.describe()} did not answer within ${timeoutMs / 1000} s`));
+            signal.addEventListener("abort", onTimeout, { once: true });
+            this.fetchRaw(signal).then(
+                (value) => {
+                    signal.removeEventListener("abort", onTimeout);
+                    resolve(value);
+                },
+                (error: unknown) => {
+                    signal.removeEventListener("abort", onTimeout);
+                    reject(error);
+                },
+            );
+        });
+    }
 
     public abstract describe(): string;
 }
@@ -166,7 +194,7 @@ export class EnvSource extends TokenSource {
 }
 
 export class CallbackSource extends TokenSource {
-    constructor(private readonly callback: () => string | Promise<string>) {
+    constructor(private readonly callback: (signal?: AbortSignal) => string | Promise<string>) {
         super();
     }
 
@@ -174,10 +202,10 @@ export class CallbackSource extends TokenSource {
         return "callback source";
     }
 
-    protected async fetchRaw(): Promise<string> {
+    protected async fetchRaw(signal?: AbortSignal): Promise<string> {
         let value: unknown;
         try {
-            value = await this.callback();
+            value = await this.callback(signal);
         } catch (e) {
             throw sourceUnavailable(`callback raised ${(e as { name?: string } | undefined)?.name ?? "an error"}`);
         }

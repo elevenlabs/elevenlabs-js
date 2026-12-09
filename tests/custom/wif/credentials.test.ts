@@ -3,7 +3,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { AudioFormat, ElevenLabsClient } from "../../../src/wrapper";
-import { ElevenLabsWifError, type TokenSource, WorkloadIdentityCredentials } from "../../../src/wrapper/wif";
+import { ElevenLabsWifError, TokenSource, WorkloadIdentityCredentials } from "../../../src/wrapper/wif";
 import { AwsSource, containerRelativeUrl } from "../../../src/wrapper/wif/aws";
 import {
     AzureSource,
@@ -369,6 +369,77 @@ describe("aborting a token wait", () => {
             "https://api.example.test/v1/user",
         ]);
         expect(requests[1]?.headers.get("authorization")).toBe("Bearer wif_access_token");
+    });
+});
+
+describe("a source that never answers", () => {
+    /** Hangs on its first `hangs` calls, then answers; records the signal each call got. */
+    class StuckSource extends TokenSource {
+        protected override readonly fetchTimeoutMs = 20;
+        public readonly signals: Array<AbortSignal | undefined> = [];
+
+        constructor(private hangs: number) {
+            super();
+        }
+
+        public describe(): string {
+            return "stuck source";
+        }
+
+        protected async fetchRaw(signal?: AbortSignal): Promise<string> {
+            this.signals.push(signal);
+            if (this.hangs > 0) {
+                this.hangs -= 1;
+                return new Promise<string>(() => undefined);
+            }
+            return JWS;
+        }
+    }
+
+    it("fails the attempt at its deadline, so the retry can succeed", async () => {
+        const { requests, transport } = recordingFetch();
+        const source = new StuckSource(1);
+        const credentials = new WorkloadIdentityCredentials({ pool: POOL, resource: RESOURCE, tokenSource: source });
+        const client = new ElevenLabsClient({ baseUrl: "https://api.example.test", fetch: transport, credentials });
+
+        const response = await client.fetch("/v1/user");
+
+        expect(response.status).toBe(200);
+        expect(source.signals).toHaveLength(2);
+        expect(source.signals[0]?.aborted).toBe(true);
+        expect(requests.map((r) => r.url)).toEqual([
+            "https://api.example.test/v1/oidc/token",
+            "https://api.example.test/v1/user",
+        ]);
+    });
+
+    it("does not wedge later requests once its retries run out", async () => {
+        const { transport } = recordingFetch();
+        const source = new StuckSource(3);
+        const credentials = new WorkloadIdentityCredentials({ pool: POOL, resource: RESOURCE, tokenSource: source });
+        const client = new ElevenLabsClient({ baseUrl: "https://api.example.test", fetch: transport, credentials });
+
+        await expect(client.fetch("/v1/user")).rejects.toMatchObject({
+            category: "source_token_unavailable",
+            message: expect.stringContaining("stuck source did not answer within 0.02 s"),
+        });
+        expect((await client.fetch("/v1/user")).status).toBe(200);
+    });
+
+    it("hands a callback the signal that aborts at its deadline", async () => {
+        let received: AbortSignal | undefined;
+        const credentials = new WorkloadIdentityCredentials({
+            pool: POOL,
+            resource: RESOURCE,
+            tokenSource: (signal) => {
+                received = signal;
+                return JWS;
+            },
+        });
+
+        expect(await credentials.tokenSource.fetch()).toBe(JWS);
+        expect(received).toBeInstanceOf(AbortSignal);
+        expect(received?.aborted).toBe(false);
     });
 });
 

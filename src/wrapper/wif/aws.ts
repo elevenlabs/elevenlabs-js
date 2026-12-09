@@ -19,6 +19,9 @@ interface Credentials {
 }
 
 export class AwsSource extends TokenSource {
+    /** Several requests in a row, each with the source timeout; one deadline over all of them could cut a slow but healthy fetch. */
+    protected override readonly fetchTimeoutMs = undefined;
+
     constructor(public readonly audience: string) {
         super();
     }

@@ -34,8 +34,11 @@ export declare namespace WorkloadIdentityCredentials {
         pool: string;
         /** The API key URN to exchange for, `urn:elevenlabs-xi:api_key:…`. */
         resource: string;
-        /** Where each source ID token comes from: a source, or a function returning a fresh token per call. */
-        tokenSource: TokenSource | (() => string | Promise<string>);
+        /**
+         * Where each source ID token comes from: a source, or a function returning a fresh token per call. A
+         * function gets 10 s per call; its `signal` aborts then, and the attempt counts as failed.
+         */
+        tokenSource: TokenSource | ((signal?: AbortSignal) => string | Promise<string>);
         /** Space-separated scopes to narrow the token to; all of the key's permissions when left out. */
         scope?: string;
     }
