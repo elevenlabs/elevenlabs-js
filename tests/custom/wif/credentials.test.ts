@@ -833,3 +833,33 @@ describe("source failures no retry can fix", () => {
         expect(Date.now() - started).toBeLessThan(400);
     });
 });
+
+describe("the exchange response", () => {
+    it("accepts a 200 without scope", async () => {
+        const urls: string[] = [];
+        const transport: typeof fetch = async (input) => {
+            const url = String(input);
+            urls.push(url);
+            if (url.endsWith("/v1/oidc/token")) {
+                return new Response(
+                    JSON.stringify({
+                        access_token: "wif_access_token",
+                        expires_in: 3600,
+                        issued_token_type: "urn:ietf:params:oauth:token-type:access_token",
+                        token_type: "Bearer",
+                    }),
+                    { status: 200 },
+                );
+            }
+            return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
+        };
+        const client = new ElevenLabsClient({
+            baseUrl: "https://api.example.test",
+            fetch: transport,
+            credentials: wifCredentials(),
+        });
+
+        expect((await client.fetch("/v1/user")).status).toBe(200);
+        expect(urls).toEqual(["https://api.example.test/v1/oidc/token", "https://api.example.test/v1/user"]);
+    });
+});

@@ -166,13 +166,19 @@ function parseSuccess(body: string, sentAt: number): ExchangeResult {
     if (typeof expiresIn !== "number" || !Number.isFinite(expiresIn) || expiresIn <= 0) {
         throw malformed();
     }
-    if (typeof v.issued_token_type !== "string" || typeof v.token_type !== "string" || !("scope" in v)) {
+    if (typeof v.issued_token_type !== "string" || typeof v.token_type !== "string") {
         throw malformed();
     }
     return {
         accessToken: token,
         expiresIn,
-        scope: typeof v.scope === "string" ? v.scope : JSON.stringify(v.scope),
+        // Optional in RFC 8693 when it matches the request, and only logged.
+        scope:
+            v.scope === undefined || v.scope === null
+                ? ""
+                : typeof v.scope === "string"
+                  ? v.scope
+                  : JSON.stringify(v.scope),
         sentAt,
     };
 }
