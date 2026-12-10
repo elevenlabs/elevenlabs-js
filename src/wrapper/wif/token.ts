@@ -16,7 +16,13 @@ export class TokenManager {
     constructor(
         private readonly exchanger: Exchanger,
         private readonly logger: Logger,
-    ) {}
+    ) {
+        if (clock.testClockActive()) {
+            logger.warn(
+                `ElevenLabs WIF test clock active: token expiry follows ${clock.TEST_CLOCK_ENV}, not real time`,
+            );
+        }
+    }
 
     /** `signal` ends only this caller's wait; the shared refresh carries on for the others. */
     public async getToken(signal?: AbortSignal): Promise<string> {

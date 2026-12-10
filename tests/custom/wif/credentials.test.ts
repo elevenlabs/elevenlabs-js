@@ -863,3 +863,31 @@ describe("the exchange response", () => {
         expect(urls).toEqual(["https://api.example.test/v1/oidc/token", "https://api.example.test/v1/user"]);
     });
 });
+
+describe("the test clock warning", () => {
+    it("goes through the client's logger, never the console", () => {
+        fs.writeFileSync(path.join(dir, "clock"), "1000");
+        process.env.ELEVENLABS_TEST_CLOCK_PATH = path.join(dir, "clock");
+        const warned: string[] = [];
+        const consoleWarn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+        try {
+            const ignore = () => undefined;
+            new ElevenLabsClient({
+                baseUrl: "https://api.example.test",
+                credentials: wifCredentials(),
+                logging: {
+                    level: "warn",
+                    silent: false,
+                    logger: { debug: ignore, info: ignore, warn: (m: string) => warned.push(m), error: ignore },
+                },
+            });
+            new ElevenLabsClient({ baseUrl: "https://api.example.test", credentials: wifCredentials() });
+            expect(warned).toEqual([
+                "ElevenLabs WIF test clock active: token expiry follows ELEVENLABS_TEST_CLOCK_PATH, not real time",
+            ]);
+            expect(consoleWarn).not.toHaveBeenCalled();
+        } finally {
+            consoleWarn.mockRestore();
+        }
+    });
+});

@@ -4,7 +4,10 @@ import { configInvalid } from "./errors";
 
 export const TEST_CLOCK_ENV = "ELEVENLABS_TEST_CLOCK_PATH";
 
-let warned = false;
+/** Whether token expiry follows the test clock file instead of real time; callers warn through their logger. */
+export function testClockActive(): boolean {
+    return env(TEST_CLOCK_ENV) !== undefined;
+}
 
 let last: { monotonic: number; wall: number; value: number } | undefined;
 
@@ -25,10 +28,6 @@ export function now(): number {
             last = { monotonic, wall, value: last.value + step };
         }
         return last.value;
-    }
-    if (!warned) {
-        warned = true;
-        console.warn("ElevenLabs WIF test clock active");
     }
     let text: string;
     try {
