@@ -6,6 +6,7 @@ import { AudioFormat, ElevenLabsClient, RealtimeEvents } from "../../../src/wrap
 import { ElevenLabsWifError, TokenSource, WorkloadIdentityCredentials } from "../../../src/wrapper/wif";
 import { AwsSource, containerRelativeUrl } from "../../../src/wrapper/wif/aws";
 import * as clock from "../../../src/wrapper/wif/clock";
+import { sourceMisconfigured, sourceUnavailable } from "../../../src/wrapper/wif/errors";
 import {
     AzureSource,
     checkJws,
@@ -776,5 +777,59 @@ describe("the WIF clock", () => {
         } finally {
             clocks.restore();
         }
+    });
+});
+
+describe("source failures no retry can fix", () => {
+    /** Fails its first `failures` calls with `error()`, then answers; counts its calls. */
+    class FailingSource extends TokenSource {
+        public calls = 0;
+
+        constructor(
+            private readonly failures: number,
+            private readonly error: () => Error,
+        ) {
+            super();
+        }
+
+        public describe(): string {
+            return "failing source";
+        }
+
+        protected async fetchRaw(): Promise<string> {
+            this.calls += 1;
+            if (this.calls <= this.failures) {
+                throw this.error();
+            }
+            return JWS;
+        }
+    }
+
+    function clientWith(source: TokenSource): ElevenLabsClient {
+        const { transport } = recordingFetch();
+        const credentials = new WorkloadIdentityCredentials({ pool: POOL, resource: RESOURCE, tokenSource: source });
+        return new ElevenLabsClient({ baseUrl: "https://api.example.test", fetch: transport, credentials });
+    }
+
+    it("fails at once, calling the source a single time", async () => {
+        const source = new FailingSource(Infinity, () => sourceMisconfigured("FOO is unset or empty"));
+        await expect(clientWith(source).fetch("/v1/user")).rejects.toMatchObject({
+            category: "source_token_unavailable",
+        });
+        expect(source.calls).toBe(1);
+    });
+
+    it("still retries a source failure that may pass", async () => {
+        const source = new FailingSource(2, () => sourceUnavailable("file source /run/token: ENOENT"));
+        expect((await clientWith(source).fetch("/v1/user")).status).toBe(200);
+        expect(source.calls).toBe(3);
+    });
+
+    it("does not wait out the retries for an unset env var", async () => {
+        const started = Date.now();
+        await expect(clientWith(new EnvSource("WIF_TEST_TOKEN")).fetch("/v1/user")).rejects.toMatchObject({
+            category: "source_token_unavailable",
+        });
+        expect(Date.now() - started).toBeLessThan(400);
     });
 });

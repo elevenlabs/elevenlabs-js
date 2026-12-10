@@ -1,6 +1,6 @@
 import * as fs from "fs";
 import { env } from "./env";
-import { describeHttpError, ElevenLabsWifError, sourceUnavailable } from "./errors";
+import { describeHttpError, ElevenLabsWifError, sourceMisconfigured, sourceUnavailable } from "./errors";
 import { requireHttpsOrLoopback } from "./urls";
 
 export const MAX_SOURCE_TOKEN_BYTES: number = 16 * 1024;
@@ -189,7 +189,7 @@ export class EnvSource extends TokenSource {
     protected async fetchRaw(): Promise<string> {
         const value = env(this.name);
         if (value === undefined) {
-            throw sourceUnavailable(`${this.name} is unset or empty`);
+            throw sourceMisconfigured(`${this.name} is unset or empty`);
         }
         return value;
     }
@@ -235,13 +235,13 @@ export class GitHubActionsSource extends TokenSource {
                 url === undefined ? "ACTIONS_ID_TOKEN_REQUEST_URL" : undefined,
                 token === undefined ? "ACTIONS_ID_TOKEN_REQUEST_TOKEN" : undefined,
             ].filter((n) => n !== undefined);
-            throw sourceUnavailable(`${missing.join(" and ")} not set`);
+            throw sourceMisconfigured(`${missing.join(" and ")} not set`);
         }
         // The request token is a bearer credential: never sent over plain http off loopback.
         try {
             requireHttpsOrLoopback(url, "ACTIONS_ID_TOKEN_REQUEST_URL");
         } catch {
-            throw sourceUnavailable("ACTIONS_ID_TOKEN_REQUEST_URL must be https (plain http only on loopback)");
+            throw sourceMisconfigured("ACTIONS_ID_TOKEN_REQUEST_URL must be https (plain http only on loopback)");
         }
         const target = new URL(url);
         target.searchParams.append("audience", this.audience);
@@ -271,7 +271,7 @@ export class GcpSource extends TokenSource {
         try {
             url = new URL(`http://${host}/computeMetadata/v1/instance/service-accounts/default/identity`);
         } catch {
-            throw sourceUnavailable(`${GCE_METADATA_HOST_ENV} is not a host`);
+            throw sourceMisconfigured(`${GCE_METADATA_HOST_ENV} is not a host`);
         }
         url.searchParams.append("audience", this.audience);
         url.searchParams.append("format", "full");
@@ -294,7 +294,7 @@ export class AzureSource extends TokenSource {
     protected async fetchRaw(): Promise<string> {
         // App Service, Functions and Container Apps have no VM IMDS: without this, the fetch would time out.
         if (env(AZURE_IMDS_ENV) === undefined && env(AZURE_APP_IDENTITY_ENV) !== undefined) {
-            throw sourceUnavailable(
+            throw sourceMisconfigured(
                 `${AZURE_APP_IDENTITY_ENV} is set: App Service, Functions and Container Apps are not supported by the azure source; use a callback source`,
             );
         }
@@ -303,7 +303,7 @@ export class AzureSource extends TokenSource {
         try {
             url = new URL(`${base}/metadata/identity/oauth2/token`);
         } catch {
-            throw sourceUnavailable(`${AZURE_IMDS_ENV} is not a URL`);
+            throw sourceMisconfigured(`${AZURE_IMDS_ENV} is not a URL`);
         }
         url.searchParams.append("api-version", "2018-02-01");
         url.searchParams.append("resource", this.audience);

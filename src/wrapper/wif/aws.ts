@@ -3,7 +3,7 @@
 import { createHash, createHmac } from "crypto";
 import * as fs from "fs";
 import { env } from "./env";
-import { sourceUnavailable } from "./errors";
+import { sourceMisconfigured, sourceUnavailable } from "./errors";
 import { MAX_SOURCE_TOKEN_BYTES, request, TokenSource } from "./sources";
 import { isLoopback, requireHttpsOrLoopback } from "./urls";
 
@@ -39,7 +39,7 @@ export class AwsSource extends TokenSource {
         try {
             requireHttpsOrLoopback(endpoint, "AWS_ENDPOINT_URL_STS");
         } catch {
-            throw sourceUnavailable("AWS_ENDPOINT_URL_STS must be https (plain http only on loopback)");
+            throw sourceMisconfigured("AWS_ENDPOINT_URL_STS must be https (plain http only on loopback)");
         }
         const url = new URL(endpoint);
         const body = new URLSearchParams({
@@ -129,7 +129,7 @@ function rejectIrsa(): void {
         env("AWS_CONTAINER_CREDENTIALS_FULL_URI") !== undefined ||
         env("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI") !== undefined;
     if (env("AWS_WEB_IDENTITY_TOKEN_FILE") !== undefined && !hasOtherCredentials) {
-        throw sourceUnavailable(
+        throw sourceMisconfigured(
             "AWS_WEB_IDENTITY_TOKEN_FILE is set: IRSA is not supported by the aws source; use a file source on that token file",
         );
     }
@@ -150,7 +150,7 @@ export function requireContainerUri(uri: string): void {
         ok = false;
     }
     if (!ok) {
-        throw sourceUnavailable(
+        throw sourceMisconfigured(
             "AWS_CONTAINER_CREDENTIALS_FULL_URI must be https, loopback, or an ECS or EKS container address",
         );
     }
@@ -158,7 +158,7 @@ export function requireContainerUri(uri: string): void {
 
 /** The ECS agent URL for a relative URI, which must be a path: anything else could move the host. */
 export function containerRelativeUrl(relative: string): string {
-    const fail = () => sourceUnavailable("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI must be a path starting with /");
+    const fail = () => sourceMisconfigured("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI must be a path starting with /");
     if (!relative.startsWith("/")) {
         throw fail();
     }

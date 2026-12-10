@@ -43,6 +43,20 @@ export function sourceUnavailable(cause: string): ElevenLabsWifError {
     return categorized(WifErrorCategory.SourceTokenUnavailable, cause);
 }
 
+const permanent = new WeakSet<ElevenLabsWifError>();
+
+/** A source_token_unavailable that no retry can fix, such as an unset variable or a refused URL. */
+export function sourceMisconfigured(cause: string): ElevenLabsWifError {
+    const error = sourceUnavailable(cause);
+    permanent.add(error);
+    return error;
+}
+
+/** Whether retrying the attempt that raised `error` is pointless. */
+export function isPermanent(error: ElevenLabsWifError): boolean {
+    return permanent.has(error);
+}
+
 export function exchangeUnavailable(cause: string): ElevenLabsWifError {
     return categorized(WifErrorCategory.ExchangeUnavailable, cause);
 }

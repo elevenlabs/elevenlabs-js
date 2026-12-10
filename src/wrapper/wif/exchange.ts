@@ -1,6 +1,6 @@
 import { SDK_VERSION } from "../../version";
 import * as clock from "./clock";
-import { describeHttpError, ElevenLabsWifError, exchangeUnavailable, WifErrorCategory } from "./errors";
+import { describeHttpError, ElevenLabsWifError, exchangeUnavailable, isPermanent, WifErrorCategory } from "./errors";
 import type { TokenSource } from "./sources";
 import { requireHttpsOrLoopback } from "./urls";
 
@@ -84,7 +84,7 @@ export class Exchanger {
         try {
             subjectToken = await this.options.source.fetch();
         } catch (e) {
-            if (e instanceof ElevenLabsWifError) {
+            if (e instanceof ElevenLabsWifError && !isPermanent(e)) {
                 return { kind: "transient", error: e };
             }
             throw e;
