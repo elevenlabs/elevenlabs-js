@@ -673,6 +673,16 @@ export class RealtimeConnection {
     }
 
     /**
+     * @internal
+     * Whether the WebSocket is open, so audio and commits can still be sent.
+     * Used by ScribeRealtime's URL streaming, whose ffmpeg output can arrive
+     * after the connection has been closed.
+     */
+    public isOpen(): boolean {
+        return this.websocket !== null && this.websocket.readyState === WebSocket.OPEN;
+    }
+
+    /**
      * Attaches an event listener for the specified event.
      *
      * @param event - The event to listen for (use RealtimeEvents enum)
