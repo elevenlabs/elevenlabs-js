@@ -1285,6 +1285,27 @@ export class RealtimeConnection {
     }
 
     /**
+     * @internal
+     * Whether audio and commits can still be sent: the WebSocket is open, or the
+     * session is reconnecting and send() holds them for the resumed socket.
+     * Used by ScribeRealtime's URL streaming, whose ffmpeg output can arrive
+     * after the connection has been closed.
+     */
+    public isOpen(): boolean {
+        if (this.closedByClient || this.closeEmitted) {
+            return false;
+        }
+        const state = this.websocket?.readyState;
+        if (state === WebSocket.OPEN) {
+            return true;
+        }
+        // Mirrors bufferForResume(): audio is held only for a resumable session
+        // that is not on its first, still-connecting socket.
+        const resume = this.resume;
+        return Boolean(resume?.buffer && resume.session && !(resume.phase === "live" && state === WebSocket.CONNECTING));
+    }
+
+    /**
      * Attaches an event listener for the specified event.
      *
      * @param event - The event to listen for (use RealtimeEvents enum)
