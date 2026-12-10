@@ -1,8 +1,9 @@
 import type { SpeechToTextClient } from "../../api/resources/speechToText/client/Client";
 import WebSocket from "ws";
-import { RealtimeConnection } from "./connection";
+import { RealtimeConnection, RealtimeEvents } from "./connection";
 import * as core from "../../core";
 import * as environments from "../../environments";
+import { getWifAuth } from "../wif/auth";
 
 export enum AudioFormat {
     PCM_8000 = "pcm_8000",
@@ -400,6 +401,23 @@ export class ScribeRealtime {
         // alongside one.
         const usingToken = options.token !== undefined;
 
+        // Workload identity federation: the handshake carries the WIF bearer token instead of an API key.
+        const wif = usingToken ? undefined : getWifAuth(this.options);
+        if (wif !== undefined) {
+            if (!options.modelId) {
+                throw new Error("modelId is required");
+            }
+            // Build the URI once and check that same URI before it gets the token.
+            const uri = await this.buildWebSocketUri(options);
+            const headers = await wif.headers(uri);
+            const connection = await this.open(options, headers, uri);
+            // The server accepts first and rejects in-band, so no handshake 401 is ever seen; without
+            // this, every reconnect would reuse the rejected token until it expires.
+            const token = headers.Authorization.slice("Bearer ".length);
+            connection.on(RealtimeEvents.AUTH_ERROR, () => wif.manager.invalidate(token));
+            return connection;
+        }
+
         let apiKey = usingToken ? undefined : this.options.apiKey;
         if (!apiKey && !usingToken) {
             throw new Error("API key is required");
@@ -421,17 +439,23 @@ export class ScribeRealtime {
             throw new Error("modelId is required");
         }
 
+        return this.open(options, apiKey ? { "xi-api-key": apiKey as string } : {});
+    }
+
+    private async open(
+        options: AudioOptions | UrlOptions,
+        headers: Record<string, string>,
+        prebuiltUri?: string,
+    ): Promise<RealtimeConnection> {
         // Create connection object first so users can attach event listeners before messages arrive
         const sampleRate = "url" in options ? 16000 : options.sampleRate;
         const connection = new RealtimeConnection(sampleRate);
 
         // Build WebSocket URI with query parameters
-        const uri = await this.buildWebSocketUri(options);
+        const uri = prebuiltUri ?? (await this.buildWebSocketUri(options));
 
         return new Promise((resolve) => {
-            const websocket = new WebSocket(uri, {
-                headers: apiKey ? { "xi-api-key": apiKey as string } : {},
-            });
+            const websocket = new WebSocket(uri, { headers });
 
             // Attach websocket to connection immediately so error handlers are registered
             // This ensures errors during handshake (like 403) are properly emitted via event emitter
