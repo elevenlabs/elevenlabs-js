@@ -402,7 +402,7 @@ describe("aborting a token wait", () => {
         const { credentials } = gatedCredentials();
         const client = new ElevenLabsClient({ baseUrl: "https://api.example.test", fetch: transport, credentials });
         const controller = new AbortController();
-        const pending = client.user.get({ abortSignal: controller.signal, maxRetries: 0 });
+        const pending = client.user.get({}, { abortSignal: controller.signal, maxRetries: 0 });
         setTimeout(() => controller.abort(), 20);
         await expect(pending).rejects.toThrow("The user aborted a request");
     });
@@ -411,7 +411,9 @@ describe("aborting a token wait", () => {
         const { transport } = recordingFetch();
         const { credentials } = gatedCredentials();
         const client = new ElevenLabsClient({ baseUrl: "https://api.example.test", fetch: transport, credentials });
-        await expect(client.user.get({ timeoutInSeconds: 0.05, maxRetries: 0 })).rejects.toThrow("Timeout exceeded");
+        await expect(client.user.get({}, { timeoutInSeconds: 0.05, maxRetries: 0 })).rejects.toThrow(
+            "Timeout exceeded",
+        );
     });
 
     it("does not cancel the shared refresh for the other callers", async () => {

@@ -294,7 +294,7 @@ class Driver {
     /** The generated endpoint; its schema rejects the fake server's body, which still means HTTP succeeded. */
     private async callUser(client: ElevenLabsClient): Promise<Outcome> {
         try {
-            await client.user.get({ maxRetries: 0 });
+            await client.user.get({}, { maxRetries: 0 });
             return "ok";
         } catch (e) {
             return this.classify(e);
