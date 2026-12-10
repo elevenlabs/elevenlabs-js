@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { AudioFormat, ElevenLabsClient, RealtimeEvents } from "../../../src/wrapper";
 import { ElevenLabsWifError, TokenSource, WorkloadIdentityCredentials } from "../../../src/wrapper/wif";
 import { AwsSource, containerRelativeUrl } from "../../../src/wrapper/wif/aws";
+import * as clock from "../../../src/wrapper/wif/clock";
 import {
     AzureSource,
     checkJws,
@@ -722,6 +723,58 @@ describe("realtime auth_error under WIF", () => {
             expect(exchanges(requests)).toBe(1);
         } finally {
             await server.close();
+        }
+    });
+});
+
+describe("the WIF clock", () => {
+    /** Fakes both clocks from here on; `set` moves them independently, in seconds. */
+    function fakeClocks() {
+        const t = { monotonic: 1_000, wall: 1_700_000_000 };
+        const perf = jest.spyOn(performance, "now").mockImplementation(() => t.monotonic * 1000);
+        const date = jest.spyOn(Date, "now").mockImplementation(() => t.wall * 1000);
+        return {
+            advance: (monotonic: number, wall: number) => {
+                t.monotonic += monotonic;
+                t.wall += wall;
+            },
+            restore: () => {
+                perf.mockRestore();
+                date.mockRestore();
+            },
+        };
+    }
+
+    it("takes the larger step of the two clocks, and never goes back", () => {
+        const clocks = fakeClocks();
+        try {
+            const start = clock.now();
+            clocks.advance(1, 1);
+            expect(clock.now() - start).toBeCloseTo(1);
+            clocks.advance(0, 600); // suspended: only the wall clock moved
+            expect(clock.now() - start).toBeCloseTo(601);
+            clocks.advance(1, -3600); // wall clock set back
+            expect(clock.now() - start).toBeCloseTo(602);
+        } finally {
+            clocks.restore();
+        }
+    });
+
+    it("refreshes a token after the host was suspended past its expiry", async () => {
+        const clocks = fakeClocks();
+        try {
+            const { requests, transport } = recordingFetch();
+            const client = new ElevenLabsClient({
+                baseUrl: "https://api.example.test",
+                fetch: transport,
+                credentials: wifCredentials(),
+            });
+            await client.fetch("/v1/user");
+            clocks.advance(0, 3600);
+            await client.fetch("/v1/user");
+            expect(requests.filter((r) => r.url.endsWith("/v1/oidc/token"))).toHaveLength(2);
+        } finally {
+            clocks.restore();
         }
     });
 });
