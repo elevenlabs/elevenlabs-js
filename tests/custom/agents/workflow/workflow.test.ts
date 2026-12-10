@@ -589,4 +589,32 @@ describe("Workflow.fromJSON with toolsById", () => {
         expect(JSON.stringify(built)).toContain("tool_other");
         expect(JSON.stringify(built)).not.toContain('tool_1"');
     });
+
+    it("reports different tools with one name while both are used", () => {
+        const wf = new Workflow();
+        const a = wf.converse("a", "A", { toolIds: ["tool_a"] });
+        a.when("next")
+            .converse("b", "B", { toolIds: ["tool_b"] })
+            .when("done")
+            .end();
+        const loaded = Workflow.fromJSON(wf.toJSON(), {
+            toolsById: new Map([
+                ["tool_a", Tool.client("lookup", "First")],
+                ["tool_b", Tool.client("lookup", "Second")],
+            ]),
+        });
+        let error: unknown;
+        try {
+            loaded.toJSON({ toolIds: { lookup: "tool_9" } });
+        } catch (err) {
+            error = err;
+        }
+        expect(error).toBeInstanceOf(WorkflowValidationError);
+        expect((error as WorkflowValidationError).issues.map((issue) => issue.code)).toEqual(["duplicate_tool_name"]);
+
+        // Once only one of them is still used, the workflow builds.
+        loaded.remove("b");
+        const nodes = loaded.toJSON({ toolIds: { lookup: "tool_9" } }).nodes as Record<string, unknown>;
+        expect(nodes.a).toMatchObject({ additional_tool_ids: ["tool_9"] });
+    });
 });
