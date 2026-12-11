@@ -143,10 +143,10 @@ export class WorkflowGraph {
     /** `Tool` objects referenced by nodes, by placeholder. */
     readonly toolRefs: Map<string, Tool> = new Map();
     /**
-     * Loaded tool ids left as they were because a different tool already held their name's placeholder. An error
-     * only while the node still uses the id and the placeholder is in use.
+     * Loaded tool ids left as they were because a different tool already held their name's placeholder, with the
+     * tool each id stands for. An error only while the node still uses the id and the placeholder holds another tool.
      */
-    readonly toolClashes: { nodeId: string; placeholder: string; toolId: string }[] = [];
+    toolClashes: { nodeId: string; placeholder: string; toolId: string; tool: Tool }[] = [];
 
     /** Swaps `Tool` objects for placeholders, remembering each one. */
     refTools(nodeId: string, refs: ToolRef[]): string[] {
