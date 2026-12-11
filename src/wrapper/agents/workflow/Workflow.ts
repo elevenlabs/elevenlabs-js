@@ -7,7 +7,7 @@ import { layout } from "./layout";
 import { serializerKnowsNodeType } from "./nodeTypes";
 import { sortKeys } from "./util";
 import { reverseEdgeMerges, validate } from "./validate";
-import { type GraphEdge, type NodeModel, toolPlaceholder, WorkflowGraph } from "./WorkflowGraph";
+import { displayTool, type GraphEdge, type NodeModel, toolPlaceholder, WorkflowGraph } from "./WorkflowGraph";
 import { branch, type EdgeOrigin, type WhenOptions, WorkflowBranch, WorkflowChain, WorkflowNode } from "./WorkflowNode";
 
 export interface WorkflowOptions {
@@ -135,6 +135,8 @@ export class Workflow extends WorkflowChain {
             return this;
         }
         this._graph.nodes.delete(id);
+        // A new node that reuses the id starts without the removed node's clashes.
+        this._graph.toolClashes = this._graph.toolClashes.filter((clash) => clash.nodeId !== id);
         this._graph.edges = this._graph.edges.filter((edge) => edge.source !== id && edge.target !== id);
         return this;
     }
@@ -224,7 +226,7 @@ export class Workflow extends WorkflowChain {
      */
     build(options: BuildOptions = {}): ElevenLabs.AgentWorkflowRequestModel {
         const graph = this._graph;
-        const issues = [...validate(graph), ...unresolvedTools(graph, options.toolIds ?? {})];
+        const issues = [...validate(graph), ...toolClashes(graph), ...unresolvedTools(graph, options.toolIds ?? {})];
         const errors = issues.filter((issue) => issue.severity === "error");
         if (errors.length > 0) {
             throw new WorkflowValidationError(errors);
@@ -282,8 +284,18 @@ export class Workflow extends WorkflowChain {
             const tool = graph.toolRefs.get(toolId);
             return tool === undefined ? toolId : (options.toolIds?.[tool.name] as string);
         };
+        // A loaded id whose own tool has since taken the name's placeholder resolves like that tool, so one tool isn't
+        // sent under two ids. Only while a node uses the placeholder: toolRefs keeps tools that removed or edited
+        // nodes left behind.
+        const placeholdersUsed = new Set([...graph.nodes.values()].flatMap(nodeToolIds));
+        const sameTool = graph.toolClashes.filter(
+            (clash) => placeholdersUsed.has(clash.placeholder) && graph.toolRefs.get(clash.placeholder) === clash.tool,
+        );
         for (const [id, unresolved] of graph.nodes) {
-            const model = mapNodeToolIds(unresolved, resolve);
+            const model = mapNodeToolIds(unresolved, (toolId) => {
+                const clash = sameTool.find((c) => c.nodeId === id && c.toolId === toolId);
+                return (clash && options.toolIds?.[clash.tool.name]) ?? resolve(toolId);
+            });
             const order = edgeOrderOf(graph.loadedOrder.get(id) ?? [], outgoing.get(id) ?? []).map(
                 (edge) => idOf.get(edge) as string,
             );
@@ -361,6 +373,24 @@ function unresolvedTools(graph: WorkflowGraph, toolIds: Record<string, string>):
     return issues;
 }
 
+/** Loaded tools that share a name with a different tool, where the nodes involved still use both. */
+function toolClashes(graph: WorkflowGraph): WorkflowIssue[] {
+    const used = new Set([...graph.nodes.values()].flatMap(nodeToolIds));
+    return graph.toolClashes
+        .filter(({ nodeId, placeholder, toolId, tool }) => {
+            const node = graph.nodes.get(nodeId);
+            // The placeholder may since have been freed and taken by another tool; the clashing id's own tool is no clash.
+            const taken = used.has(placeholder) && graph.toolRefs.get(placeholder) !== tool;
+            return taken && node !== undefined && nodeToolIds(node).includes(toolId);
+        })
+        .map(({ nodeId, placeholder }) => ({
+            code: "duplicate_tool_name",
+            severity: "error",
+            message: `Node "${nodeId}" uses a different tool also named "${displayTool(placeholder)}"`,
+            nodeId,
+        }));
+}
+
 /** A loaded node's order for the edges it still has, then any others in edge-list order. */
 function edgeOrderOf(loaded: GraphEdge[], current: GraphEdge[]): GraphEdge[] {
     const kept = loaded.filter((edge) => current.includes(edge));
@@ -386,16 +416,26 @@ function assignEdgeIds(edges: GraphEdge[]): string[] {
 
 /** Swaps tool ids for the `Tool` objects they stand for. Ids missing from `byId` stay as they are. */
 function bindTools(graph: WorkflowGraph, byId: Map<string, Tool>): void {
-    const swap = (id: string): string => {
+    const swap = (nodeId: string, id: string): string => {
         const tool = byId.get(id);
         if (tool === undefined) {
             return id;
         }
         const key = toolPlaceholder(tool.name);
+        const known = graph.toolRefs.get(key);
+        // Placeholders are keyed by name, so two different tools sharing one would merge. The later one keeps its
+        // id, and the clash is reported for as long as both are still used.
+        if (known !== undefined && known !== tool) {
+            graph.toolClashes.push({ nodeId, placeholder: key, toolId: id, tool });
+            return id;
+        }
         graph.toolRefs.set(key, tool);
         return key;
     };
-    for (const [id, model] of graph.nodes) {
-        graph.nodes.set(id, mapNodeToolIds(model, swap));
+    for (const [nodeId, model] of graph.nodes) {
+        graph.nodes.set(
+            nodeId,
+            mapNodeToolIds(model, (id) => swap(nodeId, id)),
+        );
     }
 }
