@@ -485,6 +485,7 @@ export class ScribeRealtime {
 
         // Spawn ffmpeg to convert the stream to 16kHz mono PCM
         const ffmpegProcess = spawn("ffmpeg", [
+            "-hide_banner",          // no version banner, so stderr holds only the diagnostics
             "-i", options.url,
             "-f", "s16le",           // 16-bit PCM, little-endian
             "-acodec", "pcm_s16le",  // PCM codec
