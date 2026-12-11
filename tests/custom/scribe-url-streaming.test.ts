@@ -33,11 +33,15 @@ class FakeFfmpeg extends EventEmitter {
 }
 
 let ffmpeg: FakeFfmpeg;
+let spawnArgs: string[] = [];
 
 jest.mock("node:child_process", () => ({
     __esModule: true,
     execSync: () => "/usr/bin/ffmpeg",
-    spawn: () => ffmpeg,
+    spawn: (_command: string, args: string[]) => {
+        spawnArgs = args;
+        return ffmpeg;
+    },
 }));
 
 type Listener = (...args: unknown[]) => void;
@@ -139,6 +143,7 @@ describe("ScribeRealtime URL streaming", () => {
 
     beforeEach(() => {
         ffmpeg = new FakeFfmpeg();
+        spawnArgs = [];
         socket = new FakeSocket();
         uncaught = [];
         process.on("uncaughtException", onUncaught);
@@ -246,6 +251,12 @@ describe("ScribeRealtime URL streaming", () => {
             expect(error.message).toContain("Error opening input file");
             expect(socket.commits).toEqual([]);
             expect(state.closes).toBe(1);
+        });
+
+        it("starts ffmpeg without its version banner, so the error is not padded with it", async () => {
+            await startStreaming();
+
+            expect(spawnArgs[0]).toBe("-hide_banner");
         });
 
         it("reports ffmpeg being killed by someone else as an error event", async () => {
