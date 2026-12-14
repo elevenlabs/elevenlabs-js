@@ -589,4 +589,65 @@ describe("Workflow.fromJSON with toolsById", () => {
         expect(JSON.stringify(built)).toContain("tool_other");
         expect(JSON.stringify(built)).not.toContain('tool_1"');
     });
+
+    it("reports different tools with one name while both are used", () => {
+        const wf = new Workflow();
+        const a = wf.converse("a", "A", { toolIds: ["tool_a"] });
+        a.when("next")
+            .converse("b", "B", { toolIds: ["tool_b"] })
+            .when("done")
+            .end();
+        const loaded = Workflow.fromJSON(wf.toJSON(), {
+            toolsById: new Map([
+                ["tool_a", Tool.client("lookup", "First")],
+                ["tool_b", Tool.client("lookup", "Second")],
+            ]),
+        });
+        let error: unknown;
+        try {
+            loaded.toJSON({ toolIds: { lookup: "tool_9" } });
+        } catch (err) {
+            error = err;
+        }
+        expect(error).toBeInstanceOf(WorkflowValidationError);
+        expect((error as WorkflowValidationError).issues.map((issue) => issue.code)).toEqual(["duplicate_tool_name"]);
+
+        // Once only one of them is still used, the workflow builds.
+        loaded.remove("b");
+        const nodes = loaded.toJSON({ toolIds: { lookup: "tool_9" } }).nodes as Record<string, unknown>;
+        expect(nodes.a).toMatchObject({ additional_tool_ids: ["tool_9"] });
+
+        // Nor does it come back for a new node that reuses the id.
+        loaded.converse("b", "B", { toolIds: ["tool_b"] });
+        expect(() => loaded.toJSON({ toolIds: { lookup: "tool_9" } })).not.toThrow();
+    });
+
+    it("lets a freed tool name be taken by the loaded tool that clashed with it", () => {
+        const wf = new Workflow();
+        wf.converse("a", "A", { toolIds: ["tool_a"] });
+        wf.converse("b", "B", { toolIds: ["tool_b"] });
+        const second = Tool.client("lookup", "Second");
+        const loaded = Workflow.fromJSON(wf.toJSON(), {
+            toolsById: new Map([
+                ["tool_a", Tool.client("lookup", "First")],
+                ["tool_b", second],
+            ]),
+        });
+        const toolIdsOf = (id: string): unknown =>
+            (loaded.toJSON({ toolIds: { lookup: "tool_9" } }).nodes as Record<string, Record<string, unknown>>)[id]
+                .additional_tool_ids;
+
+        // Node "a" drops the first tool, so the name is free for the tool node "b" was loaded with: one tool, one id.
+        loaded.node("a").update({ toolIds: [second] });
+        expect(toolIdsOf("a")).toEqual(["tool_9"]);
+        expect(toolIdsOf("b")).toEqual(["tool_9"]);
+
+        // Once no node uses the name, node "b" keeps the id it was loaded with.
+        loaded.node("a").update({ toolIds: ["tool_raw"] });
+        expect(toolIdsOf("b")).toEqual(["tool_b"]);
+
+        // A different tool taking the name still clashes with node "b".
+        loaded.node("a").update({ toolIds: [Tool.client("lookup", "Third")] });
+        expect(() => loaded.toJSON({ toolIds: { lookup: "tool_9" } })).toThrow(WorkflowValidationError);
+    });
 });
