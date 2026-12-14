@@ -42,6 +42,8 @@ export const ConversationSummaryResponseModel: core.serialization.ObjectSchema<
         core.serialization.list(core.serialization.string()).optional(),
     ),
     direction: TelephonyDirection.optional(),
+    userPhoneNumber: core.serialization.property("user_phone_number", core.serialization.string().optional()),
+    agentPhoneNumber: core.serialization.property("agent_phone_number", core.serialization.string().optional()),
     rating: core.serialization.number().optional(),
     sentimentAnalysis: core.serialization.property("sentiment_analysis", ConversationSentimentAnalysis.optional()),
     dataCollectionResults: core.serialization.property(
@@ -79,6 +81,8 @@ export declare namespace ConversationSummaryResponseModel {
         conversation_initiation_source?: ConversationInitiationSource.Raw | null;
         tool_names?: string[] | null;
         direction?: TelephonyDirection.Raw | null;
+        user_phone_number?: string | null;
+        agent_phone_number?: string | null;
         rating?: number | null;
         sentiment_analysis?: ConversationSentimentAnalysis.Raw | null;
         data_collection_results?: Record<string, unknown> | null;

@@ -15,6 +15,8 @@ export const ConvAiWebhooks: core.serialization.ObjectSchema<
     transcriptFormat: core.serialization.property("transcript_format", WebhookTranscriptFormat.optional()),
     includeEnvelope: core.serialization.property("include_envelope", core.serialization.boolean().optional()),
     excludeTranscript: core.serialization.property("exclude_transcript", core.serialization.boolean().optional()),
+    litePayload: core.serialization.property("lite_payload", core.serialization.boolean().optional()),
+    audioAsUrl: core.serialization.property("audio_as_url", core.serialization.boolean().optional()),
     sendAudio: core.serialization.property("send_audio", core.serialization.boolean().optional()),
 });
 
@@ -25,6 +27,8 @@ export declare namespace ConvAiWebhooks {
         transcript_format?: WebhookTranscriptFormat.Raw | null;
         include_envelope?: boolean | null;
         exclude_transcript?: boolean | null;
+        lite_payload?: boolean | null;
+        audio_as_url?: boolean | null;
         send_audio?: boolean | null;
     }
 }

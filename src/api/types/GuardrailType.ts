@@ -17,6 +17,8 @@ export const GuardrailType = {
     Profanity: "profanity",
     ReligionOrPolitics: "religion_or_politics",
     MedicalAndLegal: "medical_and_legal",
+    SyntheticVoice: "synthetic_voice",
+    HumanVoice: "human_voice",
     Guardrail: "guardrail",
 } as const;
 export type GuardrailType = (typeof GuardrailType)[keyof typeof GuardrailType];

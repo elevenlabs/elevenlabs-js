@@ -209,6 +209,10 @@ export class ProjectClient {
             _body.append("target_language", request.targetLanguage);
         }
 
+        if (request.priority != null) {
+            _body.append("priority", request.priority?.toString());
+        }
+
         if (request.transcript != null) {
             await _body.appendFile("transcript", request.transcript);
         }

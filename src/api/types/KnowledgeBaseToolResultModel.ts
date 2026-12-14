@@ -6,4 +6,6 @@ export interface KnowledgeBaseToolResultModel {
     status?: ElevenLabs.KnowledgeBaseToolStatus;
     chunkCount?: number;
     message?: string;
+    /** Document content returned by the cat and keyword strategies. */
+    entries?: ElevenLabs.KnowledgeBaseToolResultModelEntriesItem[];
 }

@@ -17,6 +17,7 @@ describe("TiersClient", () => {
                     monthly_price_usd: 99,
                     annual_price_usd: 1.1,
                     included_minutes_per_month: 300,
+                    channel_pools: [{ channels: ["phone"], included_units: 1.1 }],
                     overage_price_per_minute_usd: 1.1,
                     max_phone_numbers: 2,
                     concurrent_calls: 3,
@@ -46,6 +47,12 @@ describe("TiersClient", () => {
                     monthlyPriceUsd: 99,
                     annualPriceUsd: 1.1,
                     includedMinutesPerMonth: 300,
+                    channelPools: [
+                        {
+                            channels: ["phone"],
+                            includedUnits: 1.1,
+                        },
+                    ],
                     overagePricePerMinuteUsd: 1.1,
                     maxPhoneNumbers: 2,
                     concurrentCalls: 3,

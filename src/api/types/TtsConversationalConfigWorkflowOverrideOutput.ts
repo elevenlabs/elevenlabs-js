@@ -25,6 +25,8 @@ export interface TtsConversationalConfigWorkflowOverrideOutput {
     similarityBoost?: number;
     /** The clone strength for generated speech */
     cloneStrength?: number;
+    /** The gain in dB for generated speech */
+    gainDb?: number;
     /** Method for converting numbers to words before converting text to speech. If set to SYSTEM_PROMPT, the system prompt will be updated to include normalization instructions. If set to ELEVENLABS, the text will be normalized after generation, incurring slight additional latency. */
     textNormalisationType?: ElevenLabs.TextNormalisationType;
     /** The pronunciation dictionary locators */

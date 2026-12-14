@@ -3,6 +3,7 @@
 import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
+import { ChannelPool } from "./ChannelPool";
 
 export const ResellerTierEconomics: core.serialization.ObjectSchema<
     serializers.ResellerTierEconomics.Raw,
@@ -11,6 +12,7 @@ export const ResellerTierEconomics: core.serialization.ObjectSchema<
     monthlyPriceUsd: core.serialization.property("monthly_price_usd", core.serialization.number()),
     annualPriceUsd: core.serialization.property("annual_price_usd", core.serialization.number().optional()),
     includedMinutesPerMonth: core.serialization.property("included_minutes_per_month", core.serialization.number()),
+    channelPools: core.serialization.property("channel_pools", core.serialization.list(ChannelPool).optional()),
     overagePricePerMinuteUsd: core.serialization.property(
         "overage_price_per_minute_usd",
         core.serialization.number().optional(),
@@ -28,6 +30,7 @@ export declare namespace ResellerTierEconomics {
         monthly_price_usd: number;
         annual_price_usd?: number | null;
         included_minutes_per_month: number;
+        channel_pools?: ChannelPool.Raw[] | null;
         overage_price_per_minute_usd?: number | null;
         max_phone_numbers: number;
         concurrent_calls: number;

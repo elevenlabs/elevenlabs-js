@@ -12,6 +12,7 @@ export type GetTicketResponseEventsItem =
     | ElevenLabs.GetTicketResponseEventsItem.SubjectChanged
     | ElevenLabs.GetTicketResponseEventsItem.SubscribersChanged
     | ElevenLabs.GetTicketResponseEventsItem.TagIdsChanged
+    | ElevenLabs.GetTicketResponseEventsItem.TicketArchived
     | ElevenLabs.GetTicketResponseEventsItem.TicketCreated
     | ElevenLabs.GetTicketResponseEventsItem.TicketDeleted;
 
@@ -50,6 +51,10 @@ export namespace GetTicketResponseEventsItem {
 
     export interface TagIdsChanged extends ElevenLabs.TicketTagIdsChangedEventResponse {
         type: "tag_ids_changed";
+    }
+
+    export interface TicketArchived extends ElevenLabs.TicketArchivedEventResponse {
+        type: "ticket_archived";
     }
 
     export interface TicketCreated extends ElevenLabs.TicketCreatedEventResponse {

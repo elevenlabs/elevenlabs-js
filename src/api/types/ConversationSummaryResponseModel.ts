@@ -30,6 +30,10 @@ export interface ConversationSummaryResponseModel {
     conversationInitiationSource?: ElevenLabs.ConversationInitiationSource;
     toolNames?: string[];
     direction?: ElevenLabs.TelephonyDirection;
+    /** The user's phone number for a call, SMS, or WhatsApp conversation, when available. For calls, this is the inbound caller or outbound destination. */
+    userPhoneNumber?: string;
+    /** The agent's phone number for a call, SMS, or WhatsApp conversation, when available. */
+    agentPhoneNumber?: string;
     rating?: number;
     sentimentAnalysis?: ElevenLabs.ConversationSentimentAnalysis;
     dataCollectionResults?: Record<string, unknown>;

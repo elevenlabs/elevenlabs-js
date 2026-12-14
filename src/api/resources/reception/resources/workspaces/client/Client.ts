@@ -10,7 +10,9 @@ import { handleNonStatusCodeError } from "../../../../../../errors/handleNonStat
 import * as errors from "../../../../../../errors/index";
 import * as serializers from "../../../../../../serialization/index";
 import * as ElevenLabs from "../../../../../index";
+import { BillingPeriodsClient } from "../resources/billingPeriods/client/Client";
 import { TeamClient } from "../resources/team/client/Client";
+import { UsageClient } from "../resources/usage/client/Client";
 
 export declare namespace WorkspacesClient {
     export type Options = BaseClientOptions;
@@ -20,10 +22,20 @@ export declare namespace WorkspacesClient {
 
 export class WorkspacesClient {
     protected readonly _options: NormalizedClientOptions<WorkspacesClient.Options>;
+    protected _usage: UsageClient | undefined;
+    protected _billingPeriods: BillingPeriodsClient | undefined;
     protected _team: TeamClient | undefined;
 
     constructor(options: WorkspacesClient.Options = {}) {
         this._options = normalizeClientOptions(options);
+    }
+
+    public get usage(): UsageClient {
+        return (this._usage ??= new UsageClient(this._options));
+    }
+
+    public get billingPeriods(): BillingPeriodsClient {
+        return (this._billingPeriods ??= new BillingPeriodsClient(this._options));
     }
 
     public get team(): TeamClient {
@@ -216,6 +228,86 @@ export class WorkspacesClient {
             _response.rawResponse,
             "POST",
             "/v1/reception/reseller/workspaces",
+        );
+    }
+
+    /**
+     * Delete the workspace's Reception data, unassign its phone numbers, remove it from the reseller's workspace list, and block its members from Reception. Keeps its workspace identity records. Standard billing requires the workspace's subscription to end first.
+     *
+     * @param {string} workspace_id - ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`.
+     * @param {WorkspacesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link ElevenLabs.UnprocessableEntityError}
+     * @throws {@link errors.ElevenLabsError}
+     * @throws {@link errors.ElevenLabsTimeoutError}
+     *
+     * @example
+     *     await client.reception.workspaces.delete("3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93")
+     */
+    public delete(
+        workspace_id: string,
+        requestOptions?: WorkspacesClient.RequestOptions,
+    ): core.HttpResponsePromise<ElevenLabs.ResellerWorkspaceSoftDeleteResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__delete(workspace_id, requestOptions));
+    }
+
+    private async __delete(
+        workspace_id: string,
+        requestOptions?: WorkspacesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<ElevenLabs.ResellerWorkspaceSoftDeleteResponse>> {
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "xi-api-key": requestOptions?.apiKey ?? this._options?.apiKey ?? process.env?.ELEVENLABS_API_KEY,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.ElevenLabsEnvironment.Production,
+                `v1/reception/reseller/workspaces/${core.url.encodePathParam(workspace_id)}`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.ResellerWorkspaceSoftDeleteResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new ElevenLabs.UnprocessableEntityError(_response.error.body, _response.rawResponse);
+                default:
+                    throw new errors.ElevenLabsError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "DELETE",
+            "/v1/reception/reseller/workspaces/{workspace_id}",
         );
     }
 

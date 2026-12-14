@@ -4,13 +4,14 @@ import type * as ElevenLabs from "../../../../api/index";
 import * as core from "../../../../core";
 import type * as serializers from "../../../index";
 import { AgentResponsePayload } from "../../../types/AgentResponsePayload";
+import { InitAck } from "../../../types/InitAck";
 import { PongPayload } from "../../../types/PongPayload";
 
 export const SendUpstreamMessage: core.serialization.Schema<
     serializers.SendUpstreamMessage.Raw,
     ElevenLabs.SendUpstreamMessage
-> = core.serialization.undiscriminatedUnion([AgentResponsePayload, PongPayload]);
+> = core.serialization.undiscriminatedUnion([InitAck, AgentResponsePayload, PongPayload]);
 
 export declare namespace SendUpstreamMessage {
-    export type Raw = AgentResponsePayload.Raw | PongPayload.Raw;
+    export type Raw = InitAck.Raw | AgentResponsePayload.Raw | PongPayload.Raw;
 }

@@ -23,6 +23,7 @@ export const SupportedVoice: core.serialization.ObjectSchema<
     speed: core.serialization.number().optional(),
     similarityBoost: core.serialization.property("similarity_boost", core.serialization.number().optional()),
     cloneStrength: core.serialization.property("clone_strength", core.serialization.number().optional()),
+    gainDb: core.serialization.property("gain_db", core.serialization.number().optional()),
 });
 
 export declare namespace SupportedVoice {
@@ -37,5 +38,6 @@ export declare namespace SupportedVoice {
         speed?: number | null;
         similarity_boost?: number | null;
         clone_strength?: number | null;
+        gain_db?: number | null;
     }
 }

@@ -5,4 +5,4 @@ import type * as ElevenLabs from "../../../index";
 /**
  * Defines the message types your speech engine server sends to ElevenLabs
  */
-export type SendUpstreamMessage = ElevenLabs.AgentResponsePayload | ElevenLabs.PongPayload;
+export type SendUpstreamMessage = ElevenLabs.InitAck | ElevenLabs.AgentResponsePayload | ElevenLabs.PongPayload;

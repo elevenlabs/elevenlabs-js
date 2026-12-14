@@ -17,6 +17,8 @@ export interface TtsConversationalConfigOverride {
     similarityBoost?: number;
     /** The clone strength for generated speech */
     cloneStrength?: number;
+    /** The gain in dB for generated speech */
+    gainDb?: number;
     /** The pronunciation dictionary locators */
     pronunciationDictionaryLocators?: ElevenLabs.PydanticPronunciationDictionaryVersionLocator[];
 }

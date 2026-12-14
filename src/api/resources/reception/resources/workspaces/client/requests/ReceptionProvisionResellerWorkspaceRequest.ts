@@ -16,6 +16,8 @@ export interface ReceptionProvisionResellerWorkspaceRequest {
     businessCountry?: ElevenLabs.CountryCode;
     /** The language the receptionist starts in, as one of Reception's language codes, such as `fr`, or `pt-br` for Brazilian Portuguese; not a locale like `fr-CA` or a name like `French`. Needs `business_country`. A language set by your default template takes precedence. */
     language?: ElevenLabs.SupportedLang;
+    /** The template the receptionist starts from, used with `complete_onboarding`. It must be one businesses can choose, for the business's vertical or `other`. Without it, the receptionist starts from your default for the vertical. */
+    templateId?: string;
     /** Bill the workspace's own customer instead of the reseller: it checks out and sees its billing itself, and the reseller earns a commission. Only for a reseller on standard billing. */
     chargeCustomer?: boolean;
     /** Paid tier to subscribe to. Omitted leaves the workspace with no subscription. */

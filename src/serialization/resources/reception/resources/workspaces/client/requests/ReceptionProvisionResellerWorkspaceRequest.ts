@@ -17,6 +17,7 @@ export const ReceptionProvisionResellerWorkspaceRequest: core.serialization.Sche
     vertical: ReceptionVertical.optional(),
     businessCountry: core.serialization.property("business_country", CountryCode.optional()),
     language: SupportedLang.optional(),
+    templateId: core.serialization.property("template_id", core.serialization.string().optional()),
     chargeCustomer: core.serialization.property("charge_customer", core.serialization.boolean().optional()),
     subscription: ProvisionResellerWorkspaceSubscription.optional(),
     phoneNumber: core.serialization.property("phone_number", core.serialization.string().optional()),
@@ -32,6 +33,7 @@ export declare namespace ReceptionProvisionResellerWorkspaceRequest {
         vertical?: ReceptionVertical.Raw | null;
         business_country?: CountryCode.Raw | null;
         language?: SupportedLang.Raw | null;
+        template_id?: string | null;
         charge_customer?: boolean | null;
         subscription?: ProvisionResellerWorkspaceSubscription.Raw | null;
         phone_number?: string | null;

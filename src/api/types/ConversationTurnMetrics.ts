@@ -8,4 +8,6 @@ export interface ConversationTurnMetrics {
     convaiTtsModel?: string;
     convaiTtsCascade?: string;
     voiceId?: string;
+    /** Language of the message in this turn. Set on agent turns with generated speech, to the language the agent was speaking in. */
+    language?: string;
 }

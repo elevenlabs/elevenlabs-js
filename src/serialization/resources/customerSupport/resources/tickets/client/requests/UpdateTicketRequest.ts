@@ -13,6 +13,7 @@ export const UpdateTicketRequest: core.serialization.Schema<
     serializers.customerSupport.UpdateTicketRequest.Raw,
     ElevenLabs.customerSupport.UpdateTicketRequest
 > = core.serialization.object({
+    archived: core.serialization.booleanLiteral(true).optional(),
     subject: core.serialization.string().optional(),
     status: TicketStatus.optional(),
     priority: TicketPriority.optional(),
@@ -28,6 +29,7 @@ export const UpdateTicketRequest: core.serialization.Schema<
 
 export declare namespace UpdateTicketRequest {
     export interface Raw {
+        archived?: true | null;
         subject?: string | null;
         status?: TicketStatus.Raw | null;
         priority?: TicketPriority.Raw | null;
