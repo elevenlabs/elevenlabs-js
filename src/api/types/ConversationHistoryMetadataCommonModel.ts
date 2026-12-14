@@ -33,6 +33,8 @@ export interface ConversationHistoryMetadataCommonModel {
     agentCreatedFrom?: ElevenLabs.AgentDefinitionSource;
     agentLastUpdatedFrom?: ElevenLabs.AgentDefinitionSource;
     voiceRewards?: ElevenLabs.ConversationVoiceRewardModel[];
+    /** Delivery status of each post-call webhook event the conversation's webhook settings send. Unset until the conversation's post-call webhooks run, and for conversations from before this field was added. */
+    postCallWebhooks?: Record<string, ElevenLabs.PostCallWebhookDelivery | undefined>;
     /** Total fiat cost of the conversation in USD, i.e. the sum of the LLM price and the non-LLM platform price (the fiat analogue of ``cost``). ``None`` when neither is set (e.g. conversations that predate fiat cost tracking). */
     costFiat?: number;
 }

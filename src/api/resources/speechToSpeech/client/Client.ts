@@ -80,6 +80,40 @@ export class SpeechToSpeechClient {
             );
         }
 
+        if (request.voiceChangerMode != null) {
+            _body.append(
+                "voice_changer_mode",
+                serializers.SpeechToSpeechRequestVoiceChangerMode.jsonOrThrow(request.voiceChangerMode, {
+                    unrecognizedObjectKeys: "strip",
+                }),
+            );
+        }
+
+        if (request.pitchShiftSemitones != null) {
+            _body.append("pitch_shift_semitones", request.pitchShiftSemitones?.toString());
+        }
+
+        if (request.accentStrength != null) {
+            _body.append("accent_strength", request.accentStrength?.toString());
+        }
+
+        if (request.melodyStrength != null) {
+            _body.append("melody_strength", request.melodyStrength?.toString());
+        }
+
+        if (request.cadenceStrength != null) {
+            _body.append("cadence_strength", request.cadenceStrength?.toString());
+        }
+
+        if (request.targetAccent != null) {
+            _body.append(
+                "target_accent",
+                serializers.SpeechToSpeechRequestTargetAccent.jsonOrThrow(request.targetAccent, {
+                    unrecognizedObjectKeys: "strip",
+                }),
+            );
+        }
+
         const _maybeEncodedRequest = await _body.getRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
@@ -185,6 +219,40 @@ export class SpeechToSpeechClient {
             _body.append(
                 "file_format",
                 serializers.SpeechToSpeechStreamRequestFileFormat.jsonOrThrow(request.fileFormat, {
+                    unrecognizedObjectKeys: "strip",
+                }),
+            );
+        }
+
+        if (request.voiceChangerMode != null) {
+            _body.append(
+                "voice_changer_mode",
+                serializers.SpeechToSpeechStreamRequestVoiceChangerMode.jsonOrThrow(request.voiceChangerMode, {
+                    unrecognizedObjectKeys: "strip",
+                }),
+            );
+        }
+
+        if (request.pitchShiftSemitones != null) {
+            _body.append("pitch_shift_semitones", request.pitchShiftSemitones?.toString());
+        }
+
+        if (request.accentStrength != null) {
+            _body.append("accent_strength", request.accentStrength?.toString());
+        }
+
+        if (request.melodyStrength != null) {
+            _body.append("melody_strength", request.melodyStrength?.toString());
+        }
+
+        if (request.cadenceStrength != null) {
+            _body.append("cadence_strength", request.cadenceStrength?.toString());
+        }
+
+        if (request.targetAccent != null) {
+            _body.append(
+                "target_accent",
+                serializers.SpeechToSpeechStreamRequestTargetAccent.jsonOrThrow(request.targetAccent, {
                     unrecognizedObjectKeys: "strip",
                 }),
             );

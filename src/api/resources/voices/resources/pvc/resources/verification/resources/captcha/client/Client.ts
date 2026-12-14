@@ -26,24 +26,21 @@ export class CaptchaClient {
     /**
      * Get captcha for PVC voice verification.
      *
-     * @param {string} voice_id - Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices.
-     * @param {CaptchaClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
      * @throws {@link ElevenLabs.UnprocessableEntityError}
      * @throws {@link errors.ElevenLabsError}
      * @throws {@link errors.ElevenLabsTimeoutError}
-     *
-     * @example
-     *     await client.voices.pvc.verification.captcha.get("21m00Tcm4TlvDq8ikWAM")
      */
-    public get(voice_id: string, requestOptions?: CaptchaClient.RequestOptions): core.HttpResponsePromise<void> {
+    public get(
+        voice_id: string,
+        requestOptions?: CaptchaClient.RequestOptions,
+    ): core.HttpResponsePromise<ReadableStream<Uint8Array>> {
         return core.HttpResponsePromise.fromPromise(this.__get(voice_id, requestOptions));
     }
 
     private async __get(
         voice_id: string,
         requestOptions?: CaptchaClient.RequestOptions,
-    ): Promise<core.WithRawResponse<void>> {
+    ): Promise<core.WithRawResponse<ReadableStream<Uint8Array>>> {
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -51,7 +48,7 @@ export class CaptchaClient {
             }),
             requestOptions?.headers,
         );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
+        const _response = await (this._options.fetcher ?? core.fetcher)<ReadableStream<Uint8Array>>({
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
@@ -61,6 +58,7 @@ export class CaptchaClient {
             method: "GET",
             headers: _headers,
             queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            responseType: "streaming",
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -68,7 +66,7 @@ export class CaptchaClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: undefined, rawResponse: _response.rawResponse };
+            return { data: _response.body, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {

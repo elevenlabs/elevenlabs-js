@@ -149,6 +149,27 @@ describe("WorkspacesClient", () => {
         });
     });
 
+    test("delete", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { workspace_id: "workspace_id", is_deleted: true };
+
+        server
+            .mockEndpoint()
+            .delete("/v1/reception/reseller/workspaces/3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.reception.workspaces.delete("3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93");
+        expect(response).toEqual({
+            workspaceId: "workspace_id",
+            isDeleted: true,
+        });
+    });
+
     test("update", async () => {
         const server = mockServerPool.createServer();
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });

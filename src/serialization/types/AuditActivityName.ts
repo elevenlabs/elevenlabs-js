@@ -42,6 +42,12 @@ export const AuditActivityName: core.serialization.Schema<
     "Domain Verification Management",
     "Domain Verification Removal",
     "Domain Verification Status Update",
+    "ElevenAI Account Created",
+    "ElevenAI Meeting Access Updated",
+    "ElevenAI Meeting Auto Shared",
+    "ElevenAI Meeting Published",
+    "ElevenAI Meeting Share Link Rotated",
+    "ElevenAI Meeting Unpublished",
     "Encryption Key Deleted",
     "Encryption Key Paused",
     "Encryption Key Registered",
@@ -189,6 +195,12 @@ export declare namespace AuditActivityName {
         | "Domain Verification Management"
         | "Domain Verification Removal"
         | "Domain Verification Status Update"
+        | "ElevenAI Account Created"
+        | "ElevenAI Meeting Access Updated"
+        | "ElevenAI Meeting Auto Shared"
+        | "ElevenAI Meeting Published"
+        | "ElevenAI Meeting Share Link Rotated"
+        | "ElevenAI Meeting Unpublished"
         | "Encryption Key Deleted"
         | "Encryption Key Paused"
         | "Encryption Key Registered"

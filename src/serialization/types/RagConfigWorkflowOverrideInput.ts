@@ -24,6 +24,7 @@ export const RagConfigWorkflowOverrideInput: core.serialization.ObjectSchema<
         core.serialization.string().optional(),
     ),
     knowledgeBaseToolInfo: core.serialization.property("knowledge_base_tool_info", KnowledgeBaseToolInfo.optional()),
+    includeSourceUrls: core.serialization.property("include_source_urls", core.serialization.boolean().optional()),
 });
 
 export declare namespace RagConfigWorkflowOverrideInput {
@@ -36,5 +37,6 @@ export declare namespace RagConfigWorkflowOverrideInput {
         num_candidates?: number | null;
         query_rewrite_prompt_override?: string | null;
         knowledge_base_tool_info?: KnowledgeBaseToolInfo.Raw | null;
+        include_source_urls?: boolean | null;
     }
 }

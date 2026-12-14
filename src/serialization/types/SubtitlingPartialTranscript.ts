@@ -10,11 +10,13 @@ export const SubtitlingPartialTranscript: core.serialization.ObjectSchema<
 > = core.serialization.object({
     messageType: core.serialization.property("message_type", core.serialization.stringLiteral("partial_transcript")),
     text: core.serialization.string(),
+    languageCode: core.serialization.property("language_code", core.serialization.string().optional()),
 });
 
 export declare namespace SubtitlingPartialTranscript {
     export interface Raw {
         message_type: "partial_transcript";
         text: string;
+        language_code?: string | null;
     }
 }

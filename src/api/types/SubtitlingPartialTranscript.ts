@@ -3,4 +3,6 @@
 export interface SubtitlingPartialTranscript {
     messageType: "partial_transcript";
     text: string;
+    /** The language of the speech so far in the current segment. Null until the text is long enough to tell and the same language has been seen on consecutive partials. The final transcript's language_code is authoritative. */
+    languageCode?: string;
 }

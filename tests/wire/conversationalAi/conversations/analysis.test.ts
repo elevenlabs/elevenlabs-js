@@ -115,6 +115,7 @@ describe("AnalysisClient", () => {
                 agent_created_from: "cli",
                 agent_last_updated_from: "cli",
                 voice_rewards: [{ voice_id: "voice_id", reward_usd_cents: 1.1 }],
+                post_call_webhooks: { key: { status: "delivered", attempts: 1, updated_at_unix_secs: 1 } },
                 cost_fiat: 1.1,
             },
             analysis: {
@@ -402,6 +403,13 @@ describe("AnalysisClient", () => {
                         rewardUsdCents: 1.1,
                     },
                 ],
+                postCallWebhooks: {
+                    key: {
+                        status: "delivered",
+                        attempts: 1,
+                        updatedAtUnixSecs: 1,
+                    },
+                },
                 costFiat: 1.1,
             },
             analysis: {
@@ -729,6 +737,7 @@ describe("AnalysisClient", () => {
                 agent_created_from: "cli",
                 agent_last_updated_from: "cli",
                 voice_rewards: [{ voice_id: "voice_id", reward_usd_cents: 1.1 }],
+                post_call_webhooks: { key: { status: "delivered", attempts: 1, updated_at_unix_secs: 1 } },
                 cost_fiat: 1.1,
             },
             analysis: {
@@ -1019,6 +1028,13 @@ describe("AnalysisClient", () => {
                         rewardUsdCents: 1.1,
                     },
                 ],
+                postCallWebhooks: {
+                    key: {
+                        status: "delivered",
+                        attempts: 1,
+                        updatedAtUnixSecs: 1,
+                    },
+                },
                 costFiat: 1.1,
             },
             analysis: {

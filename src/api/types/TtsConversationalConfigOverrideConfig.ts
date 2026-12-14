@@ -15,6 +15,8 @@ export interface TtsConversationalConfigOverrideConfig {
     similarityBoost?: boolean;
     /** Whether to allow overriding the clone_strength field. */
     cloneStrength?: boolean;
+    /** Whether to allow overriding the gain_db field. */
+    gainDb?: boolean;
     /** Whether to allow overriding the pronunciation_dictionary_locators field. */
     pronunciationDictionaryLocators?: boolean;
 }

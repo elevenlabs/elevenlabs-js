@@ -12,6 +12,17 @@ export interface ConvAiWebhooks {
     includeEnvelope?: boolean;
     /** When true, JSON post-call transcription webhooks omit the turn-by-turn transcript. Analysis, metadata, and other conversation fields are still sent. Ignored for OpenTelemetry transcript format. */
     excludeTranscript?: boolean;
+    /**
+     * When true, JSON post-call transcription and analysis webhooks send a smaller payload with the same structure. It leaves out:
+     * - null, `{}` and `[]` fields, and `false` booleans in transcript turns (a missing boolean means `false`);
+     * - fields that repeat another one, such as the `analysis` `*_list` copies (the keyed results and `scoped` stay), `detailed_model_usage`, `system__conversation_history`, the `system__time` variables, and a tool result's parsed `result`;
+     * - `metadata.features_usage` and each data collection item's `json_schema.description`.
+     *
+     * Combines with `exclude_transcript`. Ignored for the OpenTelemetry format.
+     */
+    litePayload?: boolean;
+    /** When true, post-call audio webhooks carry a download link to the stored recording (`audio_url`, valid for 24 hours) instead of the base64 MP3 (`full_audio`). Cannot be enabled in zero retention mode or with conversation encryption. The MP3 is still sent when the recording is not stored, and for unredacted audio. */
+    audioAsUrl?: boolean;
     /** DEPRECATED: Use 'events' field instead. Whether to send audio data with post-call webhooks for ConvAI conversations */
     sendAudio?: boolean;
 }

@@ -13,6 +13,7 @@ import { ResourceAccessInfo } from "./ResourceAccessInfo";
 import { SpeechEngineAuthConfig } from "./SpeechEngineAuthConfig";
 import { SpeechEngineConfig } from "./SpeechEngineConfig";
 import { SpeechEngineConversationInitiationClientDataConfig } from "./SpeechEngineConversationInitiationClientDataConfig";
+import { SpeechEngineUpstreamAuthConfig } from "./SpeechEngineUpstreamAuthConfig";
 import { TtsConversationalConfigOutput } from "./TtsConversationalConfigOutput";
 import { VadConfig } from "./VadConfig";
 
@@ -31,6 +32,7 @@ export const SpeechEngineResponse: core.serialization.ObjectSchema<
     privacy: PrivacyConfigOutput,
     callLimits: core.serialization.property("call_limits", AgentCallLimits),
     auth: SpeechEngineAuthConfig,
+    upstreamAuth: core.serialization.property("upstream_auth", SpeechEngineUpstreamAuthConfig.optional()),
     language: core.serialization.string(),
     cascadeTimeoutSeconds: core.serialization.property("cascade_timeout_seconds", core.serialization.number()),
     tags: core.serialization.list(core.serialization.string()),
@@ -52,6 +54,7 @@ export declare namespace SpeechEngineResponse {
         privacy: PrivacyConfigOutput.Raw;
         call_limits: AgentCallLimits.Raw;
         auth: SpeechEngineAuthConfig.Raw;
+        upstream_auth?: SpeechEngineUpstreamAuthConfig.Raw | null;
         language: string;
         cascade_timeout_seconds: number;
         tags: string[];

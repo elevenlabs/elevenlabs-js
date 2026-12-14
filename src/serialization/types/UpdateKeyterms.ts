@@ -8,13 +8,13 @@ export const UpdateKeyterms: core.serialization.ObjectSchema<
     serializers.UpdateKeyterms.Raw,
     ElevenLabs.UpdateKeyterms
 > = core.serialization.object({
-    messageType: core.serialization.property("message_type", core.serialization.string().optional()),
+    messageType: core.serialization.property("message_type", core.serialization.stringLiteral("update_keyterms")),
     keyterms: core.serialization.list(core.serialization.string()),
 });
 
 export declare namespace UpdateKeyterms {
     export interface Raw {
-        message_type?: string | null;
+        message_type: "update_keyterms";
         keyterms: string[];
     }
 }

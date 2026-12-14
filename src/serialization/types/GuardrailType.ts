@@ -22,6 +22,8 @@ export const GuardrailType: core.serialization.Schema<serializers.GuardrailType.
         "profanity",
         "religion_or_politics",
         "medical_and_legal",
+        "synthetic_voice",
+        "human_voice",
         "guardrail",
     ]);
 
@@ -43,5 +45,7 @@ export declare namespace GuardrailType {
         | "profanity"
         | "religion_or_politics"
         | "medical_and_legal"
+        | "synthetic_voice"
+        | "human_voice"
         | "guardrail";
 }

@@ -17,6 +17,7 @@ import { ConversationHistoryRagUsageCommonModel } from "./ConversationHistoryRag
 import { ConversationInitiationSource } from "./ConversationInitiationSource";
 import { ConversationVoiceRewardModel } from "./ConversationVoiceRewardModel";
 import { FeaturesUsageCommonModel } from "./FeaturesUsageCommonModel";
+import { PostCallWebhookDelivery } from "./PostCallWebhookDelivery";
 import { SmsConversationInfo } from "./SmsConversationInfo";
 import { WhatsAppConversationInfo } from "./WhatsAppConversationInfo";
 
@@ -68,6 +69,10 @@ export const ConversationHistoryMetadataCommonModel: core.serialization.ObjectSc
         "voice_rewards",
         core.serialization.list(ConversationVoiceRewardModel).optional(),
     ),
+    postCallWebhooks: core.serialization.property(
+        "post_call_webhooks",
+        core.serialization.record(core.serialization.string(), PostCallWebhookDelivery.optional()).optional(),
+    ),
     costFiat: core.serialization.property("cost_fiat", core.serialization.number().optional()),
 });
 
@@ -102,6 +107,7 @@ export declare namespace ConversationHistoryMetadataCommonModel {
         agent_created_from?: AgentDefinitionSource.Raw | null;
         agent_last_updated_from?: AgentDefinitionSource.Raw | null;
         voice_rewards?: ConversationVoiceRewardModel.Raw[] | null;
+        post_call_webhooks?: Record<string, PostCallWebhookDelivery.Raw | null | undefined> | null;
         cost_fiat?: number | null;
     }
 }

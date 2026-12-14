@@ -6,7 +6,9 @@ import type * as serializers from "../index";
 import { ContentGuardrailInput } from "./ContentGuardrailInput";
 import { CustomGuardrailInput } from "./CustomGuardrailInput";
 import { FocusGuardrail } from "./FocusGuardrail";
+import { HumanVoiceGuardrail } from "./HumanVoiceGuardrail";
 import { PromptInjectionGuardrail } from "./PromptInjectionGuardrail";
+import { SyntheticVoiceGuardrail } from "./SyntheticVoiceGuardrail";
 
 export const GuardrailsV1Input: core.serialization.ObjectSchema<
     serializers.GuardrailsV1Input.Raw,
@@ -15,6 +17,8 @@ export const GuardrailsV1Input: core.serialization.ObjectSchema<
     version: core.serialization.stringLiteral("1").optional(),
     focus: FocusGuardrail.optional(),
     promptInjection: core.serialization.property("prompt_injection", PromptInjectionGuardrail.optional()),
+    syntheticVoice: core.serialization.property("synthetic_voice", SyntheticVoiceGuardrail.optional()),
+    humanVoice: core.serialization.property("human_voice", HumanVoiceGuardrail.optional()),
     content: ContentGuardrailInput.optional(),
     custom: CustomGuardrailInput.optional(),
 });
@@ -24,6 +28,8 @@ export declare namespace GuardrailsV1Input {
         version?: "1" | null;
         focus?: FocusGuardrail.Raw | null;
         prompt_injection?: PromptInjectionGuardrail.Raw | null;
+        synthetic_voice?: SyntheticVoiceGuardrail.Raw | null;
+        human_voice?: HumanVoiceGuardrail.Raw | null;
         content?: ContentGuardrailInput.Raw | null;
         custom?: CustomGuardrailInput.Raw | null;
     }

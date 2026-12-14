@@ -40,7 +40,7 @@ export interface ReceptionCustomerFacingConfigPatch {
     enablePlayKeypadTouchToneTool?: boolean;
     /** Show the business's own number, rather than the caller's, as the caller ID on transferred calls. */
     hideCallerNumberOnTransfers?: boolean;
-    /** Keep recording after a call is transferred and add that audio to the call recording. */
+    /** Legacy per-receptionist switch for recording after a transfer, superseded by the workspace's agent-info record_after_transfers. Only read to seed that setting for agent info saved before it existed; changing it here has no effect. */
     recordAfterTransfers?: boolean;
     /** When enabled, the receptionist may only look up or modify appointments and client records tied to the caller's verified phone number. */
     enableSecureMode?: boolean;

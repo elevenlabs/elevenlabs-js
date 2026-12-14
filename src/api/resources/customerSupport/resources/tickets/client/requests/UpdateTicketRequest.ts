@@ -7,6 +7,7 @@ import type * as ElevenLabs from "../../../../../../index";
  *     {}
  */
 export interface UpdateTicketRequest {
+    archived?: true;
     subject?: string;
     status?: ElevenLabs.TicketStatus;
     priority?: ElevenLabs.TicketPriority;
