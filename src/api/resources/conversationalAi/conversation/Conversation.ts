@@ -1,6 +1,8 @@
 import { EventEmitter } from "events";
 import WebSocket from "ws";
 import { ElevenLabsClient } from "../../../../Client";
+import * as core from "../../../../core";
+import { ElevenLabsEnvironment } from "../../../../environments";
 import { SDK_VERSION } from "../../../../version";
 import { AudioInterface } from "./AudioInterface";
 import { ClientTools } from "./ClientTools";
@@ -110,7 +112,8 @@ export class Conversation extends EventEmitter {
             throw new Error("Session already started");
         }
 
-        const wsUrl = this.requiresAuth ? await this._getSignedUrl() : this._getWssUrl();
+        const rawWsUrl = this.requiresAuth ? this._getSignedUrl() : this._getWssUrl();
+        const wsUrl = typeof rawWsUrl === "string" ? rawWsUrl : await rawWsUrl;
 
         return new Promise((resolve, reject) => {
             this.ws = this.webSocketFactory.create(wsUrl, {
@@ -440,10 +443,54 @@ export class Conversation extends EventEmitter {
         }
     }
 
-    private _getWssUrl(): string {
-        // Default to production environment WebSocket URL
-        const baseWsUrl = "wss://api.elevenlabs.io";
+    private _isPromiseLike<T>(value: T | PromiseLike<T> | undefined): value is PromiseLike<T> {
+        return (
+            (typeof value === "object" || typeof value === "function") &&
+            value !== null &&
+            "then" in value &&
+            typeof (value as PromiseLike<T>).then === "function"
+        );
+    }
+
+    private _resolveSupplier<T>(supplier: core.Supplier<T> | undefined): T | Promise<T> | undefined {
+        if (typeof supplier === "function") {
+            return (supplier as () => T | Promise<T>)();
+        }
+        return supplier;
+    }
+
+    private _buildWssUrl(baseUrl: string): string {
+        const baseWsUrl = baseUrl
+            .replace(/\/+$/, "")
+            .replace(/^https?:\/\//i, (match: string) => (match.toLowerCase() === "https://" ? "wss://" : "ws://"));
         return `${baseWsUrl}/v1/convai/conversation?agent_id=${this.agentId}&source=node_js_sdk&version=${SDK_VERSION}`;
+    }
+
+    private _getWssUrl(): string | Promise<string> {
+        const clientOptions = (this.client as unknown as { _options?: ElevenLabsClient.Options })._options;
+
+        const baseUrl = this._resolveSupplier(clientOptions?.baseUrl);
+        if (this._isPromiseLike(baseUrl)) {
+            return baseUrl.then(async (resolvedBaseUrl) => {
+                const resolved =
+                    resolvedBaseUrl ??
+                    (await core.Supplier.get(clientOptions?.environment)) ??
+                    ElevenLabsEnvironment.Production;
+                return this._buildWssUrl(resolved);
+            });
+        }
+        if (baseUrl !== undefined) {
+            return this._buildWssUrl(baseUrl);
+        }
+
+        const environment = this._resolveSupplier(clientOptions?.environment);
+        if (this._isPromiseLike(environment)) {
+            return environment.then((resolvedEnvironment) =>
+                this._buildWssUrl(resolvedEnvironment ?? ElevenLabsEnvironment.Production),
+            );
+        }
+
+        return this._buildWssUrl(environment ?? ElevenLabsEnvironment.Production);
     }
 
     private async _getSignedUrl(): Promise<string> {
