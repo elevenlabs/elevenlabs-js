@@ -205,6 +205,53 @@ describe("SpeechEngineSession", () => {
         expect(handler.mock.calls[0][0]).toBeInstanceOf(Error);
     });
 
+    it("does not throw on a protocol error when no ERROR listener is attached", () => {
+        const logSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+
+        expect(() => ws.receiveMessage({ type: "error", message: "boom from server" })).not.toThrow();
+        expect(logSpy).toHaveBeenCalledTimes(1);
+        expect(logSpy.mock.calls[0][0]).toBeInstanceOf(Error);
+        expect((logSpy.mock.calls[0][0] as Error).message).toBe("boom from server");
+
+        logSpy.mockRestore();
+    });
+
+    it("does not throw on malformed JSON when no ERROR listener is attached", () => {
+        const logSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+
+        expect(() => ws.emit("message", Buffer.from("not json"))).not.toThrow();
+        expect(logSpy).toHaveBeenCalledTimes(1);
+        expect(logSpy.mock.calls[0][0]).toBeInstanceOf(Error);
+
+        logSpy.mockRestore();
+    });
+
+    it("does not throw on a WebSocket error when no ERROR listener is attached", () => {
+        const logSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+
+        expect(() => ws.simulateError(new Error("connection failed"))).not.toThrow();
+        expect(logSpy).toHaveBeenCalledTimes(1);
+        expect((logSpy.mock.calls[0][0] as Error).message).toBe("connection failed");
+
+        logSpy.mockRestore();
+    });
+
+    it("does not reject when a streamed response fails and no ERROR listener is attached", async () => {
+        const logSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+        ws.receiveMessage({ type: "user_transcript", user_transcript: transcript, event_id: 21 });
+
+        async function* failingStream() {
+            yield "hello";
+            throw new Error("stream failed");
+        }
+
+        await expect(session.sendResponse(failingStream())).resolves.toBeUndefined();
+        expect(logSpy).toHaveBeenCalledTimes(1);
+        expect((logSpy.mock.calls[0][0] as Error).message).toBe("stream failed");
+
+        logSpy.mockRestore();
+    });
+
     it("silently ignores unknown message types", () => {
         const errorHandler = jest.fn();
         session.on(SpeechEngine.ERROR, errorHandler);
