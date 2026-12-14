@@ -35,7 +35,7 @@ export interface SubmitCampaignRequest {
     idempotencyKey?: string;
     /** Policy to snapshot onto the campaign. When set, it wins over the workspace default and any per-agent override; when omitted, the workspace configuration must exist and supplies the policy. */
     policy?: ElevenLabs.PolicyConfigInput;
-    /** `simple` runs one attempt per recipient with always-on calling windows and nothing collected, and cannot be combined with `policy`. `advanced` uses `policy` or the workspace configuration, and is the default for phone campaigns. */
+    /** `simple` runs one attempt per recipient with always-on calling windows and nothing collected, and cannot be combined with `policy`. `advanced` uses `policy` or the workspace configuration, and is the default for voice campaigns. */
     variant?: ElevenLabs.CampaignVariant;
     channelConfig: ElevenLabs.conversationalAi.SubmitCampaignRequestChannelConfig;
 }

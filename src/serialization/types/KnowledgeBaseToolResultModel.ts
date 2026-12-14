@@ -3,6 +3,7 @@
 import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
+import { KnowledgeBaseToolResultModelEntriesItem } from "./KnowledgeBaseToolResultModelEntriesItem";
 import { KnowledgeBaseToolStatus } from "./KnowledgeBaseToolStatus";
 
 export const KnowledgeBaseToolResultModel: core.serialization.ObjectSchema<
@@ -12,6 +13,7 @@ export const KnowledgeBaseToolResultModel: core.serialization.ObjectSchema<
     status: KnowledgeBaseToolStatus.optional(),
     chunkCount: core.serialization.property("chunk_count", core.serialization.number().optional()),
     message: core.serialization.string().optional(),
+    entries: core.serialization.list(KnowledgeBaseToolResultModelEntriesItem).optional(),
 });
 
 export declare namespace KnowledgeBaseToolResultModel {
@@ -19,5 +21,6 @@ export declare namespace KnowledgeBaseToolResultModel {
         status?: KnowledgeBaseToolStatus.Raw | null;
         chunk_count?: number | null;
         message?: string | null;
+        entries?: KnowledgeBaseToolResultModelEntriesItem.Raw[] | null;
     }
 }

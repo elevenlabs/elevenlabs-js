@@ -3,6 +3,7 @@
 import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
+import { TicketArchivedEventResponse } from "./TicketArchivedEventResponse";
 import { TicketAssigneeChangedEventResponse } from "./TicketAssigneeChangedEventResponse";
 import { TicketCreatedEventResponse } from "./TicketCreatedEventResponse";
 import { TicketDeadlineChangedEventResponse } from "./TicketDeadlineChangedEventResponse";
@@ -29,6 +30,7 @@ export const GetTicketResponseEventsItem: core.serialization.Schema<
         subject_changed: TicketSubjectChangedEventResponse,
         subscribers_changed: TicketSubscribersChangedEventResponse,
         tag_ids_changed: TicketTagIdsChangedEventResponse,
+        ticket_archived: TicketArchivedEventResponse,
         ticket_created: TicketCreatedEventResponse,
         ticket_deleted: TicketDeletedEventResponse,
     })
@@ -48,6 +50,7 @@ export declare namespace GetTicketResponseEventsItem {
         | GetTicketResponseEventsItem.SubjectChanged
         | GetTicketResponseEventsItem.SubscribersChanged
         | GetTicketResponseEventsItem.TagIdsChanged
+        | GetTicketResponseEventsItem.TicketArchived
         | GetTicketResponseEventsItem.TicketCreated
         | GetTicketResponseEventsItem.TicketDeleted;
 
@@ -85,6 +88,10 @@ export declare namespace GetTicketResponseEventsItem {
 
     export interface TagIdsChanged extends TicketTagIdsChangedEventResponse.Raw {
         type: "tag_ids_changed";
+    }
+
+    export interface TicketArchived extends TicketArchivedEventResponse.Raw {
+        type: "ticket_archived";
     }
 
     export interface TicketCreated extends TicketCreatedEventResponse.Raw {

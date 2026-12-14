@@ -13,4 +13,5 @@ export interface SupportedVoice {
     speed?: number;
     similarityBoost?: number;
     cloneStrength?: number;
+    gainDb?: number;
 }

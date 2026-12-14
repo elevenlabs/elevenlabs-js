@@ -5,6 +5,7 @@ import * as core from "../../core";
 import type * as serializers from "../index";
 import { SelfSubagent } from "./SelfSubagent";
 import { SubAgentInput } from "./SubAgentInput";
+import { SubagentConfigInputPreToolSpeech } from "./SubagentConfigInputPreToolSpeech";
 
 export const SubagentConfigInput: core.serialization.ObjectSchema<
     serializers.SubagentConfigInput.Raw,
@@ -12,11 +13,13 @@ export const SubagentConfigInput: core.serialization.ObjectSchema<
 > = core.serialization.object({
     agents: core.serialization.list(SubAgentInput).optional(),
     selfSubagent: core.serialization.property("self_subagent", SelfSubagent.optional()),
+    preToolSpeech: core.serialization.property("pre_tool_speech", SubagentConfigInputPreToolSpeech.optional()),
 });
 
 export declare namespace SubagentConfigInput {
     export interface Raw {
         agents?: SubAgentInput.Raw[] | null;
         self_subagent?: SelfSubagent.Raw | null;
+        pre_tool_speech?: SubagentConfigInputPreToolSpeech.Raw | null;
     }
 }

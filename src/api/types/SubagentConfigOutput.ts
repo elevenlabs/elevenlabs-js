@@ -7,4 +7,6 @@ export interface SubagentConfigOutput {
     agents?: ElevenLabs.SubAgentOutput[];
     /** Lets this agent hand a single turn to a fresh copy of itself. */
     selfSubagent?: ElevenLabs.SelfSubagent;
+    /** Whether the agent says a short line before it runs a sub-agent. 'force' always asks it to, 'off' never does. */
+    preToolSpeech?: ElevenLabs.SubagentConfigOutputPreToolSpeech;
 }

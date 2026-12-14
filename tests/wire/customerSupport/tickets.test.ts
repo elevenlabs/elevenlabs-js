@@ -379,16 +379,6 @@ describe("TicketsClient", () => {
         });
     });
 
-    test("delete", async () => {
-        const server = mockServerPool.createServer();
-        const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
-
-        server.mockEndpoint().delete("/v1/support/tickets/ticket_id").respondWith().statusCode(200).build();
-
-        const response = await client.customerSupport.tickets.delete("ticket_id");
-        expect(response).toEqual(undefined);
-    });
-
     test("update", async () => {
         const server = mockServerPool.createServer();
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });

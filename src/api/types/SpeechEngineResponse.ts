@@ -25,6 +25,8 @@ export interface SpeechEngineResponse {
     callLimits: ElevenLabs.AgentCallLimits;
     /** Who may start a conversation with this speech engine */
     auth: ElevenLabs.SpeechEngineAuthConfig;
+    /** Public ML-DSA-44 verification keys (RFC 9964 AKP JWKs) for authenticating inbound Speech Engine WebSocket connections from ElevenLabs via the `X-ElevenLabs-Speech-Engine-Signature` ML-DSA-44 JWT header. */
+    upstreamAuth?: ElevenLabs.SpeechEngineUpstreamAuthConfig;
     /** ISO language code used by the speech engine (e.g. 'en') */
     language: string;
     /** Time in seconds to wait for the upstream speech engine endpoint to respond before the attempt is abandoned and retried. Must be between 2 and 15 seconds. */

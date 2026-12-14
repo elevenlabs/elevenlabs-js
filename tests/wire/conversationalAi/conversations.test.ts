@@ -88,6 +88,8 @@ describe("ConversationsClient", () => {
                     conversation_initiation_source: "unknown",
                     tool_names: ["tool_names"],
                     direction: "inbound",
+                    user_phone_number: "user_phone_number",
+                    agent_phone_number: "agent_phone_number",
                     rating: 1.1,
                     sentiment_analysis: {
                         overall_label: "positive",
@@ -188,6 +190,8 @@ describe("ConversationsClient", () => {
                     conversationInitiationSource: "unknown",
                     toolNames: ["tool_names"],
                     direction: "inbound",
+                    userPhoneNumber: "user_phone_number",
+                    agentPhoneNumber: "agent_phone_number",
                     rating: 1.1,
                     sentimentAnalysis: {
                         overallLabel: "positive",
@@ -345,6 +349,7 @@ describe("ConversationsClient", () => {
                 agent_created_from: "cli",
                 agent_last_updated_from: "cli",
                 voice_rewards: [{ voice_id: "voice_id", reward_usd_cents: 1.1 }],
+                post_call_webhooks: { key: { status: "delivered", attempts: 1, updated_at_unix_secs: 1 } },
                 cost_fiat: 1.1,
             },
             analysis: {
@@ -635,6 +640,13 @@ describe("ConversationsClient", () => {
                         rewardUsdCents: 1.1,
                     },
                 ],
+                postCallWebhooks: {
+                    key: {
+                        status: "delivered",
+                        attempts: 1,
+                        updatedAtUnixSecs: 1,
+                    },
+                },
                 costFiat: 1.1,
             },
             analysis: {
@@ -962,6 +974,7 @@ describe("ConversationsClient", () => {
                 agent_created_from: "cli",
                 agent_last_updated_from: "cli",
                 voice_rewards: [{ voice_id: "voice_id", reward_usd_cents: 1.1 }],
+                post_call_webhooks: { key: { status: "delivered", attempts: 1, updated_at_unix_secs: 1 } },
                 cost_fiat: 1.1,
             },
             analysis: {
@@ -1251,6 +1264,13 @@ describe("ConversationsClient", () => {
                         rewardUsdCents: 1.1,
                     },
                 ],
+                postCallWebhooks: {
+                    key: {
+                        status: "delivered",
+                        attempts: 1,
+                        updatedAtUnixSecs: 1,
+                    },
+                },
                 costFiat: 1.1,
             },
             analysis: {

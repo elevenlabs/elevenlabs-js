@@ -6,6 +6,8 @@ export interface GuardrailsV1Input {
     version?: "1";
     focus?: ElevenLabs.FocusGuardrail;
     promptInjection?: ElevenLabs.PromptInjectionGuardrail;
+    syntheticVoice?: ElevenLabs.SyntheticVoiceGuardrail;
+    humanVoice?: ElevenLabs.HumanVoiceGuardrail;
     content?: ElevenLabs.ContentGuardrailInput;
     custom?: ElevenLabs.CustomGuardrailInput;
 }

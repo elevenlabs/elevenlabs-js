@@ -7,10 +7,12 @@ import type * as serializers from "../index";
 export const AllowedValues: core.serialization.ObjectSchema<serializers.AllowedValues.Raw, ElevenLabs.AllowedValues> =
     core.serialization.object({
         dynamicVariable: core.serialization.property("dynamic_variable", core.serialization.string()),
+        skipIfMissing: core.serialization.property("skip_if_missing", core.serialization.boolean().optional()),
     });
 
 export declare namespace AllowedValues {
     export interface Raw {
         dynamic_variable: string;
+        skip_if_missing?: boolean | null;
     }
 }

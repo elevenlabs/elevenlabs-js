@@ -10,11 +10,13 @@ export const SubtitlingFinalTranscript: core.serialization.ObjectSchema<
 > = core.serialization.object({
     messageType: core.serialization.property("message_type", core.serialization.stringLiteral("final_transcript")),
     text: core.serialization.string(),
+    languageCode: core.serialization.property("language_code", core.serialization.string().optional()),
 });
 
 export declare namespace SubtitlingFinalTranscript {
     export interface Raw {
         message_type: "final_transcript";
         text: string;
+        language_code?: string | null;
     }
 }

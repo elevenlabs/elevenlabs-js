@@ -39,4 +39,16 @@ export interface BodySpeechToSpeechV1SpeechToSpeechVoiceIdPost {
     removeBackgroundNoise?: boolean;
     /** The format of input audio. Options are 'pcm_s16le_16' or 'other' For `pcm_s16le_16`, the input audio must be 16-bit PCM at a 16kHz sample rate, single channel (mono), and little-endian byte order. Latency will be lower than with passing an encoded waveform. */
     fileFormat?: ElevenLabs.SpeechToSpeechRequestFileFormat;
+    /** Only usable with Voice Changer v2 models. "speech" matches the source register to the voice; "singing" keeps the sung key (octave lock) and renders with the singing model. */
+    voiceChangerMode?: ElevenLabs.SpeechToSpeechRequestVoiceChangerMode;
+    /** Only usable with Voice Changer v2 models. Transposes the converted performance by this many semitones, on top of voice_changer_mode. */
+    pitchShiftSemitones?: number;
+    /** Only usable with Voice Changer v2 models. How far the output takes on an accent, from 0 (the speaker's accent, unchanged) to 1 (full): the target voice's own, or target_accent when set. */
+    accentStrength?: number;
+    /** Only usable with Voice Changer v2 models, in speech. Where the melody comes from, from 0 (the speaker's contour, in the voice's register) to 1 (a melody in the voice's own intonation). Unset uses the model's default, the speaker's contour. */
+    melodyStrength?: number;
+    /** Only usable with Voice Changer v2 models. How far the timing takes on the voice's own, from 0 (the speaker's timing) to 1 (the voice's speaking rate and pause length). Changes the output's duration. Speech only; singing keeps the song's timing. */
+    cadenceStrength?: number;
+    /** Only usable with Voice Changer v2 models. An accent to apply instead of the target voice's own, at accent_strength: one of american, british, australian, canadian, indian, nigerian, scottish, south_african. */
+    targetAccent?: ElevenLabs.SpeechToSpeechRequestTargetAccent;
 }

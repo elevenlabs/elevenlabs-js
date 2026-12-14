@@ -14,6 +14,7 @@ export const ConversationTurnMetrics: core.serialization.ObjectSchema<
     convaiTtsModel: core.serialization.property("convai_tts_model", core.serialization.string().optional()),
     convaiTtsCascade: core.serialization.property("convai_tts_cascade", core.serialization.string().optional()),
     voiceId: core.serialization.property("voice_id", core.serialization.string().optional()),
+    language: core.serialization.string().optional(),
 });
 
 export declare namespace ConversationTurnMetrics {
@@ -23,5 +24,6 @@ export declare namespace ConversationTurnMetrics {
         convai_tts_model?: string | null;
         convai_tts_cascade?: string | null;
         voice_id?: string | null;
+        language?: string | null;
     }
 }
