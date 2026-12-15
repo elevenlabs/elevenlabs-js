@@ -7,6 +7,10 @@ import {
     type SpeechEngineEventName,
     type WebSocketLike,
 } from "./types";
+import { SDK_VERSION } from "../../version";
+import { AUTH_SCHEME_HS256, AUTH_SCHEME_MLDSA, AUTH_SCHEME_NONE, type AuthScheme } from "./upstreamAuth";
+
+const SDK_NAME = "elevenlabs-js";
 
 /**
  * Wraps a WebSocket connection from the ElevenLabs Speech Engine API into a
@@ -42,8 +46,19 @@ export class SpeechEngineSession {
     private closed = false;
     private log: (...args: unknown[]) => void;
 
-    constructor(ws: WebSocketLike, options?: { debug?: boolean }) {
+    private authScheme: AuthScheme | undefined;
+
+    /**
+     * @param options.authScheme How the connection was verified; when set, the session answers `init` with an
+     *     `init_ack` that reports it (and this SDK's name and version) to ElevenLabs.
+     */
+    constructor(ws: WebSocketLike, options?: { debug?: boolean; authScheme?: AuthScheme }) {
+        const scheme = options?.authScheme;
+        if (scheme !== undefined && scheme !== AUTH_SCHEME_MLDSA && scheme !== AUTH_SCHEME_HS256 && scheme !== AUTH_SCHEME_NONE) {
+            throw new Error(`unknown authScheme: ${String(scheme)}`);
+        }
         this.ws = ws;
+        this.authScheme = scheme;
         this.log = options?.debug ? (...args: unknown[]) => console.log("[SpeechEngine]", ...args) : () => {};
         this.setupWebSocket();
     }
@@ -186,6 +201,9 @@ export class SpeechEngineSession {
             case "init": {
                 this._conversationId = msg.conversation_id;
                 this.log(`session initialized, conversation_id=${msg.conversation_id}`);
+                if (this.authScheme !== undefined) {
+                    this.send({ type: "init_ack", auth_scheme: this.authScheme, sdk_name: SDK_NAME, sdk_version: SDK_VERSION });
+                }
                 this.emitter.emit("init", msg.conversation_id);
                 break;
             }

@@ -56,7 +56,7 @@ export class SpeechEngineClientWrapper extends SpeechEngineClient {
         requestOptions?: SpeechEngineClient.RequestOptions,
     ): Promise<SpeechEngineResource> {
         const response = await super.create(request, requestOptions);
-        return new SpeechEngineResource(response.speechEngineId, this._options, response);
+        return new SpeechEngineResource(response.speechEngineId, this.resourceOptions(requestOptions), response);
     }
 
     /**
@@ -82,7 +82,7 @@ export class SpeechEngineClientWrapper extends SpeechEngineClient {
         requestOptions?: SpeechEngineClient.RequestOptions,
     ): Promise<SpeechEngineResource> {
         const response = await super.get(speechEngineId, requestOptions);
-        return new SpeechEngineResource(speechEngineId, this._options, response);
+        return new SpeechEngineResource(speechEngineId, this.resourceOptions(requestOptions), response);
     }
 
     /**
@@ -109,7 +109,7 @@ export class SpeechEngineClientWrapper extends SpeechEngineClient {
         requestOptions?: SpeechEngineClient.RequestOptions,
     ): Promise<SpeechEngineResource> {
         const response = await super.update(speechEngineId, request, requestOptions);
-        return new SpeechEngineResource(speechEngineId, this._options, response);
+        return new SpeechEngineResource(speechEngineId, this.resourceOptions(requestOptions), response);
     }
 
     // @ts-expect-error — intentionally returns SpeechEngineResource instead of HttpResponsePromise<SpeechEngineResponse>
@@ -119,7 +119,7 @@ export class SpeechEngineClientWrapper extends SpeechEngineClient {
         requestOptions?: SpeechEngineClient.RequestOptions,
     ): Promise<SpeechEngineResource> {
         const response = await super.duplicate(speechEngineId, request, requestOptions);
-        return new SpeechEngineResource(response.speechEngineId, this._options, response);
+        return new SpeechEngineResource(response.speechEngineId, this.resourceOptions(requestOptions), response);
     }
 
     /**
@@ -143,5 +143,10 @@ export class SpeechEngineClientWrapper extends SpeechEngineClient {
         handler: SpeechEngineCallbacks,
     ): SpeechEngineAttachment {
         return new SpeechEngineResource(engineId, this._options).attach(httpServer, path, handler);
+    }
+
+    /** Client options with the call's `apiKey` override, so key refreshes and the HS256 check use the same key. */
+    private resourceOptions(requestOptions?: SpeechEngineClient.RequestOptions): typeof this._options {
+        return requestOptions?.apiKey ? { ...this._options, apiKey: requestOptions.apiKey } : this._options;
     }
 }

@@ -4,6 +4,24 @@ import WebSocket from "ws";
 import { isAbortError, type SpeechEngineCallbacks } from "./types";
 import { SpeechEngineSession } from "./SpeechEngineSession";
 import { verifySpeechEngineJwt } from "./SpeechEngineResource";
+import {
+    AUTH_SCHEME_HS256,
+    AUTH_SCHEME_MLDSA,
+    AUTH_SCHEME_NONE,
+    type AuthScheme,
+    errorMessage,
+    type HeaderSource,
+    headerValue,
+    LEGACY_HEADER,
+    MLDSA_MIN_NODE,
+    mldsaAvailable,
+    pinnedUpstreamAuth,
+    SIGNATURE_HEADER,
+    UPSTREAM_AUTH_ENV,
+    verifySpeechEngineSignature,
+    WS_URL_ENV,
+    wsUrlFromEnv,
+} from "./upstreamAuth";
 
 export interface SpeechEngineServerOptions extends SpeechEngineCallbacks {
     /**
@@ -12,18 +30,29 @@ export interface SpeechEngineServerOptions extends SpeechEngineCallbacks {
     port?: number;
 
     /**
-     * Your ElevenLabs API key. Used to verify that incoming WebSocket
-     * connections originate from the ElevenLabs API.
-     *
-     * When omitted, the server will reject all connections and throw
-     * an error on start. Pass `{ apiKey: "..." }` or set the
-     * `ELEVENLABS_API_KEY` environment variable.
+     * The engine's `upstream_auth` (issuer and ML-DSA-44 keys) to pin, as
+     * `elevenlabs.speechEngine.get()` returns it. Defaults to the
+     * `ELEVENLABS_SPEECH_ENGINE_UPSTREAM_AUTH` environment variable.
+     * Prefer `engine.attach()`, which fetches and refreshes the keys.
+     */
+    upstreamAuth?: unknown;
+
+    /**
+     * The engine's `speechEngine.wsUrl`; tokens must carry it as their
+     * audience. Required with pinned keys (or set
+     * `ELEVENLABS_SPEECH_ENGINE_WS_URL`).
+     */
+    wsUrl?: string;
+
+    /**
+     * Deprecated: verifies the HS256 header with this API key when no keys
+     * are pinned. Defaults to the `ELEVENLABS_API_KEY` environment variable.
      */
     apiKey?: string;
 
     /**
-     * The ID of the speech engine this server handles connections for.
-     * Populated automatically when created via `engine.listen()`.
+     * The `seng_` ID of the speech engine this server handles connections for.
+     * If set, only tokens for this engine are accepted.
      */
     engineId?: string;
 }
@@ -32,8 +61,10 @@ export interface SpeechEngineServerOptions extends SpeechEngineCallbacks {
  * Standalone WebSocket server that produces `SpeechEngineSession` instances for
  * each incoming connection from the ElevenLabs Speech Engine API.
  *
- * Every incoming connection is verified against the ElevenLabs API using the
- * configured API key before being accepted.
+ * Every incoming connection must carry an `X-ElevenLabs-Speech-Engine-Signature`
+ * ML-DSA-44 JWT that verifies against `upstreamAuth` (or
+ * `ELEVENLABS_SPEECH_ENGINE_UPSTREAM_AUTH`), with the engine's `wsUrl` as its
+ * audience. With only an API key, the deprecated HS256 header is checked instead.
  *
  * For integration with an existing HTTP server (e.g. Express, Next.js), use
  * `engine.attach()` instead.
@@ -42,6 +73,7 @@ export class SpeechEngineServer {
     private wss: WebSocket.Server | null = null;
     private httpServer: HttpServer | null = null;
     private options: SpeechEngineServerOptions;
+    private authScheme: AuthScheme | undefined;
 
     constructor(options: SpeechEngineServerOptions) {
         this.options = options;
@@ -53,7 +85,7 @@ export class SpeechEngineServer {
      * connections.
      */
     handleConnection(ws: WebSocket): SpeechEngineSession {
-        const session = new SpeechEngineSession(ws, { debug: this.options.debug });
+        const session = new SpeechEngineSession(ws, { debug: this.options.debug, authScheme: this.authScheme });
         this.wireHandler(session);
         return session;
     }
@@ -66,48 +98,23 @@ export class SpeechEngineServer {
             throw new Error("Server is already started");
         }
 
-        const disableAuth = this.options.disableAuth ?? false;
-        const apiKey = this.options.apiKey ?? process.env.ELEVENLABS_API_KEY;
-        if (!apiKey && !disableAuth) {
-            throw new Error(
-                "SpeechEngine.Server requires an API key to verify incoming connections. " +
-                "Pass { apiKey: \"...\" } or set the ELEVENLABS_API_KEY environment variable. " +
-                "To run without authentication, pass { disableAuth: true } — but only behind an IP allowlist.",
-            );
-        }
-
         const debug = this.options.debug ?? false;
         const log = debug ? (...args: unknown[]) => console.log("[SpeechEngine]", ...args) : () => {};
 
-        if (disableAuth) {
-            console.warn(
-                "[SpeechEngine] authentication is disabled — incoming connections will NOT be verified. " +
-                "Make sure the server is protected by an IP allowlist restricting traffic to ElevenLabs.",
-            );
-        }
+        const verify = this.resolveAuth();
 
         const httpServer = createServer();
         const wss = new WebSocket.Server({ noServer: true });
 
-        const verifyToken = disableAuth
-            ? null
-            : (token: string) => verifySpeechEngineJwt(token, apiKey as string);
-
         httpServer.on("upgrade", (req, socket: Duplex, head) => {
-            if (verifyToken) {
-                const headerValue = req.headers["x-elevenlabs-speech-engine-authorization"];
-                const token = Array.isArray(headerValue) ? headerValue[0] : headerValue;
-
-                if (!token) {
-                    log("rejected connection — missing X-Elevenlabs-Speech-Engine-Authorization header");
-                    socket.destroy();
-                    return;
-                }
-
+            if (verify) {
                 try {
-                    verifyToken(token);
+                    verify(req);
                 } catch (err) {
-                    log(`rejected connection — ${err instanceof Error ? err.message : String(err)}`);
+                    log(`rejected connection — ${errorMessage(err)}`);
+                    if (socket.writable) {
+                        socket.write("HTTP/1.1 401 Unauthorized\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
+                    }
                     socket.destroy();
                     return;
                 }
@@ -130,6 +137,61 @@ export class SpeechEngineServer {
 
         this.wss = wss;
         this.httpServer = httpServer;
+    }
+
+    /** Pick the verifier: disabled, then pinned keys (option, env), then the legacy API key. */
+    private resolveAuth(): ((req: HeaderSource) => void) | null {
+        if (this.options.disableAuth) {
+            this.authScheme = AUTH_SCHEME_NONE;
+            console.warn(
+                "[SpeechEngine] authentication is disabled — incoming connections will NOT be verified. " +
+                "Make sure the server is protected by an IP allowlist restricting traffic to ElevenLabs.",
+            );
+            return null;
+        }
+        const auth = pinnedUpstreamAuth(this.options.upstreamAuth);
+        if (auth !== undefined) {
+            auth.requireKeys();
+            const wsUrl = this.options.wsUrl || wsUrlFromEnv();
+            if (!wsUrl) {
+                throw new Error(
+                    "SpeechEngine.Server with pinned upstreamAuth keys needs the engine's WebSocket URL: pass " +
+                    `{ wsUrl } or set ${WS_URL_ENV} to its speechEngine.wsUrl, exactly as configured.`,
+                );
+            }
+            this.authScheme = AUTH_SCHEME_MLDSA;
+            const speechEngineId = this.options.engineId;
+            return (req) => {
+                const value = headerValue(req, SIGNATURE_HEADER);
+                if (!value) {
+                    throw new Error("missing X-ElevenLabs-Speech-Engine-Signature header");
+                }
+                verifySpeechEngineSignature(value, auth, { wsUrl, speechEngineId });
+            };
+        }
+
+        const apiKey = this.options.apiKey ?? process.env.ELEVENLABS_API_KEY;
+        if (!apiKey) {
+            throw new Error(
+                "SpeechEngine.Server needs the engine's upstream_auth keys to verify incoming connections. " +
+                "Use engine.attach() on the engine from elevenlabs.speechEngine.get(...), or pass { upstreamAuth } / " +
+                `set ${UPSTREAM_AUTH_ENV}. To run without authentication (on-prem), pass { disableAuth: true } — ` +
+                "but only behind an IP allowlist.",
+            );
+        }
+        const advice = mldsaAvailable()
+            ? "Use engine.attach() on the engine from elevenlabs.speechEngine.get(...), or pass { upstreamAuth, wsUrl } " +
+              `or set ${UPSTREAM_AUTH_ENV} and ${WS_URL_ENV}.`
+            : `Upgrade to Node.js ${MLDSA_MIN_NODE} or later to verify the ML-DSA-44 signature instead.`;
+        console.warn(`[SpeechEngine] SpeechEngine.Server is verifying the deprecated HS256 header signed with your API key. ${advice}`);
+        this.authScheme = AUTH_SCHEME_HS256;
+        return (req) => {
+            const value = headerValue(req, LEGACY_HEADER);
+            if (!value) {
+                throw new Error("missing X-Elevenlabs-Speech-Engine-Authorization header");
+            }
+            verifySpeechEngineJwt(value, apiKey);
+        };
     }
 
     private wireHandler(session: SpeechEngineSession): void {
