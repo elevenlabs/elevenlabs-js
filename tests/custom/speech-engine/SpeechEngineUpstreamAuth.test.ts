@@ -1,7 +1,9 @@
 import http from "node:http";
+import { normalizeClientOptions } from "../../../src/BaseClient";
 import { ElevenLabsError } from "../../../src/errors";
 import { SDK_VERSION } from "../../../src/version";
 import type { SpeechEngineAttachment } from "../../../src/wrapper/speech-engine/SpeechEngineAttachment";
+import { SpeechEngineClientWrapper } from "../../../src/wrapper/speech-engine/SpeechEngineClientWrapper";
 import { timing } from "../../../src/wrapper/speech-engine/SpeechEngineResource";
 import { SpeechEngineServer } from "../../../src/wrapper/speech-engine/SpeechEngineServer";
 import { SpeechEngineSession } from "../../../src/wrapper/speech-engine/SpeechEngineSession";
@@ -96,6 +98,39 @@ async function waitListening(server: SpeechEngineServer): Promise<void> {
 }
 
 const sig = (key: Key, overrides: Record<string, unknown> = {}) => ({ [SIG]: `Bearer ${key.sign(claims(overrides))}` });
+
+/** A FakeApi client that records the xi-api-key each request sent. */
+function recordingClient(api: FakeApi): { client: SpeechEngineClientWrapper; keys: Array<string | null> } {
+    const keys: Array<string | null> = [];
+    const recording = ((input: RequestInfo | URL, init?: RequestInit) => {
+        keys.push(new Headers(init?.headers).get("xi-api-key"));
+        return api.fetch(input, init);
+    }) as typeof fetch;
+    return {
+        client: new SpeechEngineClientWrapper(
+            normalizeClientOptions({ apiKey: TEST_API_KEY, fetch: recording, maxRetries: 0 }),
+        ),
+        keys,
+    };
+}
+
+describe("request-level apiKey override", () => {
+    it("is used for key refreshes", async () => {
+        const { client, keys } = recordingClient(new FakeApi([engineJson(EMPTY)]));
+        const engine = await client.get(ENGINE, { apiKey: "engine-key" });
+        await engine.refreshUpstreamAuth();
+        expect(keys).toEqual(["engine-key", "engine-key"]);
+    });
+
+    it("is the HS256 secret", async () => {
+        _setMldsaAvailableForTesting(false);
+        const { client } = recordingClient(new FakeApi([engineJson(EMPTY)]));
+        const engine = await client.get(ENGINE, { apiKey: "engine-key" });
+        const header = (key: string) => ({ [LEGACY]: `Bearer ${createTestJwt(validPayload(), key)}` });
+        expect(await engine.verifyRequest({ headers: header("engine-key") })).toBe(true);
+        expect(await engine.verifyRequest({ headers: header(TEST_API_KEY) })).toBe(false);
+    });
+});
 
 describeMlDsa("SpeechEngineResource with ML-DSA-44", () => {
     const KEY = new Key();
