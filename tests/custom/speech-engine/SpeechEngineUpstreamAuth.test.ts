@@ -4,7 +4,7 @@ import { ElevenLabsError } from "../../../src/errors";
 import { SDK_VERSION } from "../../../src/version";
 import type { SpeechEngineAttachment } from "../../../src/wrapper/speech-engine/SpeechEngineAttachment";
 import { SpeechEngineClientWrapper } from "../../../src/wrapper/speech-engine/SpeechEngineClientWrapper";
-import { timing } from "../../../src/wrapper/speech-engine/SpeechEngineResource";
+import { SpeechEngineResource, timing } from "../../../src/wrapper/speech-engine/SpeechEngineResource";
 import { SpeechEngineServer } from "../../../src/wrapper/speech-engine/SpeechEngineServer";
 import { SpeechEngineSession } from "../../../src/wrapper/speech-engine/SpeechEngineSession";
 import {
@@ -311,6 +311,65 @@ describeMlDsa("SpeechEngineResource with ML-DSA-44", () => {
         await Promise.resolve();
         expect(settled).toBe(true);
         expect(errorSpy).not.toHaveBeenCalled();
+    });
+
+    /** A resource without a response whose key fetch waits for `open()`; `signals` holds each fetch's AbortSignal. */
+    function gatedResource(): { engine: SpeechEngineResource; open: () => void; signals: AbortSignal[] } {
+        const api = new FakeApi([engineJson(upstreamAuth([KEY]))]);
+        const signals: AbortSignal[] = [];
+        let open!: () => void;
+        const gate = new Promise<void>((r) => (open = r));
+        const gated = (async (input: RequestInfo | URL, init?: RequestInit) => {
+            const signal = init?.signal;
+            if (signal) signals.push(signal);
+            await new Promise<void>((resolve, reject) => {
+                gate.then(resolve);
+                signal?.addEventListener("abort", () =>
+                    reject(Object.assign(new Error("aborted"), { name: "AbortError" })),
+                );
+            });
+            return api.fetch(input, init);
+        }) as typeof fetch;
+        const options = normalizeClientOptions({ apiKey: TEST_API_KEY, fetch: gated, maxRetries: 0 });
+        return { engine: new SpeechEngineResource(ENGINE, options), open, signals };
+    }
+
+    it.each([
+        "first",
+        "second",
+    ])("closing the %s of two attachments leaves the shared key load to the other", async (which) => {
+        const { engine, open, signals } = gatedResource();
+        const { server, url } = await listen();
+        const a = track(engine.attach(server, "/se", {}));
+        const b = track(engine.attach(server, "/other", {}));
+        await new Promise((r) => setTimeout(r, 20));
+        expect(signals).toHaveLength(1);
+        const [closed, kept] = which === "first" ? [a, b] : [b, a];
+        await closed.close(); // returns at once: the load isn't this attachment's to wait for
+        await expect(closed.ready).rejects.toThrow("aborted");
+        expect(signals[0].aborted).toBe(false);
+        open();
+        await kept.ready;
+        const path = kept === a ? "/se" : "/other";
+        expect((await connectAndInit(url.replace("/se", path), sig(KEY))).auth_scheme).toBe("ml-dsa-44");
+        expect(signals).toHaveLength(1);
+    });
+
+    it("closing the last attachment aborts the shared key load; a new attachment loads again", async () => {
+        const { engine, open, signals } = gatedResource();
+        const { server, url } = await listen();
+        const a = engine.attach(server, "/se", {});
+        const b = engine.attach(server, "/other", {});
+        await new Promise((r) => setTimeout(r, 20));
+        await a.close();
+        expect(signals[0].aborted).toBe(false);
+        await b.close();
+        expect(signals[0].aborted).toBe(true);
+        open();
+        const c = track(engine.attach(server, "/se", {}));
+        await c.ready;
+        expect(signals).toHaveLength(2);
+        expect((await connectAndInit(url, sig(KEY))).auth_scheme).toBe("ml-dsa-44");
     });
 
     it("attach() with pinned keys and no ws_url throws at once; the env var fixes it", async () => {

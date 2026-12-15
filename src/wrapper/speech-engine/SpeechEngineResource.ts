@@ -83,6 +83,8 @@ export class SpeechEngineResource {
     /** Set when such a resource can't read the engine (e.g. a restricted API key): it keeps the HS256 check. */
     private unreadableEngine = false;
     private keyLoad: Promise<void> | undefined;
+    private keyLoadController: AbortController | undefined;
+    private keyLoadUsers = 0;
     private legacyWarned = false;
 
     /** @internal */
@@ -338,20 +340,39 @@ export class SpeechEngineResource {
     }
 
     /** Load keys once (single flight); a failed load stays failed until a refresh succeeds. */
-    private ensureKeys(signal?: AbortSignal): Promise<void> {
+    private ensureKeys(): Promise<void> {
         if (this.pinned !== undefined || this.fetched !== undefined) {
             return Promise.resolve();
         }
         if (this.keyLoad === undefined) {
-            const load = this.loadKeysAtStartup(signal);
+            // The load belongs to the resource: only the last attachment's close() aborts it.
+            const controller = new AbortController();
+            const load = this.loadKeysAtStartup(controller.signal);
             this.keyLoad = load;
+            this.keyLoadController = controller;
             load.catch(() => {
-                // An aborted load (attachment closed) may be retried; a failed one is not, so requests can't
+                // An aborted load (all attachments closed) may be retried; a failed one is not, so requests can't
                 // trigger API calls.
-                if (signal?.aborted && this.keyLoad === load) this.keyLoad = undefined;
+                if (controller.signal.aborted && this.keyLoad === load) this.keyLoad = undefined;
+            }).finally(() => {
+                if (this.keyLoadController === controller) this.keyLoadController = undefined;
             });
         }
         return this.keyLoad;
+    }
+
+    /** Called by each attachment's close(): the last one aborts a pending key load and waits for it to unwind. */
+    private releaseKeyLoad(): Promise<void> {
+        this.keyLoadUsers--;
+        const load = this.keyLoad;
+        if (this.keyLoadUsers > 0 || this.keyLoadController === undefined || load === undefined) {
+            return Promise.resolve();
+        }
+        this.keyLoadController.abort();
+        return load.then(
+            () => {},
+            () => {},
+        );
     }
 
     private async loadKeysAtStartup(signal?: AbortSignal): Promise<void> {
@@ -426,8 +447,9 @@ export class SpeechEngineResource {
             );
         }
 
-        const controller = new AbortController();
-        const ready = this.ensureKeys(controller.signal).then(() => {
+        const controller = new AbortController(); // this attachment's lifetime
+        this.keyLoadUsers++;
+        const ready = untilAborted(this.ensureKeys(), controller.signal).then(() => {
             if (this.unreadableEngine) {
                 clearInterval(timer); // nothing to refresh: the client can't read the engine
                 return;
@@ -462,11 +484,17 @@ export class SpeechEngineResource {
         }, REFRESH_INTERVAL_MS);
         timer.unref?.();
 
-        const stop = async (): Promise<void> => {
-            clearInterval(timer);
-            controller.abort();
-            // Let an in-flight load or refresh unwind before returning.
-            await Promise.allSettled([ready, inFlight ?? Promise.resolve()]);
+        let stopped: Promise<void> | undefined;
+        const stop = (): Promise<void> => {
+            if (stopped === undefined) {
+                clearInterval(timer);
+                controller.abort();
+                // Let this attachment's refresh, and the shared load if this was its last user, unwind first.
+                stopped = Promise.allSettled([ready, inFlight ?? Promise.resolve(), this.releaseKeyLoad()]).then(
+                    () => {},
+                );
+            }
+            return stopped;
         };
         return { ready, stop };
     }
@@ -512,6 +540,28 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
             reject(new Error("aborted"));
         };
         signal?.addEventListener("abort", onAbort, { once: true });
+    });
+}
+
+/** `promise`, or a rejection as soon as `signal` aborts (the promise itself carries on). */
+function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+    return new Promise((resolve, reject) => {
+        const onAbort = () => reject(new Error("aborted"));
+        if (signal.aborted) {
+            onAbort();
+            return;
+        }
+        signal.addEventListener("abort", onAbort, { once: true });
+        promise.then(
+            (value) => {
+                signal.removeEventListener("abort", onAbort);
+                resolve(value);
+            },
+            (err) => {
+                signal.removeEventListener("abort", onAbort);
+                reject(err);
+            },
+        );
     });
 }
 
