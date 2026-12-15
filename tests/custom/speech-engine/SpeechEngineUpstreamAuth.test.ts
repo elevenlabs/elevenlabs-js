@@ -288,6 +288,23 @@ describeMlDsa("SpeechEngineResource with ML-DSA-44", () => {
         expect((await connectAndInit(url, sig(KEY))).auth_scheme).toBe("ml-dsa-44");
     });
 
+    it("attach() with pinned keys and an agent_ alias throws at once, without an API call", async () => {
+        process.env[UPSTREAM_AUTH_ENV] = JSON.stringify(upstreamAuth([KEY]));
+        process.env[WS_URL_ENV] = WS_URL;
+        const api = new FakeApi([500], "agent_123");
+        const { server } = await listen();
+        expect(() => api.client().attach("agent_123", server, "/se", {})).toThrow("pass the seng_ ID");
+        expect(api.calls).toBe(0);
+    });
+
+    it("pinned keys work on an engine fetched by its agent_ alias", async () => {
+        process.env[UPSTREAM_AUTH_ENV] = JSON.stringify(upstreamAuth([KEY]));
+        const engine = await new FakeApi([engineJson(EMPTY)], "agent_123").client().get("agent_123");
+        const { server, url } = await listen();
+        track(engine.attach(server, "/se", {}));
+        expect((await connectAndInit(url, sig(KEY))).auth_scheme).toBe("ml-dsa-44");
+    });
+
     it("disableAuth skips fetching keys", async () => {
         const api = new FakeApi([engineJson(EMPTY)]);
         const { server, url } = await listen();

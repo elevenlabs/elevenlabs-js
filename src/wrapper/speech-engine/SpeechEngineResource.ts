@@ -406,6 +406,12 @@ export class SpeechEngineResource {
     private startKeyManagement(): { ready: Promise<void>; stop: () => Promise<void> } {
         if (this.pinned !== undefined) {
             this.pinned.requireKeys(); // throws at once where ML-DSA-44 is unavailable
+            if (!this.canonicalEngineId().startsWith("seng_")) {
+                throw new SpeechEngineConfigError(
+                    `speech engine ${this.engineId}: with pinned upstream_auth keys, pass the seng_ ID; ` +
+                        "an alias can't be resolved without an API call",
+                );
+            }
             if (this.wsUrl() === undefined) {
                 throw new SpeechEngineConfigError(
                     `speech engine ${this.engineId}: no ws_url to check the token's audience against; ` +
