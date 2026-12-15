@@ -1,5 +1,6 @@
 import { EventEmitter } from "node:events";
 import WebSocket from "ws";
+import { emitSafeError } from "../emitSafeError";
 import {
     isAbortError,
     type IncomingMessage,
@@ -109,7 +110,11 @@ export class SpeechEngineSession {
             this.log(`starting streamed response, event_id=${this.currentEventId}`);
             return this.streamResponse(response).catch((err) => {
                 if (isAbortError(err)) return;
-                this.emitter.emit("error", err instanceof Error ? err : new Error(String(err)));
+                emitSafeError(
+                    this.emitter,
+                    "error",
+                    err instanceof Error ? err : new Error(String(err)),
+                );
             });
         }
     }
@@ -150,7 +155,8 @@ export class SpeechEngineSession {
                 const msg = JSON.parse(data.toString()) as IncomingMessage;
                 this.handleMessage(msg);
             } catch (err) {
-                this.emitter.emit(
+                emitSafeError(
+                    this.emitter,
                     "error",
                     err instanceof Error ? err : new Error(String(err)),
                 );
@@ -165,7 +171,7 @@ export class SpeechEngineSession {
         });
 
         this.ws.on("error", (err: Error) => {
-            this.emitter.emit("error", err);
+            emitSafeError(this.emitter, "error", err);
         });
     }
 
@@ -211,7 +217,7 @@ export class SpeechEngineSession {
             }
 
             case "error": {
-                this.emitter.emit("error", new Error(msg.message));
+                emitSafeError(this.emitter, "error", new Error(msg.message));
                 break;
             }
 

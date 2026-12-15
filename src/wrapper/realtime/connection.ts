@@ -1,6 +1,7 @@
 import WebSocket from "ws";
 import type { ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
+import { emitSafeError } from "../emitSafeError";
 import type { AudioFormat, CommitStrategy } from "./scribe";
 
 export interface InputAudioChunk {
@@ -578,67 +579,67 @@ export class RealtimeConnection {
                     this.eventEmitter.emit(RealtimeEvents.SPEAKER_NAMES, data);
                     break;
                 case "error":
-                    this.emitError(data);
+                    emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, data);
                     break;
                 case "auth_error":
                     this.eventEmitter.emit(RealtimeEvents.AUTH_ERROR, data);
-                    this.emitError(data);
+                    emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, data);
                     break;
                 case "quota_exceeded":
                     this.eventEmitter.emit(RealtimeEvents.QUOTA_EXCEEDED, data);
-                    this.emitError(data);
+                    emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, data);
                     break;
                 case "commit_throttled":
                     this.eventEmitter.emit(RealtimeEvents.COMMIT_THROTTLED, data);
-                    this.emitError(data);
+                    emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, data);
                     break;
                 case "transcriber_error":
                     this.eventEmitter.emit(RealtimeEvents.TRANSCRIBER_ERROR, data);
-                    this.emitError(data);
+                    emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, data);
                     break;
                 case "unaccepted_terms":
                     // The event name keeps its original spelling so existing
                     // subscribers are unaffected.
                     this.eventEmitter.emit(RealtimeEvents.UNACCEPTED_TERMS_ERROR, data);
-                    this.emitError(data);
+                    emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, data);
                     break;
                 case "rate_limited":
                     this.eventEmitter.emit(RealtimeEvents.RATE_LIMITED, data);
-                    this.emitError(data);
+                    emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, data);
                     break;
                 case "input_error":
                     this.eventEmitter.emit(RealtimeEvents.INPUT_ERROR, data);
-                    this.emitError(data);
+                    emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, data);
                     break;
                 case "invalid_request":
                     this.eventEmitter.emit(RealtimeEvents.INVALID_REQUEST, data);
-                    this.emitError(data);
+                    emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, data);
                     break;
                 case "queue_overflow":
                     this.eventEmitter.emit(RealtimeEvents.QUEUE_OVERFLOW, data);
-                    this.emitError(data);
+                    emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, data);
                     break;
                 case "resource_exhausted":
                     this.eventEmitter.emit(RealtimeEvents.RESOURCE_EXHAUSTED, data);
-                    this.emitError(data);
+                    emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, data);
                     break;
                 case "session_time_limit_exceeded":
                     this.eventEmitter.emit(RealtimeEvents.SESSION_TIME_LIMIT_EXCEEDED, data);
-                    this.emitError(data);
+                    emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, data);
                     break;
                 case "chunk_size_exceeded":
                     this.eventEmitter.emit(RealtimeEvents.CHUNK_SIZE_EXCEEDED, data);
-                    this.emitError(data);
+                    emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, data);
                     break;
                 case "insufficient_audio_activity":
                     this.eventEmitter.emit(RealtimeEvents.INSUFFICIENT_AUDIO_ACTIVITY, data);
-                    this.emitError(data);
+                    emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, data);
                     break;
             }
         });
 
         this.websocket.on("error", (error: Error) => {
-            this.emitError(error);
+            emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, error);
         });
 
         this.websocket.on("close", () => {
@@ -656,19 +657,6 @@ export class RealtimeConnection {
     }
 
     /**
-     * Emits the ERROR event when a listener is attached, or logs the error
-     * otherwise. An unhandled "error" event on an EventEmitter throws, which
-     * would crash the process even for non-fatal server error messages.
-     */
-    private emitError(error: RealtimeErrorPayload): void {
-        if (this.eventEmitter.listenerCount(RealtimeEvents.ERROR) > 0) {
-            this.eventEmitter.emit(RealtimeEvents.ERROR, error);
-        } else {
-            console.error(error);
-        }
-    }
-
-    /**
      * @internal
      * Used internally by ScribeRealtime to surface a failure that happens after
      * connect() has already resolved, such as ffmpeg being unavailable for URL
@@ -677,7 +665,7 @@ export class RealtimeConnection {
      * because no audio will arrive.
      */
     public fail(error: Error): void {
-        this.emitError(error);
+        emitSafeError(this.eventEmitter, RealtimeEvents.ERROR, error);
         this.close();
     }
 
