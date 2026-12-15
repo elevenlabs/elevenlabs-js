@@ -325,8 +325,9 @@ describeMlDsa("SpeechEngineResource with ML-DSA-44", () => {
             if (signal) signals.push(signal);
             await new Promise<void>((resolve, reject) => {
                 gate.then(resolve);
+                // Takes a while to unwind after an abort, like a real request.
                 signal?.addEventListener("abort", () =>
-                    reject(Object.assign(new Error("aborted"), { name: "AbortError" })),
+                    setTimeout(() => reject(Object.assign(new Error("aborted"), { name: "AbortError" })), 50),
                 );
             });
             return api.fetch(input, init);
@@ -370,6 +371,23 @@ describeMlDsa("SpeechEngineResource with ML-DSA-44", () => {
         const c = track(engine.attach(server, "/se", {}));
         await c.ready;
         expect(signals).toHaveLength(2);
+        expect((await connectAndInit(url, sig(KEY))).auth_scheme).toBe("ml-dsa-44");
+    });
+
+    it("an attach() while the aborted load is still unwinding starts a fresh load", async () => {
+        const { engine, open, signals } = gatedResource();
+        const { server, url } = await listen();
+        const a = engine.attach(server, "/old", {});
+        await new Promise((r) => setTimeout(r, 20));
+        const closing = a.close(); // aborts the load, which takes 50 ms to unwind
+        const c = track(engine.attach(server, "/se", {}));
+        await new Promise((r) => setTimeout(r, 20));
+        expect(signals).toHaveLength(2);
+        expect(signals[0].aborted).toBe(true);
+        expect(signals[1].aborted).toBe(false);
+        open();
+        await c.ready;
+        await closing;
         expect((await connectAndInit(url, sig(KEY))).auth_scheme).toBe("ml-dsa-44");
     });
 

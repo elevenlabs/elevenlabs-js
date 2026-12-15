@@ -350,11 +350,8 @@ export class SpeechEngineResource {
             const load = this.loadKeysAtStartup(controller.signal);
             this.keyLoad = load;
             this.keyLoadController = controller;
-            load.catch(() => {
-                // An aborted load (all attachments closed) may be retried; a failed one is not, so requests can't
-                // trigger API calls.
-                if (controller.signal.aborted && this.keyLoad === load) this.keyLoad = undefined;
-            }).finally(() => {
+            // A failed load stays in keyLoad, so requests can't trigger API calls; releaseKeyLoad() drops an aborted one.
+            load.catch(() => {}).finally(() => {
                 if (this.keyLoadController === controller) this.keyLoadController = undefined;
             });
         }
@@ -369,6 +366,9 @@ export class SpeechEngineResource {
             return Promise.resolve();
         }
         this.keyLoadController.abort();
+        // Drop it now, not when it unwinds: an attach() in between must start a fresh load, not join this one.
+        this.keyLoad = undefined;
+        this.keyLoadController = undefined;
         return load.then(
             () => {},
             () => {},
