@@ -422,15 +422,20 @@ export class Music {
         return -1;
     }
 
-    private findAudioStartIndex(responseBytes: Uint8Array, startIndex: number): number {        
-        const foundAtCRLF = this.findIndex(responseBytes, startIndex, new TextEncoder().encode("\r\n\r\n"));
-        if (foundAtCRLF !== -1) {
-            return  foundAtCRLF + 4;
-        }
-        
-        const foundAtLF = this.findIndex(responseBytes, startIndex, new TextEncoder().encode("\n\n"));
-        if (foundAtLF !== -1) {
-            return foundAtLF + 2;
+    private findAudioStartIndex(responseBytes: Uint8Array, startIndex: number): number {
+        // Stop at the first blank line. Either separator can also occur in the binary audio.
+        const LF = 10;
+        const CR = 13;
+        for (let i = startIndex; i < responseBytes.length; i++) {
+            if (responseBytes[i] !== LF) {
+                continue;
+            }
+            if (responseBytes[i + 1] === LF) {
+                return i + 2;
+            }
+            if (responseBytes[i + 1] === CR && responseBytes[i + 2] === LF) {
+                return i + 3;
+            }
         }
 
         throw new Error("Could not find body start index");
