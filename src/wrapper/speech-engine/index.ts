@@ -5,6 +5,14 @@ export { SpeechEngineServer, type SpeechEngineServerOptions } from "./SpeechEngi
 export { SpeechEngineResource } from "./SpeechEngineResource";
 export { SpeechEngineAttachment } from "./SpeechEngineAttachment";
 export { SpeechEngineClientWrapper } from "./SpeechEngineClientWrapper";
+export {
+    SpeechEngineConfigError,
+    UpstreamAuth,
+    verifySpeechEngineSignature,
+    UPSTREAM_AUTH_ENV,
+    WS_URL_ENV,
+    type AuthScheme,
+} from "./upstreamAuth";
 export type {
     TranscriptMessage,
     InitMessage,
