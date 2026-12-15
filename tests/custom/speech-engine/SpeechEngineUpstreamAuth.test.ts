@@ -31,7 +31,8 @@ import {
 
 const SIG = "X-ElevenLabs-Speech-Engine-Signature";
 const LEGACY = "X-Elevenlabs-Speech-Engine-Authorization";
-const describeMlDsa = mldsaAvailable() ? describe : describe.skip;
+// describe.skip still runs the suite callback, whose fixtures (new Key()) throw without ML-DSA-44; skip the callback too.
+const describeMlDsa = mldsaAvailable() ? describe : (name: string, _tests: () => void) => describe.skip(name, () => {});
 const EMPTY = { issuer: null, keys: [] };
 
 const cleanups: Array<() => Promise<void>> = [];
