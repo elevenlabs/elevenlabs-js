@@ -63,6 +63,19 @@ async function startConversation(config?: ConversationInitiationData) {
 }
 
 describe("Conversation session end", () => {
+    it.each([1000, 1011])("stops audio before reporting server close %i", async (code) => {
+        const { socket, audio, sessionEnded } = await startConversation();
+        const stop = jest.spyOn(audio, "stop");
+        expect(audio.input).toBeDefined();
+
+        socket.serverClose(code, "session over");
+
+        expect(sessionEnded).toHaveBeenCalledTimes(1);
+        expect(stop).toHaveBeenCalledTimes(1);
+        expect(stop.mock.invocationCallOrder[0]).toBeLessThan(sessionEnded.mock.invocationCallOrder[0]);
+        expect(audio.input).toBeUndefined();
+    });
+
     it("emits session_ended once however many times endSession is called", async () => {
         const { conversation, socket, sessionEnded } = await startConversation();
 
@@ -86,12 +99,14 @@ describe("Conversation session end", () => {
 
     it("does not emit session_ended again when endSession follows a server close", async () => {
         const { conversation, socket, audio, sessionEnded } = await startConversation();
+        const stop = jest.spyOn(audio, "stop");
 
         socket.serverClose(1000, "bye");
         conversation.endSession();
 
         expect(sessionEnded).toHaveBeenCalledTimes(1);
         expect(sessionEnded).toHaveBeenCalledWith("conv_1", 1000, "bye", expect.anything());
+        expect(stop).toHaveBeenCalledTimes(1);
         expect(audio.input).toBeUndefined();
     });
 
