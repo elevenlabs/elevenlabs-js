@@ -187,10 +187,6 @@ export class TicketsClient {
      *
      * @example
      *     await client.customerSupport.tickets.create({
-     *         requester: {
-     *             type: "email",
-     *             value: "value"
-     *         },
      *         author: {
      *             type: "human_agent"
      *         },

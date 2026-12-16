@@ -13,6 +13,7 @@ describe("WorkspacesClient", () => {
                 {
                     workspace_id: "workspace_id",
                     business_name: "business_name",
+                    metadata: { key: "value" },
                     billing_tier: "billing_tier",
                     receptionist_count: 1,
                     calls_last_30_days: 1,
@@ -23,7 +24,6 @@ describe("WorkspacesClient", () => {
                     has_payment_issue: true,
                     owner_email: "owner_email",
                     onboarding_completed_at_unix: 1,
-                    metadata: { key: "value" },
                 },
             ],
             total: 1,
@@ -50,6 +50,9 @@ describe("WorkspacesClient", () => {
                 {
                     workspaceId: "workspace_id",
                     businessName: "business_name",
+                    metadata: {
+                        key: "value",
+                    },
                     billingTier: "billing_tier",
                     receptionistCount: 1,
                     callsLast30Days: 1,
@@ -63,9 +66,6 @@ describe("WorkspacesClient", () => {
                     hasPaymentIssue: true,
                     ownerEmail: "owner_email",
                     onboardingCompletedAtUnix: 1,
-                    metadata: {
-                        key: "value",
-                    },
                 },
             ],
             total: 1,
@@ -81,6 +81,7 @@ describe("WorkspacesClient", () => {
         const rawResponseBody = {
             workspace_id: "workspace_id",
             business_name: "business_name",
+            metadata: { key: "value" },
             billing_tier: "billing_tier",
             receptionist_count: 1,
             calls_last_30_days: 1,
@@ -99,7 +100,6 @@ describe("WorkspacesClient", () => {
             has_payment_issue: true,
             owner_email: "owner_email",
             onboarding_completed_at_unix: 1,
-            metadata: { key: "value" },
             member_results: [{ email: "email", outcome: "invited", error_status: "error_status" }],
         };
 
@@ -118,6 +118,9 @@ describe("WorkspacesClient", () => {
         expect(response).toEqual({
             workspaceId: "workspace_id",
             businessName: "business_name",
+            metadata: {
+                key: "value",
+            },
             billingTier: "billing_tier",
             receptionistCount: 1,
             callsLast30Days: 1,
@@ -136,9 +139,6 @@ describe("WorkspacesClient", () => {
             hasPaymentIssue: true,
             ownerEmail: "owner_email",
             onboardingCompletedAtUnix: 1,
-            metadata: {
-                key: "value",
-            },
             memberResults: [
                 {
                     email: "email",
@@ -177,6 +177,7 @@ describe("WorkspacesClient", () => {
         const rawResponseBody = {
             workspace_id: "workspace_id",
             business_name: "business_name",
+            metadata: { key: "value" },
             billing_tier: "billing_tier",
             receptionist_count: 1,
             calls_last_30_days: 1,
@@ -195,7 +196,6 @@ describe("WorkspacesClient", () => {
             has_payment_issue: true,
             owner_email: "owner_email",
             onboarding_completed_at_unix: 1,
-            metadata: { key: "value" },
         };
 
         server
@@ -211,6 +211,9 @@ describe("WorkspacesClient", () => {
         expect(response).toEqual({
             workspaceId: "workspace_id",
             businessName: "business_name",
+            metadata: {
+                key: "value",
+            },
             billingTier: "billing_tier",
             receptionistCount: 1,
             callsLast30Days: 1,
@@ -229,9 +232,6 @@ describe("WorkspacesClient", () => {
             hasPaymentIssue: true,
             ownerEmail: "owner_email",
             onboardingCompletedAtUnix: 1,
-            metadata: {
-                key: "value",
-            },
         });
     });
 

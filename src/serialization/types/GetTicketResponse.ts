@@ -21,7 +21,7 @@ export const GetTicketResponse: core.serialization.ObjectSchema<
     description: core.serialization.string().optional(),
     status: TicketStatus,
     priority: TicketPriority.optional(),
-    requester: TicketRequesterResponse,
+    requester: TicketRequesterResponse.optional(),
     tagIds: core.serialization.property("tag_ids", core.serialization.list(core.serialization.string())),
     assignee: GetTicketResponseAssignee.optional(),
     secondaryAssignee: core.serialization.property("secondary_assignee", GetTicketResponseSecondaryAssignee.optional()),
@@ -40,7 +40,7 @@ export declare namespace GetTicketResponse {
         description?: string | null;
         status: TicketStatus.Raw;
         priority?: TicketPriority.Raw | null;
-        requester: TicketRequesterResponse.Raw;
+        requester?: TicketRequesterResponse.Raw | null;
         tag_ids: string[];
         assignee?: GetTicketResponseAssignee.Raw | null;
         secondary_assignee?: GetTicketResponseSecondaryAssignee.Raw | null;

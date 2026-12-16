@@ -4,6 +4,8 @@ import type * as ElevenLabs from "../index";
 
 export interface ResellerLlmTokenUsage {
     chargeType: ElevenLabs.LlmChargeType;
-    /** Tokens, summed across models. */
+    /** The LLM, as on your usage invoice; null for resellers not billed per model. */
+    model?: ElevenLabs.Llm;
+    /** Tokens. */
     quantity: number;
 }

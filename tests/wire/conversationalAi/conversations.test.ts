@@ -302,6 +302,12 @@ describe("ConversationsClient", () => {
                     batch_call_recipient_id: "batch_call_recipient_id",
                     campaign: { campaign_id: "campaign_id", campaign_lead_id: "campaign_lead_id" },
                 },
+                campaign: {
+                    campaign_id: "campaign_id",
+                    campaign_lead_id: "campaign_lead_id",
+                    cold_attempt: 1,
+                    conversation_type: "initial",
+                },
                 termination_reason: "termination_reason",
                 error: { code: 1, reason: "reason" },
                 warnings: ["warnings"],
@@ -570,6 +576,12 @@ describe("ConversationsClient", () => {
                         campaignId: "campaign_id",
                         campaignLeadId: "campaign_lead_id",
                     },
+                },
+                campaign: {
+                    campaignId: "campaign_id",
+                    campaignLeadId: "campaign_lead_id",
+                    coldAttempt: 1,
+                    conversationType: "initial",
                 },
                 terminationReason: "termination_reason",
                 error: {
@@ -927,6 +939,12 @@ describe("ConversationsClient", () => {
                     batch_call_recipient_id: "batch_call_recipient_id",
                     campaign: { campaign_id: "campaign_id", campaign_lead_id: "campaign_lead_id" },
                 },
+                campaign: {
+                    campaign_id: "campaign_id",
+                    campaign_lead_id: "campaign_lead_id",
+                    cold_attempt: 1,
+                    conversation_type: "initial",
+                },
                 termination_reason: "termination_reason",
                 error: { code: 1, reason: "reason" },
                 warnings: ["warnings"],
@@ -1194,6 +1212,12 @@ describe("ConversationsClient", () => {
                         campaignId: "campaign_id",
                         campaignLeadId: "campaign_lead_id",
                     },
+                },
+                campaign: {
+                    campaignId: "campaign_id",
+                    campaignLeadId: "campaign_lead_id",
+                    coldAttempt: 1,
+                    conversationType: "initial",
                 },
                 terminationReason: "termination_reason",
                 error: {

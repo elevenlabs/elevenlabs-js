@@ -13,6 +13,7 @@ describe("BillingPeriodsClient", () => {
                 {
                     workspace_id: "workspace_id",
                     business_name: "business_name",
+                    metadata: { key: "value" },
                     periods: [
                         {
                             billing_cycle_id: "billing_cycle_id",
@@ -52,6 +53,9 @@ describe("BillingPeriodsClient", () => {
                 {
                     workspaceId: "workspace_id",
                     businessName: "business_name",
+                    metadata: {
+                        key: "value",
+                    },
                     periods: [
                         {
                             billingCycleId: "billing_cycle_id",
@@ -92,6 +96,7 @@ describe("BillingPeriodsClient", () => {
         const rawResponseBody = {
             workspace_id: "workspace_id",
             business_name: "business_name",
+            metadata: { key: "value" },
             periods: [
                 {
                     billing_cycle_id: "billing_cycle_id",
@@ -124,6 +129,9 @@ describe("BillingPeriodsClient", () => {
         expect(response).toEqual({
             workspaceId: "workspace_id",
             businessName: "business_name",
+            metadata: {
+                key: "value",
+            },
             periods: [
                 {
                     billingCycleId: "billing_cycle_id",

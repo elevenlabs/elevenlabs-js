@@ -5,6 +5,8 @@ import type * as ElevenLabs from "../index";
 export interface ReceptionResellerWorkspaceBillingPeriods {
     workspaceId: string;
     businessName: string;
+    /** Your own key-value pairs for the workspace. */
+    metadata?: Record<string, string>;
     /** Closed periods, newest first. */
     periods: ElevenLabs.ReceptionResellerBillingPeriod[];
 }

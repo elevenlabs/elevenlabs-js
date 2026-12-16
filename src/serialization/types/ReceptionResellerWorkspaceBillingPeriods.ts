@@ -11,6 +11,7 @@ export const ReceptionResellerWorkspaceBillingPeriods: core.serialization.Object
 > = core.serialization.object({
     workspaceId: core.serialization.property("workspace_id", core.serialization.string()),
     businessName: core.serialization.property("business_name", core.serialization.string()),
+    metadata: core.serialization.record(core.serialization.string(), core.serialization.string()).optional(),
     periods: core.serialization.list(ReceptionResellerBillingPeriod),
 });
 
@@ -18,6 +19,7 @@ export declare namespace ReceptionResellerWorkspaceBillingPeriods {
     export interface Raw {
         workspace_id: string;
         business_name: string;
+        metadata?: Record<string, string> | null;
         periods: ReceptionResellerBillingPeriod.Raw[];
     }
 }

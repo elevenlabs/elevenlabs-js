@@ -7,6 +7,7 @@ import { CommittedTranscriptEntitiesPayload } from "../../../types/CommittedTran
 import { CommittedTranscriptPayload } from "../../../types/CommittedTranscriptPayload";
 import { CommittedTranscriptWithTimestampsPayload } from "../../../types/CommittedTranscriptWithTimestampsPayload";
 import { DiarizedTranscript } from "../../../types/DiarizedTranscript";
+import { EagerEndOfTurn } from "../../../types/EagerEndOfTurn";
 import { EditedTranscript } from "../../../types/EditedTranscript";
 import { KeytermsUpdated } from "../../../types/KeytermsUpdated";
 import { KeytermsUpdateRejected } from "../../../types/KeytermsUpdateRejected";
@@ -30,6 +31,7 @@ import { ScribeWarning } from "../../../types/ScribeWarning";
 import { SessionStartedPayload } from "../../../types/SessionStartedPayload";
 import { SpeakerNames } from "../../../types/SpeakerNames";
 import { SpeakersMerged } from "../../../types/SpeakersMerged";
+import { TurnResumed } from "../../../types/TurnResumed";
 
 export const ReceiveTranscription: core.serialization.Schema<
     serializers.ReceiveTranscription.Raw,
@@ -37,6 +39,8 @@ export const ReceiveTranscription: core.serialization.Schema<
 > = core.serialization.undiscriminatedUnion([
     SessionStartedPayload,
     PartialTranscriptPayload,
+    EagerEndOfTurn,
+    TurnResumed,
     CommittedTranscriptPayload,
     DiarizedTranscript,
     SpeakersMerged,
@@ -68,6 +72,8 @@ export declare namespace ReceiveTranscription {
     export type Raw =
         | SessionStartedPayload.Raw
         | PartialTranscriptPayload.Raw
+        | EagerEndOfTurn.Raw
+        | TurnResumed.Raw
         | CommittedTranscriptPayload.Raw
         | DiarizedTranscript.Raw
         | SpeakersMerged.Raw

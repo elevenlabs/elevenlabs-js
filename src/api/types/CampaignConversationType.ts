@@ -5,5 +5,6 @@ export const CampaignConversationType = {
     Retry: "retry",
     Callback: "callback",
     Redirect: "redirect",
+    Inbound: "inbound",
 } as const;
 export type CampaignConversationType = (typeof CampaignConversationType)[keyof typeof CampaignConversationType];

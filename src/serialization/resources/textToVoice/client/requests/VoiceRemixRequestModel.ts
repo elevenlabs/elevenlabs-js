@@ -3,6 +3,7 @@
 import type * as ElevenLabs from "../../../../../api/index";
 import * as core from "../../../../../core";
 import type * as serializers from "../../../../index";
+import { VoiceRemixRequestModelModelId } from "../../types/VoiceRemixRequestModelModelId";
 
 export const VoiceRemixRequestModel: core.serialization.Schema<
     serializers.VoiceRemixRequestModel.Raw,
@@ -21,6 +22,7 @@ export const VoiceRemixRequestModel: core.serialization.Schema<
         core.serialization.string().optional(),
     ),
     promptStrength: core.serialization.property("prompt_strength", core.serialization.number().optional()),
+    modelId: core.serialization.property("model_id", VoiceRemixRequestModelModelId.optional()),
 });
 
 export declare namespace VoiceRemixRequestModel {
@@ -35,5 +37,6 @@ export declare namespace VoiceRemixRequestModel {
         remixing_session_id?: string | null;
         remixing_session_iteration_id?: string | null;
         prompt_strength?: number | null;
+        model_id?: VoiceRemixRequestModelModelId.Raw | null;
     }
 }

@@ -3,6 +3,7 @@
 import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
+import { Llm } from "./Llm";
 import { LlmChargeType } from "./LlmChargeType";
 
 export const ResellerLlmTokenUsage: core.serialization.ObjectSchema<
@@ -10,12 +11,14 @@ export const ResellerLlmTokenUsage: core.serialization.ObjectSchema<
     ElevenLabs.ResellerLlmTokenUsage
 > = core.serialization.object({
     chargeType: core.serialization.property("charge_type", LlmChargeType),
+    model: Llm.optional(),
     quantity: core.serialization.number(),
 });
 
 export declare namespace ResellerLlmTokenUsage {
     export interface Raw {
         charge_type: LlmChargeType.Raw;
+        model?: Llm.Raw | null;
         quantity: number;
     }
 }

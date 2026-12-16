@@ -14,7 +14,7 @@ export const CreateTicketRequest: core.serialization.Schema<
     serializers.customerSupport.CreateTicketRequest.Raw,
     ElevenLabs.customerSupport.CreateTicketRequest
 > = core.serialization.object({
-    requester: CreateTicketRequestRequester,
+    requester: CreateTicketRequestRequester.optional(),
     author: CreateTicketRequestAuthor,
     subject: core.serialization.string(),
     description: core.serialization.string().optional(),
@@ -31,7 +31,7 @@ export const CreateTicketRequest: core.serialization.Schema<
 
 export declare namespace CreateTicketRequest {
     export interface Raw {
-        requester: CreateTicketRequestRequester.Raw;
+        requester?: CreateTicketRequestRequester.Raw | null;
         author: CreateTicketRequestAuthor.Raw;
         subject: string;
         description?: string | null;

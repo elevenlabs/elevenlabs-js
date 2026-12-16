@@ -7,8 +7,8 @@ import type * as serializers from "../index";
 export const CampaignConversationType: core.serialization.Schema<
     serializers.CampaignConversationType.Raw,
     ElevenLabs.CampaignConversationType
-> = core.serialization.enum_(["initial", "retry", "callback", "redirect"]);
+> = core.serialization.enum_(["initial", "retry", "callback", "redirect", "inbound"]);
 
 export declare namespace CampaignConversationType {
-    export type Raw = "initial" | "retry" | "callback" | "redirect";
+    export type Raw = "initial" | "retry" | "callback" | "redirect" | "inbound";
 }

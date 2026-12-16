@@ -32,4 +32,6 @@ export interface VoiceRemixRequestModel {
     remixingSessionIterationId?: string;
     /** Controls the balance of prompt versus reference audio when generating voice samples. 0 means almost no prompt influence, 1 means almost no reference audio influence. Only supported when using the eleven_ttv_v3 model. */
     promptStrength?: number;
+    /** Model to use for the remix. Possible values: eleven_ttv_v3, eleven_ttv_v4. */
+    modelId?: ElevenLabs.VoiceRemixRequestModelModelId;
 }

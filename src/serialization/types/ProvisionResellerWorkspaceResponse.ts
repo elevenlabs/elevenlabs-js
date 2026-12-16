@@ -12,6 +12,7 @@ export const ProvisionResellerWorkspaceResponse: core.serialization.ObjectSchema
 > = core.serialization.object({
     workspaceId: core.serialization.property("workspace_id", core.serialization.string()),
     businessName: core.serialization.property("business_name", core.serialization.string()),
+    metadata: core.serialization.record(core.serialization.string(), core.serialization.string()).optional(),
     billingTier: core.serialization.property("billing_tier", core.serialization.string().optional()),
     receptionistCount: core.serialization.property("receptionist_count", core.serialization.number()),
     callsLast30Days: core.serialization.property("calls_last_30_days", core.serialization.number()),
@@ -25,7 +26,6 @@ export const ProvisionResellerWorkspaceResponse: core.serialization.ObjectSchema
         "onboarding_completed_at_unix",
         core.serialization.number().optional(),
     ),
-    metadata: core.serialization.record(core.serialization.string(), core.serialization.string()).optional(),
     memberResults: core.serialization.property("member_results", core.serialization.list(TeamInviteResult).optional()),
 });
 
@@ -33,6 +33,7 @@ export declare namespace ProvisionResellerWorkspaceResponse {
     export interface Raw {
         workspace_id: string;
         business_name: string;
+        metadata?: Record<string, string> | null;
         billing_tier?: string | null;
         receptionist_count: number;
         calls_last_30_days: number;
@@ -43,7 +44,6 @@ export declare namespace ProvisionResellerWorkspaceResponse {
         has_payment_issue?: boolean | null;
         owner_email?: string | null;
         onboarding_completed_at_unix?: number | null;
-        metadata?: Record<string, string> | null;
         member_results?: TeamInviteResult.Raw[] | null;
     }
 }

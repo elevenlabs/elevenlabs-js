@@ -10,9 +10,10 @@ export const ProjectCreateRequestModelId: core.serialization.Schema<
 > = core.serialization.undiscriminatedUnion([
     core.serialization.stringLiteral("dubbing_v1"),
     core.serialization.stringLiteral("dubbing_v2"),
+    core.serialization.stringLiteral("dubbing_v2.5"),
     core.serialization.string(),
 ]);
 
 export declare namespace ProjectCreateRequestModelId {
-    export type Raw = "dubbing_v1" | "dubbing_v2" | string;
+    export type Raw = "dubbing_v1" | "dubbing_v2" | "dubbing_v2.5" | string;
 }
