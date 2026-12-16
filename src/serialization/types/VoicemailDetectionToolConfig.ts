@@ -9,10 +9,12 @@ export const VoicemailDetectionToolConfig: core.serialization.ObjectSchema<
     ElevenLabs.VoicemailDetectionToolConfig
 > = core.serialization.object({
     voicemailMessage: core.serialization.property("voicemail_message", core.serialization.string().optional()),
+    followUpToolId: core.serialization.property("follow_up_tool_id", core.serialization.string().optional()),
 });
 
 export declare namespace VoicemailDetectionToolConfig {
     export interface Raw {
         voicemail_message?: string | null;
+        follow_up_tool_id?: string | null;
     }
 }

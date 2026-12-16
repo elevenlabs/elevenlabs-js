@@ -6,6 +6,7 @@ import type * as serializers from "../index";
 import { AgentDefinitionSource } from "./AgentDefinitionSource";
 import { AsyncConversationMetadata } from "./AsyncConversationMetadata";
 import { AuthorizationMethod } from "./AuthorizationMethod";
+import { BatchCallingCampaignInformation } from "./BatchCallingCampaignInformation";
 import { ConversationChargingCommonModel } from "./ConversationChargingCommonModel";
 import { ConversationDeletionSettings } from "./ConversationDeletionSettings";
 import { ConversationHistoryBatchCallModel } from "./ConversationHistoryBatchCallModel";
@@ -39,6 +40,7 @@ export const ConversationHistoryMetadataCommonModel: core.serialization.ObjectSc
     charging: ConversationChargingCommonModel.optional(),
     phoneCall: core.serialization.property("phone_call", ConversationHistoryMetadataCommonModelPhoneCall.optional()),
     batchCall: core.serialization.property("batch_call", ConversationHistoryBatchCallModel.optional()),
+    campaign: BatchCallingCampaignInformation.optional(),
     terminationReason: core.serialization.property("termination_reason", core.serialization.string().optional()),
     error: ConversationHistoryErrorCommonModel.optional(),
     warnings: core.serialization.list(core.serialization.string()).optional(),
@@ -89,6 +91,7 @@ export declare namespace ConversationHistoryMetadataCommonModel {
         charging?: ConversationChargingCommonModel.Raw | null;
         phone_call?: ConversationHistoryMetadataCommonModelPhoneCall.Raw | null;
         batch_call?: ConversationHistoryBatchCallModel.Raw | null;
+        campaign?: BatchCallingCampaignInformation.Raw | null;
         termination_reason?: string | null;
         error?: ConversationHistoryErrorCommonModel.Raw | null;
         warnings?: string[] | null;

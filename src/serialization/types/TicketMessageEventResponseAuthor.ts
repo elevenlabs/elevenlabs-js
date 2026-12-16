@@ -6,6 +6,7 @@ import type * as serializers from "../index";
 import { TicketEventAiAgentAuthorResponse } from "./TicketEventAiAgentAuthorResponse";
 import { TicketEventHumanAgentAuthorResponse } from "./TicketEventHumanAgentAuthorResponse";
 import { TicketEventRequesterAuthorResponse } from "./TicketEventRequesterAuthorResponse";
+import { TicketEventThirdPartyAuthorResponse } from "./TicketEventThirdPartyAuthorResponse";
 
 export const TicketMessageEventResponseAuthor: core.serialization.Schema<
     serializers.TicketMessageEventResponseAuthor.Raw,
@@ -15,6 +16,7 @@ export const TicketMessageEventResponseAuthor: core.serialization.Schema<
         ai_agent: TicketEventAiAgentAuthorResponse,
         human_agent: TicketEventHumanAgentAuthorResponse,
         requester: TicketEventRequesterAuthorResponse,
+        third_party: TicketEventThirdPartyAuthorResponse,
     })
     .transform<ElevenLabs.TicketMessageEventResponseAuthor>({
         transform: (value) => value,
@@ -25,7 +27,8 @@ export declare namespace TicketMessageEventResponseAuthor {
     export type Raw =
         | TicketMessageEventResponseAuthor.AiAgent
         | TicketMessageEventResponseAuthor.HumanAgent
-        | TicketMessageEventResponseAuthor.Requester;
+        | TicketMessageEventResponseAuthor.Requester
+        | TicketMessageEventResponseAuthor.ThirdParty;
 
     export interface AiAgent extends TicketEventAiAgentAuthorResponse.Raw {
         type: "ai_agent";
@@ -37,5 +40,9 @@ export declare namespace TicketMessageEventResponseAuthor {
 
     export interface Requester extends TicketEventRequesterAuthorResponse.Raw {
         type: "requester";
+    }
+
+    export interface ThirdParty extends TicketEventThirdPartyAuthorResponse.Raw {
+        type: "third_party";
     }
 }

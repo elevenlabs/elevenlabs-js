@@ -99,6 +99,14 @@ export class MusicClient {
             _body.append("use_audio_as_reference", request.useAudioAsReference?.toString());
         }
 
+        if (request.finetuneId != null) {
+            _body.append("finetune_id", request.finetuneId);
+        }
+
+        if (request.finetuneStrength != null) {
+            _body.append("finetune_strength", request.finetuneStrength?.toString());
+        }
+
         if (request.signWithC2Pa != null) {
             _body.append("sign_with_c2pa", request.signWithC2Pa?.toString());
         }

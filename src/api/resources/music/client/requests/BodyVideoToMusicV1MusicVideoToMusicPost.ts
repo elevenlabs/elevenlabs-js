@@ -27,6 +27,10 @@ export interface BodyVideoToMusicV1MusicVideoToMusicPost {
     separateTracks?: boolean;
     /** When true, analyze the video's audio track and use its genres, BPM, instrumentation, mood, and arc as reference characteristics for music generation. */
     useAudioAsReference?: boolean;
+    /** The ID of the finetune to use for the generation */
+    finetuneId?: string;
+    /** How strongly the finetune influences the generation, where 1 is the strongest.. */
+    finetuneStrength?: number;
     /** Whether to sign the generated song with C2PA. Applicable only for mp3 files. */
     signWithC2Pa?: boolean;
 }

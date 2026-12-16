@@ -5,10 +5,6 @@ import type * as ElevenLabs from "../../../../../../index";
 /**
  * @example
  *     {
- *         requester: {
- *             type: "email",
- *             value: "value"
- *         },
  *         author: {
  *             type: "human_agent"
  *         },
@@ -16,7 +12,7 @@ import type * as ElevenLabs from "../../../../../../index";
  *     }
  */
 export interface CreateTicketRequest {
-    requester: ElevenLabs.customerSupport.CreateTicketRequestRequester;
+    requester?: ElevenLabs.customerSupport.CreateTicketRequestRequester;
     author: ElevenLabs.customerSupport.CreateTicketRequestAuthor;
     subject: string;
     description?: string;

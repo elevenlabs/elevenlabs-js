@@ -8,7 +8,7 @@ export const TicketEventRequesterAuthorResponse: core.serialization.ObjectSchema
     serializers.TicketEventRequesterAuthorResponse.Raw,
     ElevenLabs.TicketEventRequesterAuthorResponse
 > = core.serialization.object({
-    id: core.serialization.string(),
+    id: core.serialization.string().optional(),
     firstName: core.serialization.property("first_name", core.serialization.string().optional()),
     lastName: core.serialization.property("last_name", core.serialization.string().optional()),
     fullName: core.serialization.property("full_name", core.serialization.string().optional()),
@@ -17,7 +17,7 @@ export const TicketEventRequesterAuthorResponse: core.serialization.ObjectSchema
 
 export declare namespace TicketEventRequesterAuthorResponse {
     export interface Raw {
-        id: string;
+        id?: string | null;
         first_name?: string | null;
         last_name?: string | null;
         full_name?: string | null;

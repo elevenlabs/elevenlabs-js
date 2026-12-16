@@ -15,6 +15,7 @@ export const ResellerWorkspaceUsage: core.serialization.ObjectSchema<
     llmTokens: core.serialization.property("llm_tokens", core.serialization.list(ResellerLlmTokenUsage)),
     workspaceId: core.serialization.property("workspace_id", core.serialization.string()),
     businessName: core.serialization.property("business_name", core.serialization.string()),
+    metadata: core.serialization.record(core.serialization.string(), core.serialization.string()).optional(),
     phoneNumbers: core.serialization.property("phone_numbers", core.serialization.list(core.serialization.string())),
     receptionists: core.serialization.list(ResellerReceptionistUsage),
 });
@@ -25,6 +26,7 @@ export declare namespace ResellerWorkspaceUsage {
         llm_tokens: ResellerLlmTokenUsage.Raw[];
         workspace_id: string;
         business_name: string;
+        metadata?: Record<string, string> | null;
         phone_numbers: string[];
         receptionists: ResellerReceptionistUsage.Raw[];
     }

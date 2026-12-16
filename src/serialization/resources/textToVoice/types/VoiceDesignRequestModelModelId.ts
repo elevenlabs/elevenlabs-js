@@ -7,8 +7,8 @@ import type * as serializers from "../../../index";
 export const VoiceDesignRequestModelModelId: core.serialization.Schema<
     serializers.VoiceDesignRequestModelModelId.Raw,
     ElevenLabs.VoiceDesignRequestModelModelId
-> = core.serialization.enum_(["eleven_multilingual_ttv_v2", "eleven_ttv_v3"]);
+> = core.serialization.enum_(["eleven_multilingual_ttv_v2", "eleven_ttv_v3", "eleven_ttv_v4"]);
 
 export declare namespace VoiceDesignRequestModelModelId {
-    export type Raw = "eleven_multilingual_ttv_v2" | "eleven_ttv_v3";
+    export type Raw = "eleven_multilingual_ttv_v2" | "eleven_ttv_v3" | "eleven_ttv_v4";
 }

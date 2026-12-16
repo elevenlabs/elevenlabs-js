@@ -626,6 +626,7 @@ describe("ToolsClient", () => {
         const response = await client.conversationalAi.tools.getDependentAgents("tool_id", {
             cursor: "cursor",
             pageSize: 1,
+            includeBranches: true,
         });
         expect(response).toEqual({
             agents: [

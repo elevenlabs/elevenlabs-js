@@ -5,6 +5,8 @@ import type * as ElevenLabs from "../index";
 export interface ProvisionResellerWorkspaceResponse {
     workspaceId: string;
     businessName: string;
+    /** Your own key-value pairs for the workspace. */
+    metadata?: Record<string, string>;
     billingTier?: string;
     receptionistCount: number;
     callsLast30Days: number;
@@ -21,7 +23,5 @@ export interface ProvisionResellerWorkspaceResponse {
     ownerEmail?: string;
     /** When onboarding finished. Until then the onboarding wizard may replace or remove the workspace's business data. */
     onboardingCompletedAtUnix?: number;
-    /** Your own key-value pairs for the workspace. */
-    metadata?: Record<string, string>;
     memberResults?: ElevenLabs.TeamInviteResult[];
 }

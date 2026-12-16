@@ -8,6 +8,8 @@ import type * as ElevenLabs from "../../../index";
 export type ReceiveTranscription =
     | ElevenLabs.SessionStartedPayload
     | ElevenLabs.PartialTranscriptPayload
+    | ElevenLabs.EagerEndOfTurn
+    | ElevenLabs.TurnResumed
     | ElevenLabs.CommittedTranscriptPayload
     | ElevenLabs.DiarizedTranscript
     | ElevenLabs.SpeakersMerged

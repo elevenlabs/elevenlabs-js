@@ -512,7 +512,8 @@ export class ToolsClient {
      * @example
      *     await client.conversationalAi.tools.getDependentAgents("tool_id", {
      *         cursor: "cursor",
-     *         pageSize: 1
+     *         pageSize: 1,
+     *         includeBranches: true
      *     })
      */
     public getDependentAgents(
@@ -528,10 +529,11 @@ export class ToolsClient {
         request: ElevenLabs.conversationalAi.ToolsGetDependentAgentsRequest = {},
         requestOptions?: ToolsClient.RequestOptions,
     ): Promise<core.WithRawResponse<ElevenLabs.GetToolDependentAgentsResponseModel>> {
-        const { cursor, pageSize } = request;
+        const { cursor, pageSize, includeBranches } = request;
         const _queryParams: Record<string, unknown> = {
             cursor,
             page_size: pageSize,
+            include_branches: includeBranches,
         };
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,

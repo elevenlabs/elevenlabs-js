@@ -15,6 +15,7 @@ export interface ConversationHistoryMetadataCommonModel {
     charging?: ElevenLabs.ConversationChargingCommonModel;
     phoneCall?: ElevenLabs.ConversationHistoryMetadataCommonModelPhoneCall;
     batchCall?: ElevenLabs.ConversationHistoryBatchCallModel;
+    campaign?: ElevenLabs.BatchCallingCampaignInformation;
     terminationReason?: string;
     error?: ElevenLabs.ConversationHistoryErrorCommonModel;
     warnings?: string[];

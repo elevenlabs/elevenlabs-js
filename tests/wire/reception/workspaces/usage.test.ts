@@ -17,6 +17,7 @@ describe("UsageClient", () => {
                     llm_tokens: [{ charge_type: "llm_input_tokens", quantity: 1.1 }],
                     workspace_id: "workspace_id",
                     business_name: "business_name",
+                    metadata: { key: "value" },
                     phone_numbers: ["phone_numbers"],
                     receptionists: [
                         {
@@ -63,6 +64,9 @@ describe("UsageClient", () => {
                     ],
                     workspaceId: "workspace_id",
                     businessName: "business_name",
+                    metadata: {
+                        key: "value",
+                    },
                     phoneNumbers: ["phone_numbers"],
                     receptionists: [
                         {
@@ -93,9 +97,10 @@ describe("UsageClient", () => {
 
         const rawResponseBody = {
             channels: [{ channel: "phone", quantity: 1.1 }],
-            llm_tokens: [{ charge_type: "llm_input_tokens", quantity: 1.1 }],
+            llm_tokens: [{ charge_type: "llm_input_tokens", model: "gpt-4o-mini", quantity: 1.1 }],
             workspace_id: "workspace_id",
             business_name: "business_name",
+            metadata: { key: "value" },
             phone_numbers: ["phone_numbers"],
             receptionists: [
                 {
@@ -128,11 +133,15 @@ describe("UsageClient", () => {
             llmTokens: [
                 {
                     chargeType: "llm_input_tokens",
+                    model: "gpt-4o-mini",
                     quantity: 1.1,
                 },
             ],
             workspaceId: "workspace_id",
             businessName: "business_name",
+            metadata: {
+                key: "value",
+            },
             phoneNumbers: ["phone_numbers"],
             receptionists: [
                 {

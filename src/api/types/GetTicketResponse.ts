@@ -8,7 +8,7 @@ export interface GetTicketResponse {
     description?: string;
     status: ElevenLabs.TicketStatus;
     priority?: ElevenLabs.TicketPriority;
-    requester: ElevenLabs.TicketRequesterResponse;
+    requester?: ElevenLabs.TicketRequesterResponse;
     tagIds: string[];
     assignee?: ElevenLabs.GetTicketResponseAssignee;
     secondaryAssignee?: ElevenLabs.GetTicketResponseSecondaryAssignee;

@@ -14,7 +14,7 @@ export interface VoiceDesignRequestModel {
     outputFormat?: ElevenLabs.AllowedOutputFormats;
     /** Description to use for the created voice. */
     voiceDescription: string;
-    /** Model to use for the voice generation. Possible values: eleven_multilingual_ttv_v2, eleven_ttv_v3. */
+    /** Model to use for the voice generation. Possible values: eleven_multilingual_ttv_v2, eleven_ttv_v3, eleven_ttv_v4. */
     modelId?: ElevenLabs.VoiceDesignRequestModelModelId;
     /** Text to generate, text length has to be between 100 and 1000. */
     text?: string;

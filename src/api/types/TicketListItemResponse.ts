@@ -7,7 +7,7 @@ export interface TicketListItemResponse {
     subject: string;
     status: ElevenLabs.TicketStatus;
     priority?: ElevenLabs.TicketPriority;
-    requester: ElevenLabs.TicketRequesterResponse;
+    requester?: ElevenLabs.TicketRequesterResponse;
     assignee?: ElevenLabs.TicketListItemResponseAssignee;
     secondaryAssignee?: ElevenLabs.TicketListItemResponseSecondaryAssignee;
     subscribers: ElevenLabs.TicketSubscriberResponse[];

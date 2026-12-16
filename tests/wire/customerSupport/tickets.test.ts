@@ -97,11 +97,7 @@ describe("TicketsClient", () => {
     test("create", async () => {
         const server = mockServerPool.createServer();
         const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            requester: { type: "email", value: "value" },
-            author: { type: "human_agent" },
-            subject: "subject",
-        };
+        const rawRequestBody = { author: { type: "human_agent" }, subject: "subject" };
         const rawResponseBody = {
             id: "id",
             subject: "subject",
@@ -146,10 +142,6 @@ describe("TicketsClient", () => {
             .build();
 
         const response = await client.customerSupport.tickets.create({
-            requester: {
-                type: "email",
-                value: "value",
-            },
             author: {
                 type: "human_agent",
             },

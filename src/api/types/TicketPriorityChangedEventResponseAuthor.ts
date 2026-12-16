@@ -5,7 +5,8 @@ import type * as ElevenLabs from "../index";
 export type TicketPriorityChangedEventResponseAuthor =
     | ElevenLabs.TicketPriorityChangedEventResponseAuthor.AiAgent
     | ElevenLabs.TicketPriorityChangedEventResponseAuthor.HumanAgent
-    | ElevenLabs.TicketPriorityChangedEventResponseAuthor.Requester;
+    | ElevenLabs.TicketPriorityChangedEventResponseAuthor.Requester
+    | ElevenLabs.TicketPriorityChangedEventResponseAuthor.ThirdParty;
 
 export namespace TicketPriorityChangedEventResponseAuthor {
     export interface AiAgent extends ElevenLabs.TicketEventAiAgentAuthorResponse {
@@ -18,5 +19,9 @@ export namespace TicketPriorityChangedEventResponseAuthor {
 
     export interface Requester extends ElevenLabs.TicketEventRequesterAuthorResponse {
         type: "requester";
+    }
+
+    export interface ThirdParty extends ElevenLabs.TicketEventThirdPartyAuthorResponse {
+        type: "third_party";
     }
 }

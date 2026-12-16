@@ -25,8 +25,8 @@ export class ProjectsClient {
     protected readonly _options: NormalizedClientOptions<ProjectsClient.Options>;
     protected _pronunciationDictionaries: PronunciationDictionariesClient | undefined;
     protected _content: ContentClient | undefined;
-    protected _snapshots: SnapshotsClient | undefined;
     protected _chapters: ChaptersClient | undefined;
+    protected _snapshots: SnapshotsClient | undefined;
 
     constructor(options: ProjectsClient.Options = {}) {
         this._options = normalizeClientOptions(options);
@@ -40,12 +40,12 @@ export class ProjectsClient {
         return (this._content ??= new ContentClient(this._options));
     }
 
-    public get snapshots(): SnapshotsClient {
-        return (this._snapshots ??= new SnapshotsClient(this._options));
-    }
-
     public get chapters(): ChaptersClient {
         return (this._chapters ??= new ChaptersClient(this._options));
+    }
+
+    public get snapshots(): SnapshotsClient {
+        return (this._snapshots ??= new SnapshotsClient(this._options));
     }
 
     /**
