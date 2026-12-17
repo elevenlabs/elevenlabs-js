@@ -2,6 +2,16 @@ import WebSocket from "ws";
 import type { ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
 import type { AudioFormat, CommitStrategy } from "./scribe";
+import {
+    DEFAULT_SESSION_RESUME_TIMING,
+    MIN_COMMIT_AUDIO_SECONDS,
+    RESUMABLE_CLOSE_CODES,
+    SentAudioBuffer,
+    reconnectDelayMs,
+    type ReplayChunk,
+    type SessionResumeOptions,
+    type SessionResumeTiming,
+} from "./sessionResume";
 
 export interface InputAudioChunk {
     message_type: "input_audio_chunk";
@@ -148,6 +158,62 @@ export interface SessionStartedMessage {
     message_type: "session_started";
     session_id: string;
     config: Config;
+    /**
+     * Present when the session can be resumed after a dropped connection.
+     * Only sent when the sessionResume option is set.
+     */
+    resume_token?: string;
+}
+
+/**
+ * The last transcript the server committed before a dropped connection.
+ */
+export interface LastCommittedTranscript {
+    segment_index: number;
+    text: string;
+}
+
+/**
+ * Sent when a reconnect continues the session after a dropped connection.
+ *
+ * @remarks
+ * Audio from `audio_position_seconds` onwards is resent automatically, and
+ * `last_committed_transcript` is delivered as a committed transcript if it had
+ * not been received before the drop.
+ */
+export interface SessionResumedMessage {
+    message_type: "session_resumed";
+    session_id: string;
+    resume_token: string;
+    /** Where the resumed session continues, in seconds of session audio. */
+    audio_position_seconds: number;
+    last_committed_transcript: LastCommittedTranscript | null;
+    config: Config;
+}
+
+/**
+ * Sent when a reconnect could not continue the session. A new session follows,
+ * announced by a session_started event; its segment indices start again at 0.
+ */
+export interface SessionStateResetMessage {
+    message_type: "session_state_reset";
+    previous_session_id: string;
+    reason: string;
+}
+
+/**
+ * Emitted before each attempt to reconnect a dropped session.
+ */
+export interface ReconnectingEvent {
+    session_id: string;
+    /** 1 for the first attempt after a drop. */
+    attempt: number;
+    /** How long the client waits before this attempt. */
+    delay_ms: number;
+    /** Close code of the dropped connection. */
+    code: number;
+    /** Close reason of the dropped connection; empty when it went away without one. */
+    reason: string;
 }
 
 export interface PartialTranscriptMessage {
@@ -361,6 +427,8 @@ export type ServerErrorMessage =
 
 export type WebSocketMessage =
     | SessionStartedMessage
+    | SessionResumedMessage
+    | SessionStateResetMessage
     | PartialTranscriptMessage
     | FinalTranscriptMessage
     | FinalTranscriptWithTimestampsMessage
@@ -386,6 +454,12 @@ export type RealtimeErrorPayload = ServerErrorMessage | Error;
 export enum RealtimeEvents {
     /** Emitted when the session is successfully started */
     SESSION_STARTED = "session_started",
+    /** Emitted before each attempt to reconnect a dropped session. Requires the sessionResume option. */
+    RECONNECTING = "reconnecting",
+    /** Emitted when a dropped session is resumed. Requires the sessionResume option. */
+    SESSION_RESUMED = "session_resumed",
+    /** Emitted when a dropped session could not be resumed and a new session starts. Requires the sessionResume option. */
+    SESSION_STATE_RESET = "session_state_reset",
     /** Emitted when a partial (interim) transcript is available */
     PARTIAL_TRANSCRIPT = "partial_transcript",
     /** Emitted when a final transcript for a segment is available, before it is committed */
@@ -447,6 +521,9 @@ export enum RealtimeEvents {
  */
 export interface RealtimeEventMap {
     [RealtimeEvents.SESSION_STARTED]: SessionStartedMessage;
+    [RealtimeEvents.RECONNECTING]: ReconnectingEvent;
+    [RealtimeEvents.SESSION_RESUMED]: SessionResumedMessage;
+    [RealtimeEvents.SESSION_STATE_RESET]: SessionStateResetMessage;
     [RealtimeEvents.PARTIAL_TRANSCRIPT]: PartialTranscriptMessage;
     [RealtimeEvents.FINAL_TRANSCRIPT]: FinalTranscriptMessage;
     [RealtimeEvents.FINAL_TRANSCRIPT_WITH_TIMESTAMPS]: FinalTranscriptWithTimestampsMessage;
@@ -474,6 +551,41 @@ export interface RealtimeEventMap {
     [RealtimeEvents.SESSION_TIME_LIMIT_EXCEEDED]: SessionTimeLimitExceededErrorMessage;
     [RealtimeEvents.CHUNK_SIZE_EXCEEDED]: ChunkSizeExceededErrorMessage;
     [RealtimeEvents.INSUFFICIENT_AUDIO_ACTIVITY]: InsufficientAudioActivityErrorMessage;
+}
+
+/** The HTTP status a server refused the websocket handshake with, as ws reports it. */
+function handshakeStatus(error: Error | undefined): number | undefined {
+    const match = error?.message.match(/^Unexpected server response: (\d{3})$/);
+    return match ? Number(match[1]) : undefined;
+}
+
+interface ResumeState {
+    options: SessionResumeOptions;
+    timing: SessionResumeTiming;
+    /** Null once the session is known not to be resumable. */
+    buffer: SentAudioBuffer | null;
+    /** Set while the server holds the session for a reconnect. */
+    session?: { id: string; token: string };
+    lastSegmentIndex: number;
+    /** segment_index of the latest committed_transcript, which the messages after it belong to. */
+    commitIndex?: number;
+    /** `${segment_index}:${message_type}` of the per-commit messages already delivered. */
+    delivered: Set<string>;
+    /** Where audio first went unsent because the socket was already going away. */
+    heldFrom?: number;
+    /** Close once the session continues and held audio has been sent. */
+    closeWhenLive: boolean;
+    phase: "live" | "reconnecting" | "awaitingGreeting";
+    attempt: number;
+    droppedAt: number;
+    dropPosition: number;
+    dropClose: { code: number; reason: string };
+    liveSince: number;
+    fresh: boolean;
+    resetEmitted: boolean;
+    lastError?: Error;
+    reconnectTimer?: ReturnType<typeof setTimeout>;
+    greetingTimer?: ReturnType<typeof setTimeout>;
 }
 
 /**
@@ -515,9 +627,36 @@ export class RealtimeConnection {
     private eventEmitter: EventEmitter = new EventEmitter();
     private ffmpegProcess: ChildProcess | null = null;
     private currentSampleRate: number = 16000;
+    private resume: ResumeState | null = null;
+    private closedByClient = false;
+    private closeEmitted = false;
 
     constructor(sampleRate: number) {
         this.currentSampleRate = sampleRate;
+    }
+
+    /**
+     * @internal
+     * Used internally by ScribeRealtime, before the first socket is attached, when
+     * the sessionResume option is set.
+     */
+    public enableSessionResume(options: SessionResumeOptions): void {
+        this.resume = {
+            options,
+            timing: { ...DEFAULT_SESSION_RESUME_TIMING, ...options.timing },
+            buffer: new SentAudioBuffer(options.bytesPerSample, options.maxBufferedSeconds),
+            lastSegmentIndex: -1,
+            delivered: new Set(),
+            phase: "live",
+            attempt: 0,
+            droppedAt: 0,
+            dropPosition: 0,
+            dropClose: { code: 1006, reason: "" },
+            closeWhenLive: false,
+            liveSince: 0,
+            fresh: false,
+            resetEmitted: false,
+        };
     }
 
     /**
@@ -537,104 +676,13 @@ export class RealtimeConnection {
             });
         }
 
-        this.websocket.on("message", (event: WebSocket.Data) => {
-            const data = JSON.parse(event.toString()) as WebSocketMessage;
+        if (this.resume) {
+            this.attachResumable(websocket, this.resume);
+            return;
+        }
 
-            switch (data.message_type) {
-                case "session_started":
-                    this.eventEmitter.emit(RealtimeEvents.SESSION_STARTED, data);
-                    break;
-                case "partial_transcript":
-                    this.eventEmitter.emit(RealtimeEvents.PARTIAL_TRANSCRIPT, data);
-                    break;
-                case "final_transcript":
-                    this.eventEmitter.emit(RealtimeEvents.FINAL_TRANSCRIPT, data);
-                    break;
-                case "final_transcript_with_timestamps":
-                    this.eventEmitter.emit(RealtimeEvents.FINAL_TRANSCRIPT_WITH_TIMESTAMPS, data);
-                    break;
-                case "committed_transcript":
-                    this.eventEmitter.emit(RealtimeEvents.COMMITTED_TRANSCRIPT, data);
-                    break;
-                case "committed_transcript_with_timestamps":
-                    this.eventEmitter.emit(RealtimeEvents.COMMITTED_TRANSCRIPT_WITH_TIMESTAMPS, data);
-                    break;
-                case "committed_transcript_entities":
-                    this.eventEmitter.emit(RealtimeEvents.COMMITTED_TRANSCRIPT_ENTITIES, data);
-                    break;
-                case "edited_transcript":
-                    this.eventEmitter.emit(RealtimeEvents.EDITED_TRANSCRIPT, data);
-                    break;
-                case "redacted_transcript":
-                    this.eventEmitter.emit(RealtimeEvents.REDACTED_TRANSCRIPT, data);
-                    break;
-                case "diarized_transcript":
-                    this.eventEmitter.emit(RealtimeEvents.DIARIZED_TRANSCRIPT, data);
-                    break;
-                case "speakers_merged":
-                    this.eventEmitter.emit(RealtimeEvents.SPEAKERS_MERGED, data);
-                    break;
-                case "speaker_names":
-                    this.eventEmitter.emit(RealtimeEvents.SPEAKER_NAMES, data);
-                    break;
-                case "error":
-                    this.eventEmitter.emit(RealtimeEvents.ERROR, data);
-                    break;
-                case "auth_error":
-                    this.eventEmitter.emit(RealtimeEvents.AUTH_ERROR, data);
-                    this.eventEmitter.emit(RealtimeEvents.ERROR, data);
-                    break;
-                case "quota_exceeded":
-                    this.eventEmitter.emit(RealtimeEvents.QUOTA_EXCEEDED, data);
-                    this.eventEmitter.emit(RealtimeEvents.ERROR, data);
-                    break;
-                case "commit_throttled":
-                    this.eventEmitter.emit(RealtimeEvents.COMMIT_THROTTLED, data);
-                    this.eventEmitter.emit(RealtimeEvents.ERROR, data);
-                    break;
-                case "transcriber_error":
-                    this.eventEmitter.emit(RealtimeEvents.TRANSCRIBER_ERROR, data);
-                    this.eventEmitter.emit(RealtimeEvents.ERROR, data);
-                    break;
-                case "unaccepted_terms":
-                    // The event name keeps its original spelling so existing
-                    // subscribers are unaffected.
-                    this.eventEmitter.emit(RealtimeEvents.UNACCEPTED_TERMS_ERROR, data);
-                    this.eventEmitter.emit(RealtimeEvents.ERROR, data);
-                    break;
-                case "rate_limited":
-                    this.eventEmitter.emit(RealtimeEvents.RATE_LIMITED, data);
-                    this.eventEmitter.emit(RealtimeEvents.ERROR, data);
-                    break;
-                case "input_error":
-                    this.eventEmitter.emit(RealtimeEvents.INPUT_ERROR, data);
-                    this.eventEmitter.emit(RealtimeEvents.ERROR, data);
-                    break;
-                case "invalid_request":
-                    this.eventEmitter.emit(RealtimeEvents.INVALID_REQUEST, data);
-                    this.eventEmitter.emit(RealtimeEvents.ERROR, data);
-                    break;
-                case "queue_overflow":
-                    this.eventEmitter.emit(RealtimeEvents.QUEUE_OVERFLOW, data);
-                    this.eventEmitter.emit(RealtimeEvents.ERROR, data);
-                    break;
-                case "resource_exhausted":
-                    this.eventEmitter.emit(RealtimeEvents.RESOURCE_EXHAUSTED, data);
-                    this.eventEmitter.emit(RealtimeEvents.ERROR, data);
-                    break;
-                case "session_time_limit_exceeded":
-                    this.eventEmitter.emit(RealtimeEvents.SESSION_TIME_LIMIT_EXCEEDED, data);
-                    this.eventEmitter.emit(RealtimeEvents.ERROR, data);
-                    break;
-                case "chunk_size_exceeded":
-                    this.eventEmitter.emit(RealtimeEvents.CHUNK_SIZE_EXCEEDED, data);
-                    this.eventEmitter.emit(RealtimeEvents.ERROR, data);
-                    break;
-                case "insufficient_audio_activity":
-                    this.eventEmitter.emit(RealtimeEvents.INSUFFICIENT_AUDIO_ACTIVITY, data);
-                    this.eventEmitter.emit(RealtimeEvents.ERROR, data);
-                    break;
-            }
+        this.websocket.on("message", (event: WebSocket.Data) => {
+            this.dispatch(JSON.parse(event.toString()) as WebSocketMessage);
         });
 
         this.websocket.on("error", (error: Error) => {
@@ -645,6 +693,449 @@ export class RealtimeConnection {
             this.eventEmitter.emit(RealtimeEvents.CLOSE);
             this.cleanup();
         });
+    }
+
+    private dispatch(data: WebSocketMessage): void {
+        switch (data.message_type) {
+            case "session_started":
+                this.eventEmitter.emit(RealtimeEvents.SESSION_STARTED, data);
+                break;
+            case "session_resumed":
+                this.eventEmitter.emit(RealtimeEvents.SESSION_RESUMED, data);
+                break;
+            case "session_state_reset":
+                this.eventEmitter.emit(RealtimeEvents.SESSION_STATE_RESET, data);
+                break;
+            case "partial_transcript":
+                this.eventEmitter.emit(RealtimeEvents.PARTIAL_TRANSCRIPT, data);
+                break;
+            case "final_transcript":
+                this.eventEmitter.emit(RealtimeEvents.FINAL_TRANSCRIPT, data);
+                break;
+            case "final_transcript_with_timestamps":
+                this.eventEmitter.emit(RealtimeEvents.FINAL_TRANSCRIPT_WITH_TIMESTAMPS, data);
+                break;
+            case "committed_transcript":
+                this.eventEmitter.emit(RealtimeEvents.COMMITTED_TRANSCRIPT, data);
+                break;
+            case "committed_transcript_with_timestamps":
+                this.eventEmitter.emit(RealtimeEvents.COMMITTED_TRANSCRIPT_WITH_TIMESTAMPS, data);
+                break;
+            case "committed_transcript_entities":
+                this.eventEmitter.emit(RealtimeEvents.COMMITTED_TRANSCRIPT_ENTITIES, data);
+                break;
+            case "edited_transcript":
+                this.eventEmitter.emit(RealtimeEvents.EDITED_TRANSCRIPT, data);
+                break;
+            case "redacted_transcript":
+                this.eventEmitter.emit(RealtimeEvents.REDACTED_TRANSCRIPT, data);
+                break;
+            case "diarized_transcript":
+                this.eventEmitter.emit(RealtimeEvents.DIARIZED_TRANSCRIPT, data);
+                break;
+            case "speakers_merged":
+                this.eventEmitter.emit(RealtimeEvents.SPEAKERS_MERGED, data);
+                break;
+            case "speaker_names":
+                this.eventEmitter.emit(RealtimeEvents.SPEAKER_NAMES, data);
+                break;
+            case "error":
+                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                break;
+            case "auth_error":
+                this.eventEmitter.emit(RealtimeEvents.AUTH_ERROR, data);
+                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                break;
+            case "quota_exceeded":
+                this.eventEmitter.emit(RealtimeEvents.QUOTA_EXCEEDED, data);
+                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                break;
+            case "commit_throttled":
+                this.eventEmitter.emit(RealtimeEvents.COMMIT_THROTTLED, data);
+                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                break;
+            case "transcriber_error":
+                this.eventEmitter.emit(RealtimeEvents.TRANSCRIBER_ERROR, data);
+                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                break;
+            case "unaccepted_terms":
+                // The event name keeps its original spelling so existing
+                // subscribers are unaffected.
+                this.eventEmitter.emit(RealtimeEvents.UNACCEPTED_TERMS_ERROR, data);
+                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                break;
+            case "rate_limited":
+                this.eventEmitter.emit(RealtimeEvents.RATE_LIMITED, data);
+                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                break;
+            case "input_error":
+                this.eventEmitter.emit(RealtimeEvents.INPUT_ERROR, data);
+                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                break;
+            case "invalid_request":
+                this.eventEmitter.emit(RealtimeEvents.INVALID_REQUEST, data);
+                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                break;
+            case "queue_overflow":
+                this.eventEmitter.emit(RealtimeEvents.QUEUE_OVERFLOW, data);
+                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                break;
+            case "resource_exhausted":
+                this.eventEmitter.emit(RealtimeEvents.RESOURCE_EXHAUSTED, data);
+                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                break;
+            case "session_time_limit_exceeded":
+                this.eventEmitter.emit(RealtimeEvents.SESSION_TIME_LIMIT_EXCEEDED, data);
+                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                break;
+            case "chunk_size_exceeded":
+                this.eventEmitter.emit(RealtimeEvents.CHUNK_SIZE_EXCEEDED, data);
+                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                break;
+            case "insufficient_audio_activity":
+                this.eventEmitter.emit(RealtimeEvents.INSUFFICIENT_AUDIO_ACTIVITY, data);
+                this.eventEmitter.emit(RealtimeEvents.ERROR, data);
+                break;
+        }
+    }
+
+    private attachResumable(websocket: WebSocket, resume: ResumeState): void {
+        let errored = false;
+        let socketError: Error | undefined;
+
+        websocket.on("message", (event: WebSocket.Data) => {
+            if (this.websocket !== websocket) {
+                return;
+            }
+            const data = JSON.parse(event.toString()) as WebSocketMessage;
+            // Fatal errors are followed by the close; any other message means the session went on.
+            errored = "error" in data;
+            if (this.closedByClient) {
+                if (resume.phase === "live" && this.onResumableMessage(websocket, data, resume)) {
+                    this.dispatch(data);
+                }
+                return;
+            }
+            if (this.onResumableMessage(websocket, data, resume)) {
+                this.dispatch(data);
+            }
+            if (resume.closeWhenLive && resume.phase === "live" && !this.closedByClient) {
+                this.close();
+            }
+        });
+
+        // A socket error is always followed by close, which decides whether it is reported.
+        websocket.on("error", (error: Error) => {
+            socketError = error;
+        });
+
+        websocket.on("close", (code: number, reason: Buffer) => {
+            if (this.websocket !== websocket) {
+                return;
+            }
+            clearTimeout(resume.greetingTimer);
+            if (socketError) {
+                resume.lastError = socketError;
+            }
+            const final = !RESUMABLE_CLOSE_CODES.has(code) || reason.length > 0;
+            const status = handshakeStatus(socketError);
+            const refused = status !== undefined && status >= 400 && status < 500 && status !== 408 && status !== 429;
+            if (refused && resume.phase === "awaitingGreeting") {
+                this.finish(this.giveUpError(resume, socketError));
+                return;
+            }
+            if (!this.closedByClient && !errored && !final && resume.buffer !== null && resume.session) {
+                this.scheduleReconnect(resume, { code, reason: reason.toString() });
+                return;
+            }
+            this.finish(resume.phase === "live" && !this.closedByClient ? socketError : undefined);
+        });
+    }
+
+    /** Returns whether the message is dispatched to listeners as it is. */
+    private onResumableMessage(websocket: WebSocket, data: WebSocketMessage, resume: ResumeState): boolean {
+        switch (data.message_type) {
+            case "session_started":
+                if (resume.phase === "awaitingGreeting") {
+                    return this.startOver(websocket, data, resume);
+                }
+                this.adoptSession(data, resume);
+                return true;
+            case "session_resumed":
+                if (resume.phase !== "awaitingGreeting") {
+                    return true;
+                }
+                this.continueSession(websocket, data, resume);
+                return false;
+            case "session_state_reset":
+                if (resume.phase === "awaitingGreeting") {
+                    resume.resetEmitted = true;
+                    resume.fresh = true;
+                }
+                return true;
+            case "committed_transcript": {
+                const index = data.segment_index;
+                resume.commitIndex = typeof index === "number" ? index : undefined;
+                if (typeof index !== "number") {
+                    return true;
+                }
+                if (index <= resume.lastSegmentIndex) {
+                    return false;
+                }
+                resume.lastSegmentIndex = index;
+                resume.attempt = 0;
+                resume.buffer?.forgetCommitted();
+                return true;
+            }
+            case "diarized_transcript":
+                return this.firstDelivery(resume, data.segment_index, data.message_type);
+            case "committed_transcript_with_timestamps":
+            case "committed_transcript_entities":
+            case "edited_transcript":
+            case "redacted_transcript":
+                return resume.commitIndex === undefined || this.firstDelivery(resume, resume.commitIndex, data.message_type);
+            default:
+                return true;
+        }
+    }
+
+    private firstDelivery(resume: ResumeState, segmentIndex: number, messageType: string): boolean {
+        const key = `${segmentIndex}:${messageType}`;
+        if (resume.delivered.has(key)) {
+            return false;
+        }
+        resume.delivered.add(key);
+        if (resume.delivered.size > 256) {
+            const oldest = resume.delivered.values().next().value;
+            if (oldest !== undefined) {
+                resume.delivered.delete(oldest);
+            }
+        }
+        return true;
+    }
+
+    private adoptSession(data: SessionStartedMessage, resume: ResumeState): void {
+        resume.session = data.resume_token ? { id: data.session_id, token: data.resume_token } : undefined;
+        resume.lastSegmentIndex = -1;
+        resume.commitIndex = undefined;
+        resume.delivered.clear();
+        if (!data.resume_token) {
+            resume.buffer = null;
+        }
+    }
+
+    private continueSession(websocket: WebSocket, data: SessionResumedMessage, resume: ResumeState): void {
+        clearTimeout(resume.greetingTimer);
+        const buffer = resume.buffer;
+        const position = data.audio_position_seconds;
+        if (!buffer?.holds(position)) {
+            this.deliverLastCommitted(data.last_committed_transcript, resume);
+            if (this.closedByClient) {
+                return;
+            }
+            this.websocket = null;
+            websocket.close();
+            void this.reconnect(resume, true);
+            return;
+        }
+        resume.session = { id: data.session_id, token: data.resume_token };
+        this.sendReplay(websocket, buffer.replayFrom(position));
+        buffer.dropBefore(position);
+        buffer.resentFrom(position);
+        resume.phase = "live";
+        resume.liveSince = Date.now();
+        resume.heldFrom = undefined;
+
+        this.eventEmitter.emit(RealtimeEvents.SESSION_RESUMED, data);
+        this.deliverLastCommitted(data.last_committed_transcript, resume);
+    }
+
+    private deliverLastCommitted(last: LastCommittedTranscript | null, resume: ResumeState): void {
+        if (!last || last.segment_index <= resume.lastSegmentIndex) {
+            return;
+        }
+        resume.lastSegmentIndex = last.segment_index;
+        resume.commitIndex = last.segment_index;
+        const committed: CommittedTranscriptMessage = {
+            message_type: "committed_transcript",
+            text: last.text,
+            segment_index: last.segment_index,
+        };
+        this.eventEmitter.emit(RealtimeEvents.COMMITTED_TRANSCRIPT, committed);
+    }
+
+    /**
+     * A reconnect got a new session: audio sent since the drop is carried into it.
+     * Returns whether its session_started is dispatched.
+     */
+    private startOver(websocket: WebSocket, data: SessionStartedMessage, resume: ResumeState): boolean {
+        clearTimeout(resume.greetingTimer);
+        if (!resume.resetEmitted) {
+            const reset: SessionStateResetMessage = {
+                message_type: "session_state_reset",
+                previous_session_id: resume.session?.id ?? "",
+                reason: resume.fresh ? "audio_unavailable" : "not_resumed",
+            };
+            this.eventEmitter.emit(RealtimeEvents.SESSION_STATE_RESET, reset);
+            if (this.closedByClient) {
+                return false;
+            }
+        }
+        const carried = resume.buffer?.replayFrom(Math.max(resume.dropPosition, resume.buffer.start)) ?? [];
+        resume.buffer = new SentAudioBuffer(resume.options.bytesPerSample, resume.options.maxBufferedSeconds);
+        this.adoptSession(data, resume);
+        this.sendReplay(websocket, carried, resume.buffer);
+        resume.phase = "live";
+        resume.liveSince = Date.now();
+        resume.fresh = false;
+        resume.resetEmitted = false;
+        resume.heldFrom = undefined;
+        return true;
+    }
+
+    /**
+     * Sends audio from a commit boundary. A commit too short for the server to accept
+     * is left out, its audio joining the next one. `into` records the chunks as newly
+     * sent audio, for a session that starts with them.
+     */
+    private sendReplay(websocket: WebSocket, chunks: ReplayChunk[], into?: SentAudioBuffer | null): void {
+        const bytesPerSample = this.resume?.options.bytesPerSample ?? 2;
+        let uncommitted = 0;
+        for (const chunk of chunks) {
+            const sampleRate = chunk.sampleRate || this.currentSampleRate;
+            uncommitted += chunk.audio.length / (bytesPerSample * sampleRate);
+            let commit = chunk.commit;
+            if (commit && uncommitted < MIN_COMMIT_AUDIO_SECONDS) {
+                commit = false;
+                if (chunk.audio.length === 0) {
+                    continue;
+                }
+            } else if (commit) {
+                uncommitted = 0;
+            }
+            into?.appendAudio(chunk.audio, sampleRate, Date.now(), chunk.previousText);
+            if (commit) {
+                into?.appendCommit();
+            }
+            const message: InputAudioChunk = {
+                message_type: "input_audio_chunk",
+                audio_base_64: chunk.audio.toString("base64"),
+                commit,
+                sample_rate: sampleRate,
+                previous_text: chunk.previousText,
+            };
+            websocket.send(JSON.stringify(message));
+        }
+    }
+
+    /**
+     * Attempts and the resume window are shared by drops that follow each other without
+     * progress: a new commit, or a resumed socket that stays up, starts them over.
+     */
+    private scheduleReconnect(resume: ResumeState, close?: { code: number; reason: string }): void {
+        this.websocket = null;
+        if (resume.phase === "live") {
+            const now = Date.now();
+            if (now - resume.liveSince >= resume.timing.stableMs) {
+                resume.attempt = 0;
+            }
+            if (resume.attempt === 0) {
+                resume.droppedAt = now;
+            }
+            resume.phase = "reconnecting";
+            resume.dropPosition = resume.heldFrom ?? resume.buffer?.position ?? 0;
+            resume.dropClose = close ?? resume.dropClose;
+        }
+        resume.attempt += 1;
+        const delay = reconnectDelayMs(resume.attempt, resume.timing);
+        if (resume.attempt > resume.timing.maxAttempts || Date.now() - resume.droppedAt + delay > resume.timing.windowMs) {
+            resume.attempt -= 1;
+            this.finish(this.giveUpError(resume, resume.lastError));
+            return;
+        }
+        resume.reconnectTimer = setTimeout(() => void this.reconnect(resume, resume.fresh), delay);
+        const event: ReconnectingEvent = {
+            session_id: resume.session?.id ?? "",
+            attempt: resume.attempt,
+            delay_ms: delay,
+            ...resume.dropClose,
+        };
+        this.eventEmitter.emit(RealtimeEvents.RECONNECTING, event);
+    }
+
+    private giveUpError(resume: ResumeState, cause: Error | undefined): Error {
+        return new Error(
+            `Could not resume realtime session ${resume.session?.id ?? ""} after ${resume.attempt} attempts` +
+                (cause ? `: ${cause.message}` : ""),
+        );
+    }
+
+    /** `fresh` starts a new session instead of resuming, for when the audio to resend is gone. */
+    private async reconnect(resume: ResumeState, fresh: boolean): Promise<void> {
+        resume.reconnectTimer = undefined;
+        if (this.closedByClient) {
+            return;
+        }
+        resume.phase = "awaitingGreeting";
+        resume.fresh = fresh;
+        const session = resume.session;
+        const headers: Record<string, string> =
+            fresh || !session
+                ? {}
+                : {
+                      "xi-session-id": session.id,
+                      "xi-resume-token": session.token,
+                      "xi-resume-last-segment-index": String(resume.lastSegmentIndex),
+                  };
+        let websocket: WebSocket;
+        try {
+            websocket = await resume.options.openSocket(headers);
+        } catch (error) {
+            resume.lastError = error instanceof Error ? error : new Error(String(error));
+            if (!this.closedByClient) {
+                this.scheduleReconnect(resume);
+            }
+            return;
+        }
+        if (this.closedByClient) {
+            websocket.on("error", () => {});
+            websocket.terminate();
+            return;
+        }
+        this.websocket = websocket;
+        this.attachResumable(websocket, resume);
+        resume.greetingTimer = setTimeout(() => {
+            if (this.websocket === websocket) {
+                websocket.terminate();
+            }
+        }, resume.timing.greetingTimeoutMs);
+    }
+
+    private finish(error?: Error): void {
+        if (this.closeEmitted) {
+            return;
+        }
+        this.closeEmitted = true;
+        const resume = this.resume;
+        if (resume) {
+            clearTimeout(resume.reconnectTimer);
+            clearTimeout(resume.greetingTimer);
+            resume.buffer = null;
+        }
+        this.websocket = null;
+        if (error) {
+            this.emitError(error);
+        }
+        this.eventEmitter.emit(RealtimeEvents.CLOSE);
+        this.cleanup();
+    }
+
+    private emitError(error: Error): void {
+        if (this.eventEmitter.listenerCount(RealtimeEvents.ERROR) > 0) {
+            this.eventEmitter.emit(RealtimeEvents.ERROR, error);
+        } else {
+            console.error(error);
+        }
     }
 
     /**
@@ -756,6 +1247,17 @@ export class RealtimeConnection {
      * ```
      */
     public send(data: { audioBase64: string; commit?: boolean; sampleRate?: number; previousText?: string }): void {
+        if (
+            this.resume?.buffer &&
+            this.bufferForResume(
+                Buffer.from(data.audioBase64, "base64"),
+                data.sampleRate ?? this.currentSampleRate,
+                data.commit ?? false,
+                data.previousText,
+            )
+        ) {
+            return;
+        }
         if (!this.websocket || this.websocket.readyState !== WebSocket.OPEN) {
             throw new Error("WebSocket is not connected");
         }
@@ -793,6 +1295,9 @@ export class RealtimeConnection {
      * ```
      */
     public commit(): void {
+        if (this.bufferForResume(Buffer.alloc(0), this.currentSampleRate, true)) {
+            return;
+        }
         if (!this.websocket || this.websocket.readyState !== WebSocket.OPEN) {
             throw new Error("WebSocket is not connected");
         }
@@ -824,10 +1329,61 @@ export class RealtimeConnection {
      * ```
      */
     public close(): void {
+        this.closedByClient = true;
         this.cleanup();
         if (this.websocket) {
             this.websocket.close();
+        } else if (this.resume) {
+            this.finish();
         }
+    }
+
+    /**
+     * @internal
+     * Used internally by ScribeRealtime when a URL stream ends: closes once audio held
+     * for a reconnect has gone out, or right away when nothing is held.
+     */
+    public closeWhenSent(): void {
+        const resume = this.resume;
+        const state = this.websocket?.readyState;
+        const holding = resume?.phase !== "live" || state === WebSocket.CLOSING || state === WebSocket.CLOSED;
+        if (resume?.buffer && !this.closedByClient && holding) {
+            resume.closeWhenLive = true;
+            return;
+        }
+        this.close();
+    }
+
+    /**
+     * Records sent audio while the session can be resumed. Returns true when the
+     * audio is held for a reconnect instead of going out now, and false when the
+     * caller sends it as usual.
+     */
+    private bufferForResume(audio: Buffer, sampleRate: number, commit: boolean, previousText?: string): boolean {
+        const resume = this.resume;
+        const buffer = resume?.buffer;
+        if (!resume || !buffer || this.closedByClient) {
+            return false;
+        }
+        const state = this.websocket?.readyState;
+        const live = resume.phase === "live";
+        if (live && (state === WebSocket.OPEN || state === WebSocket.CONNECTING)) {
+            if (state === WebSocket.OPEN) {
+                buffer.appendAudio(audio, sampleRate, Date.now(), previousText);
+                if (commit) {
+                    buffer.appendCommit();
+                }
+            }
+            return false;
+        }
+        if (live && resume.heldFrom === undefined) {
+            resume.heldFrom = buffer.position;
+        }
+        buffer.appendAudio(audio, sampleRate, Date.now(), previousText);
+        if (commit) {
+            buffer.appendCommit();
+        }
+        return true;
     }
 
     private cleanup(): void {
