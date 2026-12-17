@@ -148,13 +148,19 @@ export class Conversation extends EventEmitter {
         this._endSession({ reason: "user" });
     }
 
+    private _stopAudio(): void {
+        if (!this.inputCallback) {
+            return;
+        }
+        // Release ownership before calling a custom stop() that may re-enter endSession().
+        this.inputCallback = undefined;
+        this.audioInterface.stop();
+    }
+
     private _endSession(details: DisconnectionDetails): void {
         const notify = !this.shouldStop;
         this.shouldStop = true;
-
-        if (this.audioInterface) {
-            this.audioInterface.stop();
-        }
+        this._stopAudio();
 
         if (this.ws) {
             this.ws.close();
@@ -338,6 +344,7 @@ export class Conversation extends EventEmitter {
             return;
         }
         this.shouldStop = true;
+        this._stopAudio();
         const closeReason = reason.toString();
         const details: DisconnectionDetails =
             NORMAL_CLOSE_CODES.includes(code) && !this.socketError
