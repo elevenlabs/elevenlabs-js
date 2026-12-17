@@ -485,6 +485,7 @@ export class ScribeRealtime {
 
         // Spawn ffmpeg to convert the stream to 16kHz mono PCM
         const ffmpegProcess = spawn("ffmpeg", [
+            "-hide_banner",          // no version banner, so stderr holds only the diagnostics
             "-i", options.url,
             "-f", "s16le",           // 16-bit PCM, little-endian
             "-acodec", "pcm_s16le",  // PCM codec
@@ -495,37 +496,71 @@ export class ScribeRealtime {
 
         connection.setFfmpegProcess(ffmpegProcess);
 
+        // Set once the stream has been reported as failed, so a spawn error that is
+        // followed by a close event is reported only once.
+        let failed = false;
+        // The last few hundred characters ffmpeg wrote to stderr, to explain a failure.
+        let stderrTail = "";
+
+        const failStream = (error: Error) => {
+            if (failed) {
+                return;
+            }
+            failed = true;
+            // When the connection is already closed (the caller or the server closed it
+            // and cleanup killed ffmpeg), there is nobody left to tell.
+            if (connection.isOpen()) {
+                connection.fail(error);
+            }
+        };
+
         ffmpegProcess.stdout?.on("data", (chunk: Buffer) => {
+            // A chunk can still arrive after the socket closed; sending it would throw
+            // from inside this stream listener and crash the process.
+            if (failed || !connection.isOpen()) {
+                return;
+            }
             const base64Audio = chunk.toString("base64");
             connection.send({
                 audioBase64: base64Audio,
             });
         });
 
-        ffmpegProcess.stdout?.on("end", () => {
-            if (commitStrategy === CommitStrategy.MANUAL) {
-                // Manual strategy: commit to process segment transcription, then close
-                console.log("Stream ended, committing segment");
-                connection.commit();
-            }
-            // Close connection since no more audio will be sent
-            connection.close();
-        });
-
         ffmpegProcess.stderr?.on("data", (data) => {
             // ffmpeg outputs progress info to stderr, only log errors
             const message = data.toString();
+            stderrTail = (stderrTail + message).slice(-500);
             if (message.includes("Error") || message.includes("error")) {
                 console.error("ffmpeg error:", message);
             }
         });
 
         ffmpegProcess.on("error", (error: Error) => {
-            console.error("Failed to start ffmpeg:", error);
+            failStream(new Error(`ffmpeg failed to run: ${error.message}`));
         });
 
-        ffmpegProcess.on("close", (code: number | null) => {
-            console.log(`ffmpeg process exited with code ${code}`);
+        // "close" fires after ffmpeg has exited and its output has been fully read, so
+        // this is the point where we know whether the stream succeeded.
+        ffmpegProcess.on("close", (code: number | null, signal: NodeJS.Signals | null) => {
+            if (failed || !connection.isOpen()) {
+                // Either the failure was already reported, or the connection was closed
+                // mid-stream and ffmpeg was killed as part of the cleanup.
+                return;
+            }
+
+            if (code !== 0) {
+                const reason = code !== null ? `exited with code ${code}` : `was terminated by ${signal}`;
+                const details = stderrTail.trim();
+                failStream(new Error(`ffmpeg ${reason} while streaming the URL${details ? `: ${details}` : ""}`));
+                return;
+            }
+
+            if (commitStrategy === CommitStrategy.MANUAL) {
+                // Manual strategy: commit to process segment transcription, then close
+                connection.commit();
+            }
+            // Close connection since no more audio will be sent
+            connection.close();
         });
     }
 }
