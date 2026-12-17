@@ -1,3 +1,4 @@
+import { join } from "path";
 import { Readable } from "stream";
 import { newFormData } from "../../src/core/form-data-utils/FormDataWrapper";
 
@@ -387,6 +388,26 @@ describe("FormDataWrapper streaming multipart uploads", () => {
         reader.releaseLock();
 
         expect(activeNodeStream.destroyed).toBe(true);
+    });
+
+    it('falls back to filename "blob" for path uploads with an empty filename', async () => {
+        const wrapper = await newFormData();
+        await wrapper.appendFile("file", {
+            path: join(__dirname, "fixtures", "voice_sample.mp3"),
+            filename: "",
+        });
+
+        const request = wrapper.getRequest();
+        expect(request.body).toBeInstanceOf(ReadableStream);
+
+        const rawBytes = await readStreamToUint8Array(request.body as ReadableStream<Uint8Array>);
+        const rawText = new TextDecoder().decode(rawBytes);
+        expect(rawText).toContain('name="file"; filename="blob"');
+
+        const parsed = await new Response(rawBytes, { headers: request.headers }).formData();
+        const file = parsed.get("file") as File;
+        expect(file.name).toBe("blob");
+        expect(file.size).toBeGreaterThan(0);
     });
 
     it("opens path uploads lazily and rejects missing files cleanly without uncaught exceptions", async () => {

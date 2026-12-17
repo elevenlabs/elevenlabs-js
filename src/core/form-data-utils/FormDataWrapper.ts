@@ -369,7 +369,7 @@ function createMultipartStream(parts: MultipartPart[], boundary: string): Readab
                             return;
                         }
 
-                        const filename = part.kind === "path" ? part.filename : part.filename || "blob";
+                        const filename = part.filename || "blob";
                         const contentType =
                             part.kind === "blob"
                                 ? part.blob.type || "application/octet-stream"
