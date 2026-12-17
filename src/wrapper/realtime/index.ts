@@ -49,3 +49,15 @@ export {
     type EntityRedactionMode
 } from "./scribe";
 
+
+export {
+    TextToSpeechRealtime,
+    TextToSpeechRealtimeConnection,
+    TextToSpeechRealtimeEvents,
+    type TextToSpeechRealtimeOptions,
+    type TextToSpeechRealtimeOutputFormat,
+    type TextToSpeechRealtimeAudioChunk,
+    type TextToSpeechRealtimeServerError,
+    type TextToSpeechRealtimeCloseEvent,
+    type TextToSpeechRealtimeEventMap,
+} from "./textToSpeech";

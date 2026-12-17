@@ -107,6 +107,47 @@ const audioStream = await elevenlabs.textToSpeech.stream("JBFqnCBsd6RMkjVDRZzb",
 stream(audioStream);
 ```
 
+### Streaming text in (realtime)
+
+When the text itself arrives in pieces, for example token by token from an LLM, open a realtime
+connection, send the text as it comes, and receive audio as it is generated. This uses the
+`stream-input` WebSocket and works in Node.js only.
+
+```ts
+import { ElevenLabsClient, TextToSpeechRealtimeEvents } from "@elevenlabs/elevenlabs-js";
+
+const elevenlabs = new ElevenLabsClient();
+
+const connection = await elevenlabs.textToSpeech.realtime.connect({
+    voiceId: "JBFqnCBsd6RMkjVDRZzb",
+    modelId: "eleven_flash_v2_5",
+    outputFormat: "pcm_24000",
+});
+
+connection.on(TextToSpeechRealtimeEvents.AUDIO, ({ audio }) => {
+    // audio is a Buffer of 24 kHz PCM
+});
+connection.on(TextToSpeechRealtimeEvents.FINAL, () => console.log("All audio received"));
+connection.on(TextToSpeechRealtimeEvents.ERROR, (error) => console.error(error));
+
+// Send whole words: each piece should end with a space.
+let pending = "";
+for await (const token of llmTokens) {
+    pending += token;
+    const lastSpace = pending.lastIndexOf(" ");
+    if (lastSpace >= 0) {
+        connection.send(pending.slice(0, lastSpace + 1));
+        pending = pending.slice(lastSpace + 1);
+    }
+}
+connection.send(`${pending} `);
+connection.end(); // generate what is left, then close
+```
+
+Use `connection.flush()` to generate audio for the text sent so far without ending the stream,
+for example at the end of each sentence. Use `connection.close()` to stop at once, for example
+when the user interrupts.
+
 ## Speech Engine
 
 Speech Engine lets you build voice-powered AI agents with a custom LLM or add voice to your existing chat agent. The ElevenLabs API connects to your server via WebSocket — each connection represents one conversation. You provide the LLM responses, ElevenLabs handles the speech.

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { AudioFormat, ElevenLabsClient, RealtimeEvents } from "../../../src/wrapper";
+import { AudioFormat, ElevenLabsClient, RealtimeEvents, TextToSpeechRealtimeEvents } from "../../../src/wrapper";
 import { ElevenLabsWifError, TokenSource, WorkloadIdentityCredentials } from "../../../src/wrapper/wif";
 import { AwsSource, containerRelativeUrl } from "../../../src/wrapper/wif/aws";
 import * as clock from "../../../src/wrapper/wif/clock";
@@ -890,6 +890,62 @@ describe("the test clock warning", () => {
             expect(consoleWarn).not.toHaveBeenCalled();
         } finally {
             consoleWarn.mockRestore();
+        }
+    });
+});
+
+describe("realtime text-to-speech auth error under WIF", () => {
+    /** A stream-input endpoint on loopback that answers every handshake with `firstMessage`, then closes. */
+    async function streamInputServer(firstMessage: Record<string, unknown>) {
+        const { WebSocketServer } = await import("ws");
+        const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
+        await new Promise<void>((resolve) => server.once("listening", () => resolve()));
+        server.on("connection", (socket) => {
+            socket.send(JSON.stringify(firstMessage));
+            socket.close();
+        });
+        const { port } = server.address() as { port: number };
+        return { baseUrl: `http://127.0.0.1:${port}`, close: () => new Promise((r) => server.close(r)) };
+    }
+
+    async function connectUntilClosed(client: ElevenLabsClient): Promise<void> {
+        const connection = await client.textToSpeech.realtime.connect({ voiceId: "voice" });
+        await new Promise<void>((resolve) => {
+            connection.on(TextToSpeechRealtimeEvents.ERROR, () => undefined);
+            connection.on(TextToSpeechRealtimeEvents.CLOSE, () => resolve());
+        });
+    }
+
+    function exchanges(requests: Array<{ url: string }>): number {
+        return requests.filter((r) => r.url.endsWith("/v1/oidc/token")).length;
+    }
+
+    it("drops a token the server refuses, so the next connect exchanges a fresh one", async () => {
+        const server = await streamInputServer({ error: "invalid_wif_token", message: "Token rejected." });
+        try {
+            const { requests, transport } = recordingFetch();
+            const client = new ElevenLabsClient({ baseUrl: server.baseUrl, fetch: transport, credentials: wifCredentials() });
+
+            await connectUntilClosed(client);
+            expect(exchanges(requests)).toBe(1);
+            await connectUntilClosed(client);
+            expect(exchanges(requests)).toBe(2);
+        } finally {
+            await server.close();
+        }
+    });
+
+    it("keeps the token after an error that is not about the credential", async () => {
+        const server = await streamInputServer({ error: "input_timeout_exceeded", message: "No text received." });
+        try {
+            const { requests, transport } = recordingFetch();
+            const client = new ElevenLabsClient({ baseUrl: server.baseUrl, fetch: transport, credentials: wifCredentials() });
+
+            await connectUntilClosed(client);
+            await connectUntilClosed(client);
+            expect(exchanges(requests)).toBe(1);
+        } finally {
+            await server.close();
         }
     });
 });
