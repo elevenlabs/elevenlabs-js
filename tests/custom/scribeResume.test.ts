@@ -88,7 +88,12 @@ jest.mock("ws", () => ({ __esModule: true, default: MockSocket }));
 
 import { RealtimeConnection, RealtimeEvents } from "../../src/wrapper/realtime/connection";
 import { AudioFormat, CommitStrategy, ScribeRealtime } from "../../src/wrapper/realtime/scribe";
-import type { SessionResumeTiming } from "../../src/wrapper/realtime/sessionResume";
+import {
+    DEFAULT_SESSION_RESUME_TIMING,
+    reconnectDelayMs,
+    SentAudioBuffer,
+    type SessionResumeTiming,
+} from "../../src/wrapper/realtime/sessionResume";
 
 const RATE = 16000;
 const connections: RealtimeConnection[] = [];
@@ -141,6 +146,8 @@ function setup(
         refuse?: boolean;
         /** Resolved before each socket is created, like refreshed auth headers. */
         beforeOpen?: () => Promise<void>;
+        /** HTTP status every reconnect handshake is refused with. */
+        refuseWith?: number;
     } = {},
 ) {
     mockSockets.length = 0;
@@ -158,7 +165,14 @@ function setup(
                 throw new Error("connect ECONNREFUSED");
             }
             const socket = new MockSocket();
-            setImmediate(() => socket.open());
+            setImmediate(() => {
+                if (options.refuseWith === undefined) {
+                    socket.open();
+                    return;
+                }
+                socket.emit("error", new Error(`Unexpected server response: ${options.refuseWith}`));
+                socket.drop(1006);
+            });
             return socket as never;
         },
     });
@@ -247,7 +261,7 @@ describe("RealtimeConnection session resume", () => {
         expect(t.commits().map((c) => c.segment_index)).toEqual([0, 1, 2]);
         expect(t.of(RealtimeEvents.SESSION_RESUMED)).toHaveLength(1);
         expect(t.of(RealtimeEvents.RECONNECTING)).toEqual([
-            { session_id: "s1", attempt: 1, delay_ms: expect.any(Number) },
+            { session_id: "s1", attempt: 1, delay_ms: expect.any(Number), code: 1006, reason: "" },
         ]);
         expect(t.of(RealtimeEvents.ERROR)).toEqual([]);
         expect(t.of(RealtimeEvents.CLOSE)).toEqual([]);
@@ -441,6 +455,7 @@ describe("RealtimeConnection session resume", () => {
     it.each([
         ["the server closes with a reason", (s: MockSocket) => s.drop(1011, "session_resumed_elsewhere")],
         ["the server closes normally", (s: MockSocket) => s.drop(1000)],
+        ["the close code is not one of a dropped connection", (s: MockSocket) => s.drop(1002)],
         [
             "an error message precedes the drop",
             (s: MockSocket) => {
@@ -682,6 +697,81 @@ describe("RealtimeConnection session resume", () => {
         expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
     });
 
+    it("reports the dropped connection's close code and reason on every attempt", async () => {
+        const t = setup({ timing: { greetingTimeoutMs: 5 } });
+        streamThreeSegments(t);
+        t.first.drop(1001);
+
+        await until(() => t.of(RealtimeEvents.RECONNECTING).length >= 2);
+        const attempts = t.of(RealtimeEvents.RECONNECTING).slice(0, 2);
+        expect(attempts).toEqual([
+            { session_id: "s1", attempt: 1, delay_ms: expect.any(Number), code: 1001, reason: "" },
+            { session_id: "s1", attempt: 2, delay_ms: expect.any(Number), code: 1001, reason: "" },
+        ]);
+    });
+
+    it("gives up at once when the server refuses the reconnect handshake", async () => {
+        const t = setup({ refuseWith: 403 });
+        streamThreeSegments(t);
+        t.first.drop();
+
+        await until(() => t.of(RealtimeEvents.CLOSE).length > 0);
+        expect(t.reconnectHeaders).toHaveLength(1);
+        expect((t.of(RealtimeEvents.ERROR)[0] as Error).message).toContain(
+            "after 1 attempts: Unexpected server response: 403",
+        );
+    });
+
+    it.each([408, 429])("keeps retrying a handshake refused with %i", async (status) => {
+        const t = setup({ refuseWith: status, timing: { maxAttempts: 3 } });
+        streamThreeSegments(t);
+        t.first.drop();
+
+        await until(() => t.of(RealtimeEvents.CLOSE).length > 0);
+        expect(t.reconnectHeaders).toHaveLength(3);
+    });
+
+    it("shares the attempt budget between drops until the session makes progress", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.drop();
+        const second = await t.nextSocket();
+        second.deliver(resumed(0, "token-2", null));
+
+        second.drop();
+        const third = await t.nextSocket();
+        third.deliver(resumed(0, "token-3", null));
+        third.deliver(committed(0, "zero"));
+        third.drop();
+        await t.nextSocket();
+
+        expect(t.of(RealtimeEvents.RECONNECTING).map((e) => (e as { attempt: number }).attempt)).toEqual([1, 2, 1]);
+    });
+
+    it("forgets audio a received commit covers", async () => {
+        let now = 0;
+        const clock = jest.spyOn(Date, "now").mockImplementation(() => now);
+        try {
+            const t = setup();
+            t.first.deliver(started("s1", "token-1"));
+            for (let second = 0; second < 70; second++) {
+                now = second * 1000;
+                t.connection.send({ audioBase64: pcm(second * RATE, 1) });
+            }
+            now = 70_000;
+            t.first.deliver(committed(0, "zero"));
+            t.first.drop();
+
+            const second = await t.nextSocket();
+            const reopened = t.nextSocket();
+            second.deliver(resumed(5, "token-2", { segment_index: 0, text: "zero" }));
+            await reopened;
+            expect(t.reconnectHeaders[1]).toEqual({});
+        } finally {
+            clock.mockRestore();
+        }
+    });
+
     it("stops reconnecting when the caller closes during backoff", async () => {
         const t = setup({ timing: { initialDelayMs: 50, maxDelayMs: 50 } });
         streamThreeSegments(t);
@@ -694,6 +784,76 @@ describe("RealtimeConnection session resume", () => {
         expect(t.reconnectHeaders).toEqual([]);
         expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
         expect(t.of(RealtimeEvents.ERROR)).toEqual([]);
+    });
+});
+
+describe("SentAudioBuffer", () => {
+    const second = (value = 0) => Buffer.alloc(RATE * 2, value);
+
+    it("holds the last 660 seconds of audio", () => {
+        const buffer = new SentAudioBuffer(2);
+        for (let i = 0; i < 700; i++) {
+            buffer.appendAudio(second(), RATE, 0);
+        }
+        expect(buffer.position).toBe(700);
+        expect(buffer.start).toBe(40);
+    });
+
+    it("on a commit, keeps audio sent in the last minute and at least a minute of audio", () => {
+        const buffer = new SentAudioBuffer(2);
+        for (let i = 0; i < 120; i++) {
+            buffer.appendAudio(second(), RATE, i * 1000);
+        }
+        buffer.forgetCommitted(120_000);
+        expect(buffer.start).toBe(60);
+
+        const burst = new SentAudioBuffer(2);
+        for (let i = 0; i < 120; i++) {
+            burst.appendAudio(second(), RATE, 0);
+        }
+        burst.forgetCommitted(1_000);
+        expect(burst.start).toBe(0);
+        burst.forgetCommitted(120_000);
+        expect(burst.start).toBe(60);
+    });
+
+    it("counts resent audio as sent when it was resent", () => {
+        const buffer = new SentAudioBuffer(2);
+        for (let i = 0; i < 120; i++) {
+            buffer.appendAudio(second(), RATE, 0);
+        }
+        buffer.resentFrom(30, 100_000);
+        buffer.forgetCommitted(120_000);
+        expect(buffer.start).toBe(30);
+    });
+});
+
+describe("session resume timing", () => {
+    it("matches the server's resume window and the agreed retry policy", () => {
+        expect(DEFAULT_SESSION_RESUME_TIMING).toMatchObject({
+            initialDelayMs: 500,
+            maxDelayMs: 10_000,
+            maxAttempts: 15,
+            windowMs: 600_000,
+            stableMs: 60_000,
+        });
+    });
+
+    it.each([
+        [1, 250, 500],
+        [3, 1000, 2000],
+        [6, 5000, 10_000],
+        [9, 5000, 10_000],
+    ])("waits between half and all of the capped exponential delay before attempt %i", (attempt, low, high) => {
+        const random = jest.spyOn(Math, "random");
+        try {
+            random.mockReturnValue(0);
+            expect(reconnectDelayMs(attempt, DEFAULT_SESSION_RESUME_TIMING)).toBe(low);
+            random.mockReturnValue(0.999999);
+            expect(reconnectDelayMs(attempt, DEFAULT_SESSION_RESUME_TIMING)).toBe(high);
+        } finally {
+            random.mockRestore();
+        }
     });
 });
 

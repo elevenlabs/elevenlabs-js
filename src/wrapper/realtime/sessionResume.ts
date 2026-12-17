@@ -3,25 +3,35 @@ import type WebSocket from "ws";
 export interface SessionResumeTiming {
     initialDelayMs: number;
     maxDelayMs: number;
+    /** Shared by consecutive drops until the session makes progress again. */
     maxAttempts: number;
-    /** The server keeps a dropped session for 600 s; attempts stop short of that. */
+    /** The server keeps a dropped session for 600 s. */
     windowMs: number;
     greetingTimeoutMs: number;
+    /** A resumed socket that stays up this long counts as progress. */
+    stableMs: number;
 }
 
 export const DEFAULT_SESSION_RESUME_TIMING: SessionResumeTiming = {
     initialDelayMs: 500,
     maxDelayMs: 10_000,
-    maxAttempts: 10,
-    windowMs: 590_000,
+    maxAttempts: 15,
+    windowMs: 600_000,
     greetingTimeoutMs: 15_000,
+    stableMs: 60_000,
 };
 
 /**
- * The server resumes at most about a minute before its latest commit, and commits at
- * least once a minute in manual mode, so three minutes of sent audio covers a resume.
+ * In manual mode the server commits at least once a minute of audio, so audio sent
+ * more than this long before a commit arrives is covered by it.
  */
-export const MAX_BUFFERED_AUDIO_SECONDS = 180;
+export const COMMIT_LAG_SECONDS = 60;
+
+/** Audio sent through a whole resume window, plus what the server may not have committed before the drop. */
+export const MAX_BUFFERED_AUDIO_SECONDS: number = 600 + COMMIT_LAG_SECONDS;
+
+/** Close codes of a connection that went away without the server ending the session. */
+export const RESUMABLE_CLOSE_CODES: ReadonlySet<number> = new Set([1001, 1005, 1006, 1011, 1012, 1013, 1014]);
 
 /** Resent audio goes out in chunks this long so a replay stays within the server's audio queue. */
 const REPLAY_CHUNK_SECONDS = 2;
@@ -49,7 +59,7 @@ export interface ReplayChunk {
 }
 
 type BufferEntry =
-    | { kind: "audio"; start: number; end: number; audio: Buffer; sampleRate: number }
+    | { kind: "audio"; start: number; end: number; audio: Buffer; sampleRate: number; sentAt: number }
     | { kind: "commit"; at: number };
 
 /**
@@ -75,12 +85,12 @@ export class SentAudioBuffer {
         return this.earliest;
     }
 
-    public appendAudio(audio: Buffer, sampleRate: number): void {
+    public appendAudio(audio: Buffer, sampleRate: number, sentAt: number = Date.now()): void {
         if (audio.length === 0) {
             return;
         }
         const end = this.total + audio.length / (this.bytesPerSample * sampleRate);
-        this.entries.push({ kind: "audio", start: this.total, end, audio, sampleRate });
+        this.entries.push({ kind: "audio", start: this.total, end, audio, sampleRate, sentAt });
         this.total = end;
         this.dropBefore(this.total - this.maxSeconds);
     }
@@ -93,6 +103,32 @@ export class SentAudioBuffer {
         return (
             position >= this.earliest - COMMIT_TOLERANCE_SECONDS && position <= this.total + COMMIT_TOLERANCE_SECONDS
         );
+    }
+
+    /**
+     * Called as a commit arrives: forgets audio sent more than {@link COMMIT_LAG_SECONDS}
+     * before `now`, which the commit covers. The latest {@link COMMIT_LAG_SECONDS} of
+     * audio is always kept, for audio sent faster than real time.
+     */
+    public forgetCommitted(now: number = Date.now()): void {
+        const cutoff = now - COMMIT_LAG_SECONDS * 1000;
+        let position = this.total - COMMIT_LAG_SECONDS;
+        for (const entry of this.entries) {
+            if (entry.kind === "audio" && entry.sentAt >= cutoff) {
+                position = Math.min(position, entry.start);
+                break;
+            }
+        }
+        this.dropBefore(position);
+    }
+
+    /** Records that the audio after `position` was sent again at `now`. */
+    public resentFrom(position: number, now: number = Date.now()): void {
+        for (const entry of this.entries) {
+            if (entry.kind === "audio" && entry.end > position) {
+                entry.sentAt = now;
+            }
+        }
     }
 
     /** Forgets whole chunks that end at or before `position`. */

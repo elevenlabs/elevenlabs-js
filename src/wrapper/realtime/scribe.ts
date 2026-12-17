@@ -193,13 +193,15 @@ interface BaseOptions {
      * {@link RealtimeEvents.SESSION_RESUMED} when the session continues, or
      * {@link RealtimeEvents.SESSION_STATE_RESET} followed by
      * {@link RealtimeEvents.SESSION_STARTED} when a new session had to be started.
-     * After several failed attempts the connection closes as it would without this option.
+     * The connection closes as it would without this option once the server refuses the
+     * reconnect, after 15 attempts, or 10 minutes after the drop.
      *
      * Sessions the server cannot resume behave exactly as without this option: its
      * session_started then carries no resume_token. This includes sessions with
      * enableLogging set to false, filterBackgroundAudio, or a single-use token.
      *
-     * Up to three minutes of sent audio is kept in memory to resend.
+     * Sent audio is kept in memory to resend: about the last minute while connected,
+     * and everything sent while reconnecting, up to 11 minutes in all.
      * @default false
      */
     sessionResume?: boolean;

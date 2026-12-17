@@ -5,6 +5,7 @@ import type { AudioFormat, CommitStrategy } from "./scribe";
 import {
     DEFAULT_SESSION_RESUME_TIMING,
     MIN_COMMIT_AUDIO_SECONDS,
+    RESUMABLE_CLOSE_CODES,
     SentAudioBuffer,
     reconnectDelayMs,
     type ReplayChunk,
@@ -209,6 +210,10 @@ export interface ReconnectingEvent {
     attempt: number;
     /** How long the client waits before this attempt. */
     delay_ms: number;
+    /** Close code of the dropped connection. */
+    code: number;
+    /** Close reason of the dropped connection; empty when it went away without one. */
+    reason: string;
 }
 
 export interface PartialTranscriptMessage {
@@ -548,6 +553,12 @@ export interface RealtimeEventMap {
     [RealtimeEvents.INSUFFICIENT_AUDIO_ACTIVITY]: InsufficientAudioActivityErrorMessage;
 }
 
+/** The HTTP status a server refused the websocket handshake with, as ws reports it. */
+function handshakeStatus(error: Error | undefined): number | undefined {
+    const match = error?.message.match(/^Unexpected server response: (\d{3})$/);
+    return match ? Number(match[1]) : undefined;
+}
+
 interface ResumeState {
     options: SessionResumeOptions;
     timing: SessionResumeTiming;
@@ -566,6 +577,8 @@ interface ResumeState {
     attempt: number;
     droppedAt: number;
     dropPosition: number;
+    dropClose: { code: number; reason: string };
+    liveSince: number;
     fresh: boolean;
     resetEmitted: boolean;
     lastError?: Error;
@@ -636,6 +649,8 @@ export class RealtimeConnection {
             attempt: 0,
             droppedAt: 0,
             dropPosition: 0,
+            dropClose: { code: 1006, reason: "" },
+            liveSince: 0,
             fresh: false,
             resetEmitted: false,
         };
@@ -816,9 +831,15 @@ export class RealtimeConnection {
             if (socketError) {
                 resume.lastError = socketError;
             }
-            const deliberate = code === 1000 || code === 1008 || reason.length > 0;
-            if (!this.closedByClient && !errored && !deliberate && resume.buffer !== null && resume.session) {
-                this.scheduleReconnect(resume);
+            const final = !RESUMABLE_CLOSE_CODES.has(code) || reason.length > 0;
+            const status = handshakeStatus(socketError);
+            const refused = status !== undefined && status >= 400 && status < 500 && status !== 408 && status !== 429;
+            if (refused && resume.phase === "awaitingGreeting") {
+                this.finish(this.giveUpError(resume, socketError));
+                return;
+            }
+            if (!this.closedByClient && !errored && !final && resume.buffer !== null && resume.session) {
+                this.scheduleReconnect(resume, { code, reason: reason.toString() });
                 return;
             }
             this.finish(resume.phase === "live" && !this.closedByClient ? socketError : undefined);
@@ -856,6 +877,8 @@ export class RealtimeConnection {
                     return false;
                 }
                 resume.lastSegmentIndex = index;
+                resume.attempt = 0;
+                resume.buffer?.forgetCommitted();
                 return true;
             }
             case "diarized_transcript":
@@ -912,8 +935,9 @@ export class RealtimeConnection {
         resume.session = { id: data.session_id, token: data.resume_token };
         this.sendReplay(websocket, buffer.replayFrom(position));
         buffer.dropBefore(position);
+        buffer.resentFrom(position);
         resume.phase = "live";
-        resume.attempt = 0;
+        resume.liveSince = Date.now();
         resume.heldFrom = undefined;
 
         this.eventEmitter.emit(RealtimeEvents.SESSION_RESUMED, data);
@@ -956,7 +980,7 @@ export class RealtimeConnection {
         this.adoptSession(data, resume);
         this.sendReplay(websocket, carried, resume.buffer);
         resume.phase = "live";
-        resume.attempt = 0;
+        resume.liveSince = Date.now();
         resume.fresh = false;
         resume.resetEmitted = false;
         resume.heldFrom = undefined;
@@ -997,29 +1021,46 @@ export class RealtimeConnection {
         }
     }
 
-    private scheduleReconnect(resume: ResumeState): void {
+    /**
+     * Attempts and the resume window are shared by drops that follow each other without
+     * progress: a new commit, or a resumed socket that stays up, starts them over.
+     */
+    private scheduleReconnect(resume: ResumeState, close?: { code: number; reason: string }): void {
         this.websocket = null;
         if (resume.phase === "live") {
+            const now = Date.now();
+            if (now - resume.liveSince >= resume.timing.stableMs) {
+                resume.attempt = 0;
+            }
+            if (resume.attempt === 0) {
+                resume.droppedAt = now;
+            }
             resume.phase = "reconnecting";
-            resume.droppedAt = Date.now();
             resume.dropPosition = resume.heldFrom ?? resume.buffer?.position ?? 0;
-            resume.attempt = 0;
+            resume.dropClose = close ?? resume.dropClose;
         }
         resume.attempt += 1;
         const delay = reconnectDelayMs(resume.attempt, resume.timing);
-        const sessionId = resume.session?.id ?? "";
         if (resume.attempt > resume.timing.maxAttempts || Date.now() - resume.droppedAt + delay > resume.timing.windowMs) {
-            this.finish(
-                new Error(
-                    `Could not resume realtime session ${sessionId} after ${resume.attempt - 1} attempts` +
-                        (resume.lastError ? `: ${resume.lastError.message}` : ""),
-                ),
-            );
+            resume.attempt -= 1;
+            this.finish(this.giveUpError(resume, resume.lastError));
             return;
         }
         resume.reconnectTimer = setTimeout(() => void this.reconnect(resume, resume.fresh), delay);
-        const event: ReconnectingEvent = { session_id: sessionId, attempt: resume.attempt, delay_ms: delay };
+        const event: ReconnectingEvent = {
+            session_id: resume.session?.id ?? "",
+            attempt: resume.attempt,
+            delay_ms: delay,
+            ...resume.dropClose,
+        };
         this.eventEmitter.emit(RealtimeEvents.RECONNECTING, event);
+    }
+
+    private giveUpError(resume: ResumeState, cause: Error | undefined): Error {
+        return new Error(
+            `Could not resume realtime session ${resume.session?.id ?? ""} after ${resume.attempt} attempts` +
+                (cause ? `: ${cause.message}` : ""),
+        );
     }
 
     /** `fresh` starts a new session instead of resuming, for when the audio to resend is gone. */
