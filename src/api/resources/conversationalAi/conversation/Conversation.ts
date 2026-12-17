@@ -118,7 +118,10 @@ export class Conversation extends EventEmitter {
                 maxPayload: 16 * 1024 * 1024, // 16MB max message size
             });
 
+            let opened = false;
+
             this.ws.on("open", () => {
+                opened = true;
                 this._onWebSocketOpen();
                 resolve();
             });
@@ -129,8 +132,10 @@ export class Conversation extends EventEmitter {
 
             this.ws.on("error", (error: Error) => {
                 this.socketError = error;
-                this.emit("error", error);
+                // reject() first, so startSession() settles whatever the listeners do. It is a
+                // no-op once the session has opened.
                 reject(error);
+                this._emitError(error, opened);
             });
 
             this.ws.on("close", (code: number, reason: Buffer) => {
@@ -318,6 +323,19 @@ export class Conversation extends EventEmitter {
         // Start audio interface
         this.audioInterface.start(this.inputCallback);
         this.emit("session_started");
+    }
+
+    /**
+     * Emits "error" only when something listens: EventEmitter throws on an unhandled "error"
+     * event, which would crash the process from inside the socket callback. Before the session
+     * opens, the rejected startSession() promise already reports the error; after, log it.
+     */
+    private _emitError(error: Error, opened: boolean): void {
+        if (this.listenerCount("error") > 0) {
+            this.emit("error", error);
+        } else if (opened) {
+            console.error("Conversation socket error:", error);
+        }
     }
 
     private _onWebSocketMessage(data: WebSocket.Data): void {
