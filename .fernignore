@@ -15,6 +15,7 @@ src/index.ts
 src/api/resources/conversationalAi/conversation
 tests/wire/conversationalAi/mcpServers/tools.test.ts
 src/core/form-data-utils/FormDataWrapper.ts
+src/core/fetcher/Fetcher.ts
 tests/unit/form-data-utils/formDataWrapper.test.ts
 .fern/replay.lock
 .fern/replay.yml

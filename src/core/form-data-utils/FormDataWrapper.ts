@@ -19,6 +19,21 @@ type StreamLike = {
 
 type AsyncIterableStream = AsyncIterable<unknown> & {
     destroy?: (error?: Error) => unknown;
+    on?: (event: string, listener: (...args: unknown[]) => void) => unknown;
+    errored?: unknown;
+    destroyed?: boolean;
+};
+
+type NodeErrorGuard = {
+    stream: AsyncIterableStream;
+    capturedError: { value: unknown } | null;
+    listener: ((error: unknown) => void) | null;
+};
+
+type PathUploadable = {
+    path: string;
+    filename?: string;
+    contentType?: string;
 };
 
 type MultipartPart =
@@ -28,7 +43,15 @@ type MultipartPart =
           kind: "stream";
           key: string;
           stream: ReadableStream | AsyncIterableStream;
+          nodeGuard?: NodeErrorGuard;
           filename?: string;
+          contentType?: string;
+      }
+    | {
+          kind: "path";
+          key: string;
+          path: string;
+          filename: string;
           contentType?: string;
       };
 
@@ -58,6 +81,22 @@ export class FormDataWrapper {
                 `File upload for "${key}" received ${value === null ? "null" : "undefined"}. The generated code should not call appendFile with null/undefined — check that optional file fields are guarded before this call.`,
             );
         }
+
+        // Store path uploads lazily so abandoned requests never open/leak a file
+        // descriptor, and missing/unreadable files reject inside the multipart stream.
+        if (isPathUploadable(value)) {
+            this.hasStreamPart = true;
+            this.fd = null;
+            this.parts.push({
+                kind: "path",
+                key,
+                path: value.path,
+                filename: value.filename ?? getFilenameFromPath(value.path) ?? "blob",
+                contentType: value.contentType,
+            });
+            return;
+        }
+
         const { data, filename, contentType } = await toMultipartDataPart(value);
         if (isReadableStream(data) || isStreamLike(data)) {
             if (!isReadableStream(data) && !isAsyncIterable(data)) {
@@ -67,10 +106,12 @@ export class FormDataWrapper {
             }
             this.hasStreamPart = true;
             this.fd = null;
+            const nodeGuard = isReadableStream(data) ? undefined : attachNodeErrorGuard(data);
             this.parts.push({
                 kind: "stream",
                 key,
                 stream: data,
+                nodeGuard,
                 filename,
                 contentType,
             });
@@ -151,14 +192,99 @@ function toUint8Array(chunk: unknown): Uint8Array {
     );
 }
 
-type ActiveSource =
-    | { kind: "web"; reader: ReadableStreamDefaultReader<unknown> }
-    | { kind: "node"; iterator: AsyncIterator<unknown>; stream: AsyncIterableStream };
+function attachNodeErrorGuard(stream: AsyncIterableStream): NodeErrorGuard {
+    const guard: NodeErrorGuard = {
+        stream,
+        capturedError: null,
+        listener: null,
+    };
+    if (typeof stream.on === "function") {
+        const listener = (error: unknown) => {
+            if (guard.capturedError === null) {
+                guard.capturedError = { value: error };
+            }
+        };
+        guard.listener = listener;
+        try {
+            stream.on("error", listener);
+        } catch {
+            guard.listener = null;
+        }
+    }
+    return guard;
+}
+
+function getCapturedNodeError(guard: NodeErrorGuard): { value: unknown } | null {
+    if (guard.capturedError !== null) {
+        return guard.capturedError;
+    }
+    if (guard.stream.errored != null) {
+        return { value: guard.stream.errored };
+    }
+    return null;
+}
+
+function destroyNodeStream(
+    stream: AsyncIterableStream,
+    guard: NodeErrorGuard | null | undefined,
+    reason?: unknown,
+): void {
+    if (typeof stream.destroy !== "function") {
+        return;
+    }
+    let canEmitError = guard?.listener != null;
+    if (!canEmitError && typeof stream.on === "function") {
+        try {
+            stream.on("error", () => {
+                // Prevent an unhandled 'error' event during best-effort cleanup.
+            });
+            canEmitError = true;
+        } catch {
+            canEmitError = false;
+        }
+    }
+    try {
+        stream.destroy(reason instanceof Error && canEmitError ? reason : undefined);
+    } catch {
+        // Best-effort cleanup: destroy failures should not mask the original error.
+    }
+}
+
+type WebActiveSource = {
+    kind: "web";
+    reader: ReadableStreamDefaultReader<unknown>;
+    released: boolean;
+};
+
+type NodeActiveSource = {
+    kind: "node";
+    iterator: AsyncIterator<unknown>;
+    stream: AsyncIterableStream;
+    guard: NodeErrorGuard | null;
+};
+
+type ActiveSource = WebActiveSource | NodeActiveSource;
 
 function createMultipartStream(parts: MultipartPart[], boundary: string): ReadableStream<Uint8Array> {
     let partIndex = 0;
     let phase: "part-header" | "part-body" | "part-trailer" | "done" = "part-header";
+    let cancelled = false;
     let activeSource: ActiveSource | null = null;
+
+    function releaseWebReader(source: WebActiveSource): void {
+        if (source.released) {
+            return;
+        }
+        source.released = true;
+        if (activeSource === source) {
+            activeSource = null;
+        }
+        try {
+            source.reader.releaseLock();
+        } catch {
+            // The lock may already have been released by a concurrent cancel/read path.
+        }
+    }
 
     async function releaseActiveSource(cancel: boolean, reason?: unknown): Promise<void> {
         const source = activeSource;
@@ -168,11 +294,11 @@ function createMultipartStream(parts: MultipartPart[], boundary: string): Readab
         }
         if (source.kind === "web") {
             try {
-                if (cancel) {
+                if (cancel && !source.released) {
                     await source.reader.cancel(reason);
                 }
             } finally {
-                source.reader.releaseLock();
+                releaseWebReader(source);
             }
             return;
         }
@@ -181,10 +307,10 @@ function createMultipartStream(parts: MultipartPart[], boundary: string): Readab
                 if (typeof source.iterator.return === "function") {
                     await source.iterator.return();
                 }
+            } catch {
+                // The source may already be errored; destroy below still releases it.
             } finally {
-                if (typeof source.stream.destroy === "function") {
-                    source.stream.destroy(reason instanceof Error ? reason : undefined);
-                }
+                destroyNodeStream(source.stream, source.guard, reason);
             }
         }
     }
@@ -193,6 +319,7 @@ function createMultipartStream(parts: MultipartPart[], boundary: string): Readab
         for (let i = fromIndex; i < parts.length; i++) {
             const part = parts[i];
             if (part.kind !== "stream") {
+                // Blobs are lazy and unopened path parts hold no file descriptor to release.
                 continue;
             }
             if (isReadableStream(part.stream)) {
@@ -203,8 +330,8 @@ function createMultipartStream(parts: MultipartPart[], boundary: string): Readab
                         // ignore secondary cancel errors during cleanup
                     }
                 }
-            } else if (typeof part.stream.destroy === "function") {
-                part.stream.destroy(reason instanceof Error ? reason : undefined);
+            } else {
+                destroyNodeStream(part.stream, part.nodeGuard, reason);
             }
         }
     }
@@ -213,6 +340,9 @@ function createMultipartStream(parts: MultipartPart[], boundary: string): Readab
         {
             async pull(controller) {
                 while (true) {
+                    if (cancelled) {
+                        return;
+                    }
                     if (phase === "done") {
                         controller.close();
                         return;
@@ -239,7 +369,7 @@ function createMultipartStream(parts: MultipartPart[], boundary: string): Readab
                             return;
                         }
 
-                        const filename = part.filename || "blob";
+                        const filename = part.kind === "path" ? part.filename : part.filename || "blob";
                         const contentType =
                             part.kind === "blob"
                                 ? part.blob.type || "application/octet-stream"
@@ -258,18 +388,51 @@ function createMultipartStream(parts: MultipartPart[], boundary: string): Readab
 
                     if (phase === "part-body") {
                         if (activeSource == null) {
-                            if (part.kind === "blob") {
-                                activeSource = { kind: "web", reader: part.blob.stream().getReader() };
-                            } else if (part.kind === "stream") {
-                                if (isReadableStream(part.stream)) {
-                                    activeSource = { kind: "web", reader: part.stream.getReader() };
-                                } else {
+                            try {
+                                if (part.kind === "blob") {
+                                    activeSource = {
+                                        kind: "web",
+                                        reader: part.blob.stream().getReader(),
+                                        released: false,
+                                    };
+                                } else if (part.kind === "stream") {
+                                    if (isReadableStream(part.stream)) {
+                                        activeSource = {
+                                            kind: "web",
+                                            reader: part.stream.getReader(),
+                                            released: false,
+                                        };
+                                    } else {
+                                        activeSource = {
+                                            kind: "node",
+                                            iterator: part.stream[Symbol.asyncIterator](),
+                                            stream: part.stream,
+                                            guard: part.nodeGuard ?? attachNodeErrorGuard(part.stream),
+                                        };
+                                    }
+                                } else if (part.kind === "path") {
+                                    const fs = await import("fs");
+                                    if (cancelled) {
+                                        return;
+                                    }
+                                    if (!fs?.createReadStream) {
+                                        throw new Error("File path uploads are not supported in this environment.");
+                                    }
+                                    const nodeStream = fs.createReadStream(part.path) as unknown as AsyncIterableStream;
+                                    const guard = attachNodeErrorGuard(nodeStream);
                                     activeSource = {
                                         kind: "node",
-                                        iterator: part.stream[Symbol.asyncIterator](),
-                                        stream: part.stream,
+                                        iterator: nodeStream[Symbol.asyncIterator](),
+                                        stream: nodeStream,
+                                        guard,
                                     };
                                 }
+                            } catch (err) {
+                                if (cancelled) {
+                                    return;
+                                }
+                                await cleanupRemainingParts(partIndex + 1, err);
+                                throw err;
                             }
                         }
 
@@ -282,10 +445,13 @@ function createMultipartStream(parts: MultipartPart[], boundary: string): Readab
                         let value: unknown;
 
                         if (activeSource.kind === "web") {
-                            const reader = activeSource.reader;
+                            const source = activeSource;
                             let shouldRelease = false;
                             try {
-                                const result = await reader.read();
+                                const result = await source.reader.read();
+                                if (cancelled) {
+                                    return;
+                                }
                                 done = result.done;
                                 value = result.value;
                                 if (done) {
@@ -293,12 +459,14 @@ function createMultipartStream(parts: MultipartPart[], boundary: string): Readab
                                 }
                             } catch (err) {
                                 shouldRelease = true;
-                                await cleanupRemainingParts(partIndex + 1, err);
-                                throw err;
+                                if (!cancelled) {
+                                    await cleanupRemainingParts(partIndex + 1, err);
+                                    throw err;
+                                }
+                                return;
                             } finally {
                                 if (shouldRelease) {
-                                    activeSource = null;
-                                    reader.releaseLock();
+                                    releaseWebReader(source);
                                 }
                             }
                             if (done) {
@@ -306,21 +474,38 @@ function createMultipartStream(parts: MultipartPart[], boundary: string): Readab
                                 continue;
                             }
                         } else {
-                            const { iterator, stream } = activeSource;
+                            const source = activeSource;
+                            const captured = getCapturedNodeError(source.guard ?? attachNodeErrorGuard(source.stream));
+                            if (captured !== null) {
+                                if (activeSource === source) {
+                                    activeSource = null;
+                                }
+                                destroyNodeStream(source.stream, source.guard);
+                                await cleanupRemainingParts(partIndex + 1, captured.value);
+                                throw captured.value;
+                            }
                             try {
-                                const result = await iterator.next();
+                                const result = await source.iterator.next();
+                                if (cancelled) {
+                                    return;
+                                }
                                 done = Boolean(result.done);
                                 value = result.value;
                             } catch (err) {
-                                activeSource = null;
-                                if (typeof stream.destroy === "function") {
-                                    stream.destroy();
+                                if (cancelled) {
+                                    return;
                                 }
+                                if (activeSource === source) {
+                                    activeSource = null;
+                                }
+                                destroyNodeStream(source.stream, source.guard);
                                 await cleanupRemainingParts(partIndex + 1, err);
                                 throw err;
                             }
                             if (done) {
-                                activeSource = null;
+                                if (activeSource === source) {
+                                    activeSource = null;
+                                }
                                 phase = "part-trailer";
                                 continue;
                             }
@@ -354,6 +539,7 @@ function createMultipartStream(parts: MultipartPart[], boundary: string): Readab
                 }
             },
             async cancel(reason) {
+                cancelled = true;
                 const hadActiveSource = activeSource != null;
                 phase = "done";
                 try {
@@ -364,6 +550,24 @@ function createMultipartStream(parts: MultipartPart[], boundary: string): Readab
             },
         },
         { highWaterMark: 0 },
+    );
+}
+
+function getFilenameFromPath(path: string): string | undefined {
+    const lastForwardSlash = path.lastIndexOf("/");
+    const lastBackSlash = path.lastIndexOf("\\");
+    const lastSlashIndex = Math.max(lastForwardSlash, lastBackSlash);
+    return lastSlashIndex >= 0 ? path.substring(lastSlashIndex + 1) : path;
+}
+
+function isPathUploadable(value: unknown): value is PathUploadable {
+    return (
+        typeof value === "object" &&
+        value != null &&
+        "path" in value &&
+        typeof (value as { path?: unknown }).path === "string" &&
+        !isReadableStream(value) &&
+        !isStreamLike(value)
     );
 }
 

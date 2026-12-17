@@ -388,4 +388,132 @@ describe("FormDataWrapper streaming multipart uploads", () => {
 
         expect(activeNodeStream.destroyed).toBe(true);
     });
+
+    it("opens path uploads lazily and rejects missing files cleanly without uncaught exceptions", async () => {
+        const uncaught = jest.fn();
+        process.on("uncaughtException", uncaught);
+        try {
+            const missingPath = `/tmp/opencode/does-not-exist-${Date.now()}-${Math.random()}.bin`;
+            const wrapper = await newFormData();
+
+            // appendFile must not eagerly open/stat the path or emit an error.
+            await expect(
+                wrapper.appendFile("file", { path: missingPath, filename: "missing.bin" }),
+            ).resolves.toBeUndefined();
+            await new Promise((resolve) => setTimeout(resolve, 20));
+            expect(uncaught).not.toHaveBeenCalled();
+
+            const request = wrapper.getRequest();
+            await expect(readStreamToUint8Array(request.body as ReadableStream<Uint8Array>)).rejects.toMatchObject({
+                code: "ENOENT",
+            });
+            await new Promise((resolve) => setTimeout(resolve, 20));
+            expect(uncaught).not.toHaveBeenCalled();
+        } finally {
+            process.off("uncaughtException", uncaught);
+        }
+    });
+
+    it("captures unread Node stream errors before pull instead of crashing the process", async () => {
+        const uncaught = jest.fn();
+        process.on("uncaughtException", uncaught);
+        try {
+            const earlyError = new Readable({
+                read() {
+                    // never emits chunks
+                },
+            });
+            const wrapper = await newFormData();
+            await wrapper.appendFile("file", { data: earlyError, filename: "early.bin" });
+
+            earlyError.destroy(new Error("early node failure"));
+            await new Promise((resolve) => setTimeout(resolve, 20));
+            expect(uncaught).not.toHaveBeenCalled();
+
+            const request = wrapper.getRequest();
+            await expect(readStreamToUint8Array(request.body as ReadableStream<Uint8Array>)).rejects.toThrow(
+                "early node failure",
+            );
+            expect(uncaught).not.toHaveBeenCalled();
+        } finally {
+            process.off("uncaughtException", uncaught);
+        }
+    });
+
+    it("does not crash when cleanup destroys unread Node streams with an Error reason", async () => {
+        const uncaught = jest.fn();
+        process.on("uncaughtException", uncaught);
+        try {
+            const activeWebStream = new ReadableStream<Uint8Array>(
+                {
+                    pull(controller) {
+                        controller.enqueue(new TextEncoder().encode("chunk"));
+                    },
+                },
+                { highWaterMark: 0 },
+            );
+            const unreadNodeStream = new Readable({
+                read() {
+                    // never read before cleanup
+                },
+            });
+
+            const wrapper = await newFormData();
+            await wrapper.appendFile("first", { data: activeWebStream, filename: "first.bin" });
+            await wrapper.appendFile("second", { data: unreadNodeStream, filename: "second.bin" });
+
+            const request = wrapper.getRequest();
+            const reader = (request.body as ReadableStream<Uint8Array>).getReader();
+            await reader.read(); // first part header
+            await reader.read(); // first chunk activates web source
+            await reader.cancel(new Error("abort cleanup reason"));
+            reader.releaseLock();
+
+            await new Promise((resolve) => setTimeout(resolve, 20));
+            expect(unreadNodeStream.destroyed).toBe(true);
+            expect(uncaught).not.toHaveBeenCalled();
+        } finally {
+            process.off("uncaughtException", uncaught);
+        }
+    });
+
+    it("handles cancel() while a source read is pending without double-releasing the reader lock", async () => {
+        let sourcePullStarted!: () => void;
+        const sourcePullStartedPromise = new Promise<void>((resolve) => {
+            sourcePullStarted = resolve;
+        });
+        const sourceStream = new ReadableStream<Uint8Array>(
+            {
+                pull() {
+                    sourcePullStarted();
+                    return new Promise<void>(() => {
+                        // keep the read pending until cancellation
+                    });
+                },
+            },
+            { highWaterMark: 0 },
+        );
+
+        const wrapper = await newFormData();
+        await wrapper.appendFile("file", { data: sourceStream, filename: "slow.bin" });
+
+        const request = wrapper.getRequest();
+        const reader = (request.body as ReadableStream<Uint8Array>).getReader();
+        await reader.read(); // part header; source not yet locked
+        const pendingRead = reader.read(); // part body; source reader.read() stays pending
+        await sourcePullStartedPromise;
+        expect(sourceStream.locked).toBe(true);
+
+        const releaseSpy = jest.spyOn(ReadableStreamDefaultReader.prototype, "releaseLock");
+        try {
+            await expect(reader.cancel("mid-read-cancel")).resolves.toBeUndefined();
+            await expect(pendingRead).resolves.toEqual({ done: true, value: undefined });
+            await new Promise((resolve) => setTimeout(resolve, 10));
+            expect(releaseSpy).toHaveBeenCalledTimes(1);
+        } finally {
+            releaseSpy.mockRestore();
+            reader.releaseLock();
+        }
+        expect(sourceStream.locked).toBe(false);
+    });
 });
