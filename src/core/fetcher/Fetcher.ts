@@ -152,6 +152,10 @@ async function getHeaders(args: Fetcher.Args): Promise<Headers> {
     return newHeaders;
 }
 
+function isOneShotReadableStream(value: unknown): value is ReadableStream {
+    return typeof value === "object" && value != null && "getReader" in value;
+}
+
 export async function fetcherImpl<R = unknown>(args: Fetcher.Args): Promise<APIResponse<R, Fetcher.Error>> {
     let url = args.url;
     if (args.queryString != null && args.queryString.length > 0) {
@@ -193,7 +197,7 @@ export async function fetcherImpl<R = unknown>(args: Fetcher.Args): Promise<APIR
                     args.duplex,
                     args.responseType === "streaming" || args.responseType === "sse",
                 ),
-            args.maxRetries,
+            isOneShotReadableStream(requestBody) ? 0 : args.maxRetries,
         );
 
         if (response.status >= 200 && response.status < 400) {
