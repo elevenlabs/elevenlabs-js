@@ -86,6 +86,25 @@ class MockSocket {
 
 jest.mock("ws", () => ({ __esModule: true, default: MockSocket }));
 
+const mockFfmpeg: Array<{ stdout: import("node:stream").PassThrough }> = [];
+jest.mock("node:child_process", () => {
+    const { PassThrough } = jest.requireActual<typeof import("node:stream")>("node:stream");
+    const { EventEmitter } = jest.requireActual<typeof import("node:events")>("node:events");
+    return {
+        __esModule: true,
+        execSync: () => Buffer.alloc(0),
+        spawn: () => {
+            const process = Object.assign(new EventEmitter(), {
+                stdout: new PassThrough(),
+                stderr: new PassThrough(),
+                kill: () => true,
+            });
+            mockFfmpeg.push(process);
+            return process;
+        },
+    };
+});
+
 import { RealtimeConnection, RealtimeEvents } from "../../src/wrapper/realtime/connection";
 import { AudioFormat, CommitStrategy, ScribeRealtime } from "../../src/wrapper/realtime/scribe";
 import {
@@ -133,7 +152,7 @@ async function until(check: () => boolean, timeoutMs = 2000): Promise<void> {
     const deadline = Date.now() + timeoutMs;
     while (!check()) {
         if (Date.now() > deadline) {
-            throw new Error("timed out waiting");
+            throw new Error(`timed out waiting for ${check.toString()}`);
         }
         await new Promise((resolve) => setTimeout(resolve, 2));
     }
@@ -772,6 +791,45 @@ describe("RealtimeConnection session resume", () => {
         }
     });
 
+    it("sends the first chunk's previous text again when the server resumes from the start", async () => {
+        const t = setup();
+        t.first.deliver(started("s1", "token-1"));
+        t.first.drop();
+        t.connection.send({ audioBase64: pcm(0, 0.5), previousText: "earlier context" });
+        t.connection.send({ audioBase64: pcm(0.5 * RATE, 0.5) });
+
+        const second = await t.nextSocket();
+        second.deliver(resumed(0, "token-2", null));
+        const replay = t.audioSent(second);
+        expect(replay[0].previous_text).toBe("earlier context");
+        expect(replay.slice(1).every((m) => m.previous_text === undefined)).toBe(true);
+
+        second.drop();
+        const third = await t.nextSocket();
+        third.deliver(resumed(0.5, "token-3", null));
+        expect(t.audioSent(third).every((m) => m.previous_text === undefined)).toBe(true);
+    });
+
+    it("closes after the held audio and commit go out when asked to close while reconnecting", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "zero"));
+        t.first.deliver(committed(1, "one"));
+        t.first.deliver(committed(2, "two"));
+        t.first.drop();
+        t.connection.send({ audioBase64: pcm(3 * RATE, 0.5) });
+        t.connection.commit();
+        t.connection.closeWhenSent();
+        expect(t.of(RealtimeEvents.CLOSE)).toEqual([]);
+
+        const second = await t.nextSocket();
+        second.deliver(resumed(3, "token-2", { segment_index: 2, text: "two" }));
+
+        expect(t.audioSent(second).map((m) => m.commit)).toEqual([true]);
+        expect(second.readyState).toBe(MockSocket.CLOSED);
+        expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
+    });
+
     it("stops reconnecting when the caller closes during backoff", async () => {
         const t = setup({ timing: { initialDelayMs: 50, maxDelayMs: 50 } });
         streamThreeSegments(t);
@@ -884,6 +942,43 @@ describe("ScribeRealtime session resume", () => {
             "xi-resume-token": "token-1",
             "xi-resume-last-segment-index": "-1",
         });
+    });
+
+    it("pauses a URL stream while reconnecting and closes after its final commit goes out", async () => {
+        mockFfmpeg.length = 0;
+        const scribe = new ScribeRealtime({ apiKey: "test_api_key" });
+        const connection = await scribe.connect({
+            modelId: "scribe_v2_realtime",
+            url: "https://example.com/stream.mp3",
+            sessionResume: true,
+        });
+        connections.push(connection);
+        const closes: unknown[] = [];
+        connection.on(RealtimeEvents.CLOSE, () => closes.push(true));
+        const first = mockSockets[0];
+        first.open();
+        await until(() => mockFfmpeg.length === 1);
+        const ffmpeg = mockFfmpeg[0].stdout;
+        first.deliver(started("s1", "token-1"));
+        ffmpeg.write(Buffer.from(pcm(0, 0.5), "base64"));
+        await until(() => first.sent.length === 1);
+
+        first.drop();
+        expect(ffmpeg.isPaused()).toBe(true);
+        ffmpeg.write(Buffer.from(pcm(0.5 * RATE, 0.5), "base64"));
+        ffmpeg.end();
+        await until(() => mockSockets.length === 2, 3000);
+        const second = mockSockets[1];
+        second.open();
+        expect(closes).toEqual([]);
+
+        second.deliver(resumed(0, "token-2", null));
+        expect(ffmpeg.isPaused()).toBe(false);
+        await until(() => closes.length === 1);
+
+        const sent = second.sent.filter((m) => m.message_type === "input_audio_chunk");
+        expect(samplesOf(sent).length).toBe(RATE * 2);
+        expect(sent.at(-1)?.commit).toBe(true);
     });
 
     it("leaves the URL unchanged without the option", async () => {

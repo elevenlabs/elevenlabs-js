@@ -538,6 +538,12 @@ export class ScribeRealtime {
 
         connection.setFfmpegProcess(ffmpegProcess);
 
+        // Audio decoded while reconnecting would only pile up in the resume buffer.
+        connection.on(RealtimeEvents.RECONNECTING, () => ffmpegProcess.stdout?.pause());
+        const resumeReading = () => ffmpegProcess.stdout?.resume();
+        connection.on(RealtimeEvents.SESSION_RESUMED, resumeReading);
+        connection.on(RealtimeEvents.SESSION_STARTED, resumeReading);
+
         ffmpegProcess.stdout?.on("data", (chunk: Buffer) => {
             const base64Audio = chunk.toString("base64");
             connection.send({
@@ -552,7 +558,7 @@ export class ScribeRealtime {
                 connection.commit();
             }
             // Close connection since no more audio will be sent
-            connection.close();
+            connection.closeWhenSent();
         });
 
         ffmpegProcess.stderr?.on("data", (data) => {

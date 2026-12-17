@@ -56,6 +56,7 @@ export interface ReplayChunk {
     audio: Buffer;
     sampleRate: number;
     commit: boolean;
+    previousText?: string;
 }
 
 type BufferEntry =
@@ -71,6 +72,8 @@ export class SentAudioBuffer {
     private entries: BufferEntry[] = [];
     private total = 0;
     private earliest = 0;
+    /** Context sent with the session's first audio, which a replay from the start sends again. */
+    private previousText: string | undefined;
 
     constructor(
         private readonly bytesPerSample: number,
@@ -85,9 +88,12 @@ export class SentAudioBuffer {
         return this.earliest;
     }
 
-    public appendAudio(audio: Buffer, sampleRate: number, sentAt: number = Date.now()): void {
+    public appendAudio(audio: Buffer, sampleRate: number, sentAt: number = Date.now(), previousText?: string): void {
         if (audio.length === 0) {
             return;
+        }
+        if (this.total === 0 && previousText !== undefined) {
+            this.previousText = previousText;
         }
         const end = this.total + audio.length / (this.bytesPerSample * sampleRate);
         this.entries.push({ kind: "audio", start: this.total, end, audio, sampleRate, sentAt });
@@ -150,6 +156,8 @@ export class SentAudioBuffer {
     /**
      * The audio after `position`, cut at the exact sample, with the client's commits
      * after it. A commit at `position` itself is the one the server resumed after.
+     * The server restores context only from commits, so a replay from the start
+     * carries the first audio's previous text again.
      */
     public replayFrom(position: number): ReplayChunk[] {
         const chunks: ReplayChunk[] = [];
@@ -165,6 +173,10 @@ export class SentAudioBuffer {
                 audio: Buffer.concat(pending, pendingBytes),
                 sampleRate: pendingRate,
                 commit,
+                previousText:
+                    chunks.length === 0 && pendingBytes > 0 && position <= COMMIT_TOLERANCE_SECONDS
+                        ? this.previousText
+                        : undefined,
             });
             pending = [];
             pendingBytes = 0;

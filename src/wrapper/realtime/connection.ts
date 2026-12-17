@@ -573,6 +573,8 @@ interface ResumeState {
     delivered: Set<string>;
     /** Where audio first went unsent because the socket was already going away. */
     heldFrom?: number;
+    /** Close once the session continues and held audio has been sent. */
+    closeWhenLive: boolean;
     phase: "live" | "reconnecting" | "awaitingGreeting";
     attempt: number;
     droppedAt: number;
@@ -650,6 +652,7 @@ export class RealtimeConnection {
             droppedAt: 0,
             dropPosition: 0,
             dropClose: { code: 1006, reason: "" },
+            closeWhenLive: false,
             liveSince: 0,
             fresh: false,
             resetEmitted: false,
@@ -815,6 +818,9 @@ export class RealtimeConnection {
             }
             if (this.onResumableMessage(websocket, data, resume)) {
                 this.dispatch(data);
+            }
+            if (resume.closeWhenLive && resume.phase === "live" && !this.closedByClient) {
+                this.close();
             }
         });
 
@@ -1007,7 +1013,7 @@ export class RealtimeConnection {
             } else if (commit) {
                 uncommitted = 0;
             }
-            into?.appendAudio(chunk.audio, sampleRate);
+            into?.appendAudio(chunk.audio, sampleRate, Date.now(), chunk.previousText);
             if (commit) {
                 into?.appendCommit();
             }
@@ -1016,6 +1022,7 @@ export class RealtimeConnection {
                 audio_base_64: chunk.audio.toString("base64"),
                 commit,
                 sample_rate: sampleRate,
+                previous_text: chunk.previousText,
             };
             websocket.send(JSON.stringify(message));
         }
@@ -1246,6 +1253,7 @@ export class RealtimeConnection {
                 Buffer.from(data.audioBase64, "base64"),
                 data.sampleRate ?? this.currentSampleRate,
                 data.commit ?? false,
+                data.previousText,
             )
         ) {
             return;
@@ -1331,11 +1339,27 @@ export class RealtimeConnection {
     }
 
     /**
+     * @internal
+     * Used internally by ScribeRealtime when a URL stream ends: closes once audio held
+     * for a reconnect has gone out, or right away when nothing is held.
+     */
+    public closeWhenSent(): void {
+        const resume = this.resume;
+        const state = this.websocket?.readyState;
+        const holding = resume?.phase !== "live" || state === WebSocket.CLOSING || state === WebSocket.CLOSED;
+        if (resume?.buffer && !this.closedByClient && holding) {
+            resume.closeWhenLive = true;
+            return;
+        }
+        this.close();
+    }
+
+    /**
      * Records sent audio while the session can be resumed. Returns true when the
      * audio is held for a reconnect instead of going out now, and false when the
      * caller sends it as usual.
      */
-    private bufferForResume(audio: Buffer, sampleRate: number, commit: boolean): boolean {
+    private bufferForResume(audio: Buffer, sampleRate: number, commit: boolean, previousText?: string): boolean {
         const resume = this.resume;
         const buffer = resume?.buffer;
         if (!resume || !buffer || this.closedByClient) {
@@ -1345,7 +1369,7 @@ export class RealtimeConnection {
         const live = resume.phase === "live";
         if (live && (state === WebSocket.OPEN || state === WebSocket.CONNECTING)) {
             if (state === WebSocket.OPEN) {
-                buffer.appendAudio(audio, sampleRate);
+                buffer.appendAudio(audio, sampleRate, Date.now(), previousText);
                 if (commit) {
                     buffer.appendCommit();
                 }
@@ -1355,7 +1379,7 @@ export class RealtimeConnection {
         if (live && resume.heldFrom === undefined) {
             resume.heldFrom = buffer.position;
         }
-        buffer.appendAudio(audio, sampleRate);
+        buffer.appendAudio(audio, sampleRate, Date.now(), previousText);
         if (commit) {
             buffer.appendCommit();
         }
