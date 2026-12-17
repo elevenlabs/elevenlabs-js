@@ -5,6 +5,7 @@ import * as core from "../../core";
 import * as serializers from "../index";
 import { DynamicVariableAssignment } from "./DynamicVariableAssignment";
 import { DynamicVariablesConfig } from "./DynamicVariablesConfig";
+import { LargeResultHandling } from "./LargeResultHandling";
 import { PreToolSpeechMode } from "./PreToolSpeechMode";
 import { ToolCallSoundBehavior } from "./ToolCallSoundBehavior";
 import { ToolCallSoundType } from "./ToolCallSoundType";
@@ -27,6 +28,7 @@ export const ClientToolConfigOutput: core.serialization.ObjectSchema<
     toolCallSound: core.serialization.property("tool_call_sound", ToolCallSoundType.optional()),
     toolCallSoundBehavior: core.serialization.property("tool_call_sound_behavior", ToolCallSoundBehavior.optional()),
     toolErrorHandlingMode: core.serialization.property("tool_error_handling_mode", ToolErrorHandlingMode.optional()),
+    largeResultHandling: core.serialization.property("large_result_handling", LargeResultHandling.optional()),
     parameters: core.serialization.lazyObject(() => serializers.ObjectJsonSchemaPropertyOutput).optional(),
     expectsResponse: core.serialization.property("expects_response", core.serialization.boolean().optional()),
     dynamicVariables: core.serialization.property("dynamic_variables", DynamicVariablesConfig.optional()),
@@ -46,6 +48,7 @@ export declare namespace ClientToolConfigOutput {
         tool_call_sound?: ToolCallSoundType.Raw | null;
         tool_call_sound_behavior?: ToolCallSoundBehavior.Raw | null;
         tool_error_handling_mode?: ToolErrorHandlingMode.Raw | null;
+        large_result_handling?: LargeResultHandling.Raw | null;
         parameters?: serializers.ObjectJsonSchemaPropertyOutput.Raw | null;
         expects_response?: boolean | null;
         dynamic_variables?: DynamicVariablesConfig.Raw | null;

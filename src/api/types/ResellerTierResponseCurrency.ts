@@ -51,6 +51,18 @@ export const ResellerTierResponseCurrency = {
     Kes: "KES",
     Pkr: "PKR",
     Gel: "GEL",
+    Uyu: "UYU",
+    Crc: "CRC",
+    Gtq: "GTQ",
+    Bob: "BOB",
+    Pyg: "PYG",
+    Mad: "MAD",
+    Jod: "JOD",
+    Bhd: "BHD",
+    Omr: "OMR",
+    Zmw: "ZMW",
+    Mkd: "MKD",
+    Npr: "NPR",
 } as const;
 export type ResellerTierResponseCurrency =
     (typeof ResellerTierResponseCurrency)[keyof typeof ResellerTierResponseCurrency];

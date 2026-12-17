@@ -23,6 +23,8 @@ export interface McpServerConfigUpdateRequestModel {
     toolCallSoundBehavior?: ElevenLabs.ToolCallSoundBehavior;
     /** If set, overrides the server's execution_mode setting for this tool */
     executionMode?: ElevenLabs.ToolExecutionMode;
+    /** If set, changes how the agent receives large results from the tools of this MCP server. */
+    largeResultHandling?: ElevenLabs.LargeResultHandling;
     /** The maximum time in seconds to wait for each MCP tool call to complete. */
     responseTimeoutSecs?: number;
     /** The headers to include in requests to the MCP server */

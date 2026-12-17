@@ -7,8 +7,15 @@ import type * as serializers from "../../../../../../../../../../index";
 export const BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost: core.serialization.Schema<
     serializers.dubbing.project.language.BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost.Raw,
     ElevenLabs.dubbing.project.language.BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost
-> = core.serialization.object({});
+> = core.serialization.object({
+    segmentIds: core.serialization.property(
+        "segment_ids",
+        core.serialization.list(core.serialization.string()).optional(),
+    ),
+});
 
 export declare namespace BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost {
-    export type Raw = {};
+    export interface Raw {
+        segment_ids?: string[] | null;
+    }
 }

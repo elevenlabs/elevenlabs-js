@@ -4,6 +4,7 @@ import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
 import { DynamicVariableAssignment } from "./DynamicVariableAssignment";
+import { LargeResultHandling } from "./LargeResultHandling";
 import { McpToolConfigOverrideOutputInputOverridesValue } from "./McpToolConfigOverrideOutputInputOverridesValue";
 import { McpToolConfigOverrideOutputToolCallSound } from "./McpToolConfigOverrideOutputToolCallSound";
 import { PreToolSpeechMode } from "./PreToolSpeechMode";
@@ -24,6 +25,7 @@ export const McpToolConfigOverrideOutput: core.serialization.ObjectSchema<
     toolCallSound: core.serialization.property("tool_call_sound", McpToolConfigOverrideOutputToolCallSound.optional()),
     toolCallSoundBehavior: core.serialization.property("tool_call_sound_behavior", ToolCallSoundBehavior.optional()),
     executionMode: core.serialization.property("execution_mode", ToolExecutionMode.optional()),
+    largeResultHandling: core.serialization.property("large_result_handling", LargeResultHandling.optional()),
     responseTimeoutSecs: core.serialization.property("response_timeout_secs", core.serialization.number().optional()),
     assignments: core.serialization.list(DynamicVariableAssignment).optional(),
     inputOverrides: core.serialization.property(
@@ -48,6 +50,7 @@ export declare namespace McpToolConfigOverrideOutput {
         tool_call_sound?: McpToolConfigOverrideOutputToolCallSound.Raw | null;
         tool_call_sound_behavior?: ToolCallSoundBehavior.Raw | null;
         execution_mode?: ToolExecutionMode.Raw | null;
+        large_result_handling?: LargeResultHandling.Raw | null;
         response_timeout_secs?: number | null;
         assignments?: DynamicVariableAssignment.Raw[] | null;
         input_overrides?: Record<string, McpToolConfigOverrideOutputInputOverridesValue.Raw | null | undefined> | null;

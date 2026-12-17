@@ -4,4 +4,5 @@ import type * as ElevenLabs from "../index";
 
 export interface EndProcedureToolConfig {
     procedures?: Record<string, ElevenLabs.EndProcedureToolConfigProceduresValue>;
+    completionBehavior?: ElevenLabs.EndProcedureCompletionBehavior;
 }

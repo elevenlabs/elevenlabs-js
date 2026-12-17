@@ -3,6 +3,7 @@
 import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
+import { EndProcedureCompletionBehavior } from "./EndProcedureCompletionBehavior";
 import { EndProcedureToolConfigProceduresValue } from "./EndProcedureToolConfigProceduresValue";
 
 export const EndProcedureToolConfig: core.serialization.ObjectSchema<
@@ -12,10 +13,12 @@ export const EndProcedureToolConfig: core.serialization.ObjectSchema<
     procedures: core.serialization
         .record(core.serialization.string(), EndProcedureToolConfigProceduresValue)
         .optional(),
+    completionBehavior: core.serialization.property("completion_behavior", EndProcedureCompletionBehavior.optional()),
 });
 
 export declare namespace EndProcedureToolConfig {
     export interface Raw {
         procedures?: Record<string, EndProcedureToolConfigProceduresValue.Raw> | null;
+        completion_behavior?: EndProcedureCompletionBehavior.Raw | null;
     }
 }

@@ -14,6 +14,7 @@ export type ListAuthConnectionsResponseAuthConnectionsItem =
     | ElevenLabs.ListAuthConnectionsResponseAuthConnectionsItem.Mtls
     | ElevenLabs.ListAuthConnectionsResponseAuthConnectionsItem.Oauth2ClientCredentials
     | ElevenLabs.ListAuthConnectionsResponseAuthConnectionsItem.Oauth2Jwt
+    | ElevenLabs.ListAuthConnectionsResponseAuthConnectionsItem.Oauth2PasswordGrant
     | ElevenLabs.ListAuthConnectionsResponseAuthConnectionsItem.PrivateKeyJwt
     | ElevenLabs.ListAuthConnectionsResponseAuthConnectionsItem.RefreshTokenAuth
     | ElevenLabs.ListAuthConnectionsResponseAuthConnectionsItem.SlackBotAuth
@@ -51,6 +52,10 @@ export namespace ListAuthConnectionsResponseAuthConnectionsItem {
 
     export interface Oauth2Jwt extends ElevenLabs.OAuth2JwtResponse {
         authType: "oauth2_jwt";
+    }
+
+    export interface Oauth2PasswordGrant extends ElevenLabs.OAuth2PasswordGrantResponse {
+        authType: "oauth2_password_grant";
     }
 
     export interface PrivateKeyJwt extends ElevenLabs.PrivateKeyJwtResponse {

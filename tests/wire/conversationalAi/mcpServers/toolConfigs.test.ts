@@ -26,6 +26,7 @@ describe("ToolConfigsClient", () => {
                 tool_call_sound: "typing",
                 tool_call_sound_behavior: "auto",
                 execution_mode: "immediate",
+                large_result_handling: { enabled: true, max_text_result_length: 1, max_voice_result_length: 1 },
                 response_timeout_secs: 1,
                 tool_config_overrides: [
                     {
@@ -108,6 +109,11 @@ describe("ToolConfigsClient", () => {
                 toolCallSound: "typing",
                 toolCallSoundBehavior: "auto",
                 executionMode: "immediate",
+                largeResultHandling: {
+                    enabled: true,
+                    maxTextResultLength: 1,
+                    maxVoiceResultLength: 1,
+                },
                 responseTimeoutSecs: 1,
                 toolConfigOverrides: [
                     {
@@ -163,6 +169,7 @@ describe("ToolConfigsClient", () => {
             tool_call_sound: "typing",
             tool_call_sound_behavior: "auto",
             execution_mode: "immediate",
+            large_result_handling: { enabled: true, max_text_result_length: 1, max_voice_result_length: 1 },
             response_timeout_secs: 1,
             assignments: [
                 {
@@ -201,6 +208,11 @@ describe("ToolConfigsClient", () => {
             toolCallSound: "typing",
             toolCallSoundBehavior: "auto",
             executionMode: "immediate",
+            largeResultHandling: {
+                enabled: true,
+                maxTextResultLength: 1,
+                maxVoiceResultLength: 1,
+            },
             responseTimeoutSecs: 1,
             assignments: [
                 {
@@ -256,6 +268,7 @@ describe("ToolConfigsClient", () => {
                 tool_call_sound: "typing",
                 tool_call_sound_behavior: "auto",
                 execution_mode: "immediate",
+                large_result_handling: { enabled: true, max_text_result_length: 1, max_voice_result_length: 1 },
                 response_timeout_secs: 1,
                 tool_config_overrides: [
                     {
@@ -334,6 +347,11 @@ describe("ToolConfigsClient", () => {
                 toolCallSound: "typing",
                 toolCallSoundBehavior: "auto",
                 executionMode: "immediate",
+                largeResultHandling: {
+                    enabled: true,
+                    maxTextResultLength: 1,
+                    maxVoiceResultLength: 1,
+                },
                 responseTimeoutSecs: 1,
                 toolConfigOverrides: [
                     {
@@ -398,6 +416,7 @@ describe("ToolConfigsClient", () => {
                 tool_call_sound: "typing",
                 tool_call_sound_behavior: "auto",
                 execution_mode: "immediate",
+                large_result_handling: { enabled: true, max_text_result_length: 1, max_voice_result_length: 1 },
                 response_timeout_secs: 1,
                 tool_config_overrides: [
                     {
@@ -479,6 +498,11 @@ describe("ToolConfigsClient", () => {
                 toolCallSound: "typing",
                 toolCallSoundBehavior: "auto",
                 executionMode: "immediate",
+                largeResultHandling: {
+                    enabled: true,
+                    maxTextResultLength: 1,
+                    maxVoiceResultLength: 1,
+                },
                 responseTimeoutSecs: 1,
                 toolConfigOverrides: [
                     {

@@ -26,6 +26,8 @@ export * from "./forcedAlignment/client/requests";
 export * as history from "./history";
 export * from "./history/client/requests";
 export * from "./history/types";
+export * as lipsync from "./lipsync";
+export * from "./lipsync/client/requests";
 export * as models from "./models";
 export * as music from "./music";
 export * from "./music/client/requests";

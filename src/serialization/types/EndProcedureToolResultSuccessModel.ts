@@ -3,6 +3,7 @@
 import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
+import { EndProcedureCompletionBehavior } from "./EndProcedureCompletionBehavior";
 
 export const EndProcedureToolResultSuccessModel: core.serialization.ObjectSchema<
     serializers.EndProcedureToolResultSuccessModel.Raw,
@@ -11,6 +12,7 @@ export const EndProcedureToolResultSuccessModel: core.serialization.ObjectSchema
     status: core.serialization.stringLiteral("success").optional(),
     procedureId: core.serialization.property("procedure_id", core.serialization.string()),
     procedureName: core.serialization.property("procedure_name", core.serialization.string()),
+    completionBehavior: core.serialization.property("completion_behavior", EndProcedureCompletionBehavior.optional()),
     message: core.serialization.string().optional(),
 });
 
@@ -19,6 +21,7 @@ export declare namespace EndProcedureToolResultSuccessModel {
         status?: "success" | null;
         procedure_id: string;
         procedure_name: string;
+        completion_behavior?: EndProcedureCompletionBehavior.Raw | null;
         message?: string | null;
     }
 }

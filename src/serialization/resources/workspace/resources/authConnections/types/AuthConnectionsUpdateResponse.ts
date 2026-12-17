@@ -11,6 +11,7 @@ import { CustomHeaderAuthResponse } from "../../../../../types/CustomHeaderAuthR
 import { MtlsAuthResponse } from "../../../../../types/MtlsAuthResponse";
 import { OAuth2ClientCredsResponse } from "../../../../../types/OAuth2ClientCredsResponse";
 import { OAuth2JwtResponse } from "../../../../../types/OAuth2JwtResponse";
+import { OAuth2PasswordGrantResponse } from "../../../../../types/OAuth2PasswordGrantResponse";
 import { PrivateKeyJwtResponse } from "../../../../../types/PrivateKeyJwtResponse";
 import { RefreshTokenAuthResponse } from "../../../../../types/RefreshTokenAuthResponse";
 import { SlackBotAuthResponse } from "../../../../../types/SlackBotAuthResponse";
@@ -24,6 +25,7 @@ export const AuthConnectionsUpdateResponse: core.serialization.Schema<
     .union(core.serialization.discriminant("authType", "auth_type"), {
         oauth2_client_credentials: OAuth2ClientCredsResponse,
         refresh_token_auth: RefreshTokenAuthResponse,
+        oauth2_password_grant: OAuth2PasswordGrantResponse,
         basic_auth: BasicAuthResponse,
         bearer_auth: BearerAuthResponse,
         oauth2_jwt: OAuth2JwtResponse,
@@ -45,6 +47,7 @@ export declare namespace AuthConnectionsUpdateResponse {
     export type Raw =
         | AuthConnectionsUpdateResponse.Oauth2ClientCredentials
         | AuthConnectionsUpdateResponse.RefreshTokenAuth
+        | AuthConnectionsUpdateResponse.Oauth2PasswordGrant
         | AuthConnectionsUpdateResponse.BasicAuth
         | AuthConnectionsUpdateResponse.BearerAuth
         | AuthConnectionsUpdateResponse.Oauth2Jwt
@@ -63,6 +66,10 @@ export declare namespace AuthConnectionsUpdateResponse {
 
     export interface RefreshTokenAuth extends RefreshTokenAuthResponse.Raw {
         auth_type: "refresh_token_auth";
+    }
+
+    export interface Oauth2PasswordGrant extends OAuth2PasswordGrantResponse.Raw {
+        auth_type: "oauth2_password_grant";
     }
 
     export interface BasicAuth extends BasicAuthResponse.Raw {

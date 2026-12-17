@@ -19,6 +19,8 @@ export interface McpToolConfigOverrideInput {
     toolCallSoundBehavior?: ElevenLabs.ToolCallSoundBehavior;
     /** If set, overrides the server's execution_mode setting for this tool */
     executionMode?: ElevenLabs.ToolExecutionMode;
+    /** If set, replaces the server's whole large_result_handling setting for this tool. */
+    largeResultHandling?: ElevenLabs.LargeResultHandling;
     /** If set, overrides the server's response timeout for this MCP tool (seconds). */
     responseTimeoutSecs?: number;
     /** Dynamic variable assignments for this MCP tool */

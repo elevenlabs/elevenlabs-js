@@ -138,6 +138,7 @@ describe("ToolsClient", () => {
                 tool_call_sound: "typing",
                 tool_call_sound_behavior: "auto",
                 tool_error_handling_mode: "auto",
+                large_result_handling: { enabled: true, max_text_result_length: 1, max_voice_result_length: 1 },
                 parameters: {
                     description: "description",
                     dynamic_variable: "dynamic_variable",
@@ -208,6 +209,11 @@ describe("ToolsClient", () => {
                 toolCallSound: "typing",
                 toolCallSoundBehavior: "auto",
                 toolErrorHandlingMode: "auto",
+                largeResultHandling: {
+                    enabled: true,
+                    maxTextResultLength: 1,
+                    maxVoiceResultLength: 1,
+                },
                 parameters: {
                     description: "description",
                     dynamicVariable: "dynamic_variable",
@@ -290,6 +296,7 @@ describe("ToolsClient", () => {
                 tool_call_sound: "typing",
                 tool_call_sound_behavior: "auto",
                 tool_error_handling_mode: "auto",
+                large_result_handling: { enabled: true, max_text_result_length: 1, max_voice_result_length: 1 },
                 parameters: {
                     description: "description",
                     dynamic_variable: "dynamic_variable",
@@ -354,6 +361,11 @@ describe("ToolsClient", () => {
                 toolCallSound: "typing",
                 toolCallSoundBehavior: "auto",
                 toolErrorHandlingMode: "auto",
+                largeResultHandling: {
+                    enabled: true,
+                    maxTextResultLength: 1,
+                    maxVoiceResultLength: 1,
+                },
                 parameters: {
                     description: "description",
                     dynamicVariable: "dynamic_variable",
@@ -460,6 +472,7 @@ describe("ToolsClient", () => {
                 tool_call_sound: "typing",
                 tool_call_sound_behavior: "auto",
                 tool_error_handling_mode: "auto",
+                large_result_handling: { enabled: true, max_text_result_length: 1, max_voice_result_length: 1 },
                 parameters: {
                     description: "description",
                     dynamic_variable: "dynamic_variable",
@@ -530,6 +543,11 @@ describe("ToolsClient", () => {
                 toolCallSound: "typing",
                 toolCallSoundBehavior: "auto",
                 toolErrorHandlingMode: "auto",
+                largeResultHandling: {
+                    enabled: true,
+                    maxTextResultLength: 1,
+                    maxVoiceResultLength: 1,
+                },
                 parameters: {
                     description: "description",
                     dynamicVariable: "dynamic_variable",
