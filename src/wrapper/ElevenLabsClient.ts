@@ -6,6 +6,7 @@ import { Flows } from "./flows";
 import { Music } from "./music";
 import { SpeechEngineClientWrapper } from "./speech-engine";
 import { SpeechToText } from "./speechToText";
+import { TextToSpeech } from "./textToSpeech";
 import { WebhooksClient } from "./webhooks";
 import type { WorkloadIdentityCredentials } from "./wif/credentials";
 import { resolveAuth } from "./wif/setup";
@@ -30,6 +31,7 @@ export class ElevenLabsClient extends FernClient {
     private _customWebhooks: WebhooksClient | undefined;
     private _customMusic: Music | undefined;
     private _customSpeechToText: SpeechToText | undefined;
+    private _customTextToSpeech: TextToSpeech | undefined;
     private _customSpeechEngine: SpeechEngineClientWrapper | undefined;
     private _customFlows: Flows | undefined;
     private _customConversationalAi: ConversationalAi | undefined;
@@ -59,6 +61,13 @@ export class ElevenLabsClient extends FernClient {
             this._customSpeechToText = new SpeechToText(this._options);
         }
         return this._customSpeechToText;
+    }
+
+    public override get textToSpeech(): TextToSpeech {
+        if (!this._customTextToSpeech) {
+            this._customTextToSpeech = new TextToSpeech(this._options);
+        }
+        return this._customTextToSpeech;
     }
 
     // @ts-expect-error — SpeechEngineClientWrapper.get() returns SpeechEngineResource, not HttpResponsePromise<SpeechEngineResponse>
