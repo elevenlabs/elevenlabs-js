@@ -181,6 +181,28 @@ interface BaseOptions {
      * Generate one with `client.tokens.singleUse.create()`.
      */
     token?: string;
+    /**
+     * Keep the session going across a dropped connection. When the connection drops
+     * unexpectedly, the client reconnects with backoff, resends the audio the server
+     * had not committed, and continues the same session: committed transcripts are
+     * delivered once each, in order. Audio sent while reconnecting is held and sent
+     * once the session continues.
+     *
+     * @remarks
+     * Emits {@link RealtimeEvents.RECONNECTING} before each attempt, then
+     * {@link RealtimeEvents.SESSION_RESUMED} when the session continues, or
+     * {@link RealtimeEvents.SESSION_STATE_RESET} followed by
+     * {@link RealtimeEvents.SESSION_STARTED} when a new session had to be started.
+     * After several failed attempts the connection closes as it would without this option.
+     *
+     * Sessions the server cannot resume behave exactly as without this option: its
+     * session_started then carries no resume_token. This includes sessions with
+     * enableLogging set to false, filterBackgroundAudio, or a single-use token.
+     *
+     * Up to three minutes of sent audio is kept in memory to resend.
+     * @default false
+     */
+    sessionResume?: boolean;
 }
 
 export interface AudioOptions extends BaseOptions {
@@ -355,6 +377,10 @@ export class ScribeRealtime {
             params.append("token", options.token);
         }
 
+        if (options.sessionResume) {
+            params.append("enable_session_resume", "true");
+        }
+
         const queryString = params.toString();
         return queryString ? `${baseUri}?${queryString}` : baseUri;
     }
@@ -410,10 +436,14 @@ export class ScribeRealtime {
             // Build the URI once and check that same URI before it gets the token.
             const uri = await this.buildWebSocketUri(options);
             const headers = await wif.headers(uri);
-            const connection = await this.open(options, headers, uri);
+            let token = headers.Authorization.slice("Bearer ".length);
+            const connection = await this.open(options, headers, uri, async () => {
+                const refreshed = await wif.headers(uri);
+                token = refreshed.Authorization.slice("Bearer ".length);
+                return refreshed;
+            });
             // The server accepts first and rejects in-band, so no handshake 401 is ever seen; without
             // this, every reconnect would reuse the rejected token until it expires.
-            const token = headers.Authorization.slice("Bearer ".length);
             connection.on(RealtimeEvents.AUTH_ERROR, () => wif.manager.invalidate(token));
             return connection;
         }
@@ -446,6 +476,7 @@ export class ScribeRealtime {
         options: AudioOptions | UrlOptions,
         headers: Record<string, string>,
         prebuiltUri?: string,
+        refreshHeaders?: () => Promise<Record<string, string>>,
     ): Promise<RealtimeConnection> {
         // Create connection object first so users can attach event listeners before messages arrive
         const sampleRate = "url" in options ? 16000 : options.sampleRate;
@@ -453,6 +484,16 @@ export class ScribeRealtime {
 
         // Build WebSocket URI with query parameters
         const uri = prebuiltUri ?? (await this.buildWebSocketUri(options));
+
+        if (options.sessionResume) {
+            connection.enableSessionResume({
+                bytesPerSample: options.audioFormat === AudioFormat.ULAW_8000 ? 1 : 2,
+                openSocket: async (resumeHeaders) =>
+                    new WebSocket(uri, {
+                        headers: { ...(refreshHeaders ? await refreshHeaders() : headers), ...resumeHeaders },
+                    }),
+            });
+        }
 
         return new Promise((resolve) => {
             const websocket = new WebSocket(uri, { headers });

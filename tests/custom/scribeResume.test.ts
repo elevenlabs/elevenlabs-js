@@ -1,0 +1,735 @@
+import { afterEach, describe, expect, it, jest } from "@jest/globals";
+
+type Listener = (...args: unknown[]) => void;
+
+const mockSockets: MockSocket[] = [];
+
+class MockSocket {
+    static CONNECTING = 0;
+    static OPEN = 1;
+    static CLOSING = 2;
+    static CLOSED = 3;
+    readyState = MockSocket.CONNECTING;
+    sent: Array<Record<string, unknown>> = [];
+    /** Leave the socket CLOSING on close(), as ws does until the server answers the close. */
+    deferClose = false;
+    private listeners: Record<string, Listener[]> = {};
+
+    constructor(
+        public url = "",
+        public options: { headers?: Record<string, string> } = {},
+    ) {
+        mockSockets.push(this);
+    }
+
+    on(event: string, listener: Listener): void {
+        this.listeners[event] = [...(this.listeners[event] ?? []), listener];
+    }
+
+    emit(event: string, ...args: unknown[]): void {
+        const listeners = this.listeners[event] ?? [];
+        // Like an EventEmitter, an error nobody listens for is thrown.
+        if (event === "error" && listeners.length === 0) {
+            throw args[0];
+        }
+        for (const listener of listeners) {
+            listener(...args);
+        }
+    }
+
+    open(): void {
+        if (this.readyState !== MockSocket.CONNECTING) {
+            return;
+        }
+        this.readyState = MockSocket.OPEN;
+        this.emit("open");
+    }
+
+    deliver(message: object): void {
+        this.emit("message", Buffer.from(JSON.stringify(message)));
+    }
+
+    send(data: string): void {
+        this.sent.push(JSON.parse(data));
+    }
+
+    /** The connection going away with `code` and `reason`; 1006 with no reason is a network drop. */
+    drop(code = 1006, reason = ""): void {
+        if (this.readyState === MockSocket.CLOSED) {
+            return;
+        }
+        this.readyState = MockSocket.CLOSED;
+        this.emit("close", code, Buffer.from(reason));
+    }
+
+    close(): void {
+        this.abortHandshake();
+        if (this.deferClose && this.readyState === MockSocket.OPEN) {
+            this.readyState = MockSocket.CLOSING;
+            return;
+        }
+        this.drop(1000);
+    }
+
+    terminate(): void {
+        this.abortHandshake();
+        this.drop(1006);
+    }
+
+    /** ws reports closing a socket that never opened as an error. */
+    private abortHandshake(): void {
+        if (this.readyState === MockSocket.CONNECTING) {
+            this.emit("error", new Error("WebSocket was closed before the connection was established"));
+        }
+    }
+}
+
+jest.mock("ws", () => ({ __esModule: true, default: MockSocket }));
+
+import { RealtimeConnection, RealtimeEvents } from "../../src/wrapper/realtime/connection";
+import { AudioFormat, CommitStrategy, ScribeRealtime } from "../../src/wrapper/realtime/scribe";
+import type { SessionResumeTiming } from "../../src/wrapper/realtime/sessionResume";
+
+const RATE = 16000;
+const connections: RealtimeConnection[] = [];
+
+afterEach(() => {
+    for (const connection of connections.splice(0)) {
+        connection.close();
+    }
+    mockSockets.length = 0;
+});
+const WATCHED = [
+    RealtimeEvents.SESSION_STARTED,
+    RealtimeEvents.SESSION_RESUMED,
+    RealtimeEvents.SESSION_STATE_RESET,
+    RealtimeEvents.RECONNECTING,
+    RealtimeEvents.COMMITTED_TRANSCRIPT,
+    RealtimeEvents.DIARIZED_TRANSCRIPT,
+    RealtimeEvents.ERROR,
+    RealtimeEvents.CLOSE,
+];
+
+/** PCM16 whose every sample holds its own index on the session timeline (mod 2^15), so resent audio shows where it starts. */
+function pcm(fromSample: number, seconds: number): string {
+    const count = Math.round(seconds * RATE);
+    const audio = Buffer.alloc(count * 2);
+    for (let i = 0; i < count; i++) {
+        audio.writeInt16LE((fromSample + i) % 32768, i * 2);
+    }
+    return audio.toString("base64");
+}
+
+function samplesOf(chunks: Array<Record<string, unknown>>): Buffer {
+    return Buffer.concat(chunks.map((chunk) => Buffer.from(chunk.audio_base_64 as string, "base64")));
+}
+
+async function until(check: () => boolean, timeoutMs = 2000): Promise<void> {
+    const deadline = Date.now() + timeoutMs;
+    while (!check()) {
+        if (Date.now() > deadline) {
+            throw new Error("timed out waiting");
+        }
+        await new Promise((resolve) => setTimeout(resolve, 2));
+    }
+}
+
+function setup(
+    options: {
+        timing?: Partial<SessionResumeTiming>;
+        maxBufferedSeconds?: number;
+        refuse?: boolean;
+        /** Resolved before each socket is created, like refreshed auth headers. */
+        beforeOpen?: () => Promise<void>;
+    } = {},
+) {
+    mockSockets.length = 0;
+    const reconnectHeaders: Array<Record<string, string>> = [];
+    const connection = new RealtimeConnection(RATE);
+    connections.push(connection);
+    connection.enableSessionResume({
+        bytesPerSample: 2,
+        maxBufferedSeconds: options.maxBufferedSeconds,
+        timing: { initialDelayMs: 1, maxDelayMs: 1, greetingTimeoutMs: 100, ...options.timing },
+        openSocket: async (headers) => {
+            reconnectHeaders.push(headers);
+            await options.beforeOpen?.();
+            if (options.refuse) {
+                throw new Error("connect ECONNREFUSED");
+            }
+            const socket = new MockSocket();
+            setImmediate(() => socket.open());
+            return socket as never;
+        },
+    });
+    const first = new MockSocket();
+    first.open();
+    connection.setWebSocket(first as never);
+
+    const events: Array<[RealtimeEvents, unknown]> = [];
+    for (const event of WATCHED) {
+        connection.on(event, (data) => events.push([event, data]));
+    }
+    const of = (event: RealtimeEvents) => events.filter(([name]) => name === event).map(([, data]) => data);
+    const commits = () => of(RealtimeEvents.COMMITTED_TRANSCRIPT) as Array<{ segment_index?: number; text: string }>;
+    const audioSent = (socket: MockSocket) => socket.sent.filter((m) => m.message_type === "input_audio_chunk");
+    /** The socket the next reconnect opens, once it is open. */
+    const nextSocket = async () => {
+        const count = mockSockets.length;
+        await until(() => mockSockets.length > count && mockSockets[count].readyState === MockSocket.OPEN);
+        return mockSockets[count];
+    };
+    return { connection, first, events, of, commits, audioSent, nextSocket, reconnectHeaders };
+}
+
+const started = (sessionId: string, token?: string) => ({
+    message_type: "session_started",
+    session_id: sessionId,
+    config: {},
+    ...(token ? { resume_token: token } : {}),
+});
+const committed = (index: number, text: string) => ({
+    message_type: "committed_transcript",
+    text,
+    segment_index: index,
+});
+const resumed = (position: number, token: string, last: { segment_index: number; text: string } | null) => ({
+    message_type: "session_resumed",
+    session_id: "s1",
+    resume_token: token,
+    audio_position_seconds: position,
+    last_committed_transcript: last,
+    config: {},
+});
+
+/** Three one-second segments, each committed, on a resumable session `s1`. */
+function streamThreeSegments(t: ReturnType<typeof setup>): void {
+    t.first.deliver(started("s1", "token-1"));
+    for (let segment = 0; segment < 3; segment++) {
+        t.connection.send({ audioBase64: pcm(segment * RATE, 1) });
+        t.connection.commit();
+    }
+}
+
+describe("RealtimeConnection session resume", () => {
+    it("resumes a dropped session and resends audio from where the server continues", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "zero"));
+        t.first.deliver(committed(1, "one"));
+
+        t.first.emit("error", new Error("read ECONNRESET"));
+        t.first.drop();
+        // Audio the caller keeps sending while the connection is down is held, not thrown.
+        t.connection.send({ audioBase64: pcm(3 * RATE, 0.5) });
+
+        const second = await t.nextSocket();
+        expect(t.reconnectHeaders[0]).toEqual({
+            "xi-session-id": "s1",
+            "xi-resume-token": "token-1",
+            "xi-resume-last-segment-index": "1",
+        });
+        expect(second.sent).toEqual([]);
+
+        second.deliver(resumed(2.0, "token-2", { segment_index: 1, text: "one" }));
+
+        const replay = t.audioSent(second);
+        expect(replay.map((m) => m.commit)).toEqual([true, false]);
+        expect(Buffer.from(replay[0].audio_base_64 as string, "base64").length).toBe(RATE * 2);
+        const resent = samplesOf(replay);
+        expect(resent.length).toBe(1.5 * RATE * 2);
+        expect(resent.readInt16LE(0)).toBe((2 * RATE) % 32768);
+        expect(replay.every((m) => m.previous_text === undefined)).toBe(true);
+
+        second.deliver(committed(2, "two"));
+        second.deliver(committed(1, "one"));
+
+        expect(t.commits().map((c) => c.segment_index)).toEqual([0, 1, 2]);
+        expect(t.of(RealtimeEvents.SESSION_RESUMED)).toHaveLength(1);
+        expect(t.of(RealtimeEvents.RECONNECTING)).toEqual([
+            { session_id: "s1", attempt: 1, delay_ms: expect.any(Number) },
+        ]);
+        expect(t.of(RealtimeEvents.ERROR)).toEqual([]);
+        expect(t.of(RealtimeEvents.CLOSE)).toEqual([]);
+
+        // Live audio follows the replay on the new socket.
+        t.connection.send({ audioBase64: pcm(3.5 * RATE, 0.1) });
+        expect(t.audioSent(second)).toHaveLength(3);
+
+        // The next drop resumes with the rotated token and the latest commit received.
+        second.drop();
+        await t.nextSocket();
+        expect(t.reconnectHeaders[1]).toEqual({
+            "xi-session-id": "s1",
+            "xi-resume-token": "token-2",
+            "xi-resume-last-segment-index": "2",
+        });
+    });
+
+    it("resends a commit the client missed, cut at the exact sample, and delivers it once", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "zero"));
+        t.first.drop();
+
+        const second = await t.nextSocket();
+        expect(t.reconnectHeaders[0]["xi-resume-last-segment-index"]).toBe("0");
+
+        const position = 1.0000625;
+        second.deliver(resumed(position, "token-2", { segment_index: 0, text: "zero" }));
+
+        const replay = t.audioSent(second);
+        expect(replay.map((m) => m.commit)).toEqual([true, true]);
+        const resent = samplesOf(replay);
+        const firstResentSample = Math.round(position * RATE);
+        expect(resent.readInt16LE(0)).toBe(firstResentSample % 32768);
+        expect(resent.length).toBe((3 * RATE - firstResentSample) * 2);
+
+        second.deliver(committed(1, "one"));
+        second.deliver(committed(2, "two"));
+        expect(t.commits().map((c) => [c.segment_index, c.text])).toEqual([
+            [0, "zero"],
+            [1, "one"],
+            [2, "two"],
+        ]);
+    });
+
+    it("delivers the server's last commit when the client never received it", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.drop();
+
+        const second = await t.nextSocket();
+        expect(t.reconnectHeaders[0]["xi-resume-last-segment-index"]).toBe("-1");
+        second.deliver(resumed(1.0, "token-2", { segment_index: 0, text: "zero" }));
+
+        expect(t.commits()).toEqual([{ message_type: "committed_transcript", text: "zero", segment_index: 0 }]);
+    });
+
+    it("drops a duplicate commit together with the messages that belong to it", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "zero"));
+        t.first.deliver({ message_type: "diarized_transcript", segment_index: 0, text: "zero", words: [] });
+        t.first.drop();
+        const second = await t.nextSocket();
+        second.deliver(resumed(0, "token-2", null));
+
+        second.deliver(committed(0, "zero"));
+        second.deliver({ message_type: "diarized_transcript", segment_index: 0, text: "zero", words: [] });
+        second.deliver(committed(1, "one"));
+        second.deliver({ message_type: "diarized_transcript", segment_index: 1, text: "one", words: [] });
+
+        expect(t.commits().map((c) => c.segment_index)).toEqual([0, 1]);
+        expect(t.of(RealtimeEvents.DIARIZED_TRANSCRIPT)).toHaveLength(2);
+    });
+
+    it("continues as a new session after session_state_reset, keeping audio sent while disconnected", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "zero"));
+        t.first.deliver(committed(1, "one"));
+        t.first.drop();
+        t.connection.send({ audioBase64: pcm(3 * RATE, 0.25) });
+
+        const second = await t.nextSocket();
+        second.deliver({ message_type: "session_state_reset", previous_session_id: "s1", reason: "expired" });
+        expect(t.audioSent(second)).toEqual([]);
+        second.deliver(started("s2", "token-3"));
+
+        expect(t.of(RealtimeEvents.SESSION_STATE_RESET)).toEqual([
+            { message_type: "session_state_reset", previous_session_id: "s1", reason: "expired" },
+        ]);
+        expect(t.of(RealtimeEvents.SESSION_STARTED).map((s) => (s as { session_id: string }).session_id)).toEqual([
+            "s1",
+            "s2",
+        ]);
+        const carried = samplesOf(t.audioSent(second));
+        expect(carried.length).toBe(0.25 * RATE * 2);
+        expect(carried.readInt16LE(0)).toBe((3 * RATE) % 32768);
+
+        // The new session numbers its commits from 0 again.
+        second.deliver(committed(0, "fresh"));
+        expect(t.commits().map((c) => c.text)).toEqual(["zero", "one", "fresh"]);
+
+        second.drop();
+        await t.nextSocket();
+        expect(t.reconnectHeaders[1]).toEqual({
+            "xi-session-id": "s2",
+            "xi-resume-token": "token-3",
+            "xi-resume-last-segment-index": "0",
+        });
+    });
+
+    it("treats a reconnect answered by a plain session_started as a reset to an unresumable session", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.drop();
+
+        const second = await t.nextSocket();
+        second.deliver(started("s2"));
+        expect(t.of(RealtimeEvents.SESSION_STATE_RESET)).toEqual([
+            { message_type: "session_state_reset", previous_session_id: "s1", reason: "not_resumed" },
+        ]);
+
+        second.drop();
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        expect(mockSockets).toHaveLength(2);
+        expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
+    });
+
+    it("starts a new session when the audio to resend is no longer held", async () => {
+        const t = setup({ maxBufferedSeconds: 1 });
+        streamThreeSegments(t);
+        t.first.drop();
+
+        const second = await t.nextSocket();
+        const reopened = t.nextSocket();
+        second.deliver(resumed(0.5, "token-2", null));
+        const third = await reopened;
+
+        expect(second.readyState).toBe(MockSocket.CLOSED);
+        expect(t.reconnectHeaders[1]).toEqual({});
+        third.deliver(started("s2", "token-3"));
+        expect(t.of(RealtimeEvents.SESSION_RESUMED)).toEqual([]);
+        expect(t.of(RealtimeEvents.SESSION_STATE_RESET)).toEqual([
+            { message_type: "session_state_reset", previous_session_id: "s1", reason: "audio_unavailable" },
+        ]);
+        expect(t.of(RealtimeEvents.CLOSE)).toEqual([]);
+    });
+
+    it("gives up after the configured attempts and closes once, with the reason", async () => {
+        const t = setup({ timing: { maxAttempts: 3, greetingTimeoutMs: 5 } });
+        streamThreeSegments(t);
+        t.first.drop();
+
+        await until(() => t.of(RealtimeEvents.CLOSE).length > 0);
+
+        expect(t.of(RealtimeEvents.RECONNECTING).map((e) => (e as { attempt: number }).attempt)).toEqual([1, 2, 3]);
+        expect(mockSockets).toHaveLength(4);
+        const errors = t.of(RealtimeEvents.ERROR) as Error[];
+        expect(errors).toHaveLength(1);
+        expect(errors[0].message).toContain("Could not resume realtime session s1 after 3 attempts");
+        expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
+        expect(() => t.connection.send({ audioBase64: pcm(0, 0.1) })).toThrow("WebSocket is not connected");
+    });
+
+    it("gives up once the resume window has passed", async () => {
+        const t = setup({ refuse: true, timing: { initialDelayMs: 30, maxDelayMs: 30, windowMs: 40 } });
+        streamThreeSegments(t);
+        t.first.drop();
+
+        await until(() => t.of(RealtimeEvents.CLOSE).length > 0);
+
+        expect(t.reconnectHeaders.length).toBeLessThanOrEqual(2);
+        expect((t.of(RealtimeEvents.ERROR)[0] as Error).message).toContain("ECONNREFUSED");
+    });
+
+    it("closes as before when the session has no resume token", async () => {
+        const t = setup();
+        t.first.deliver(started("s1"));
+        t.connection.send({ audioBase64: pcm(0, 0.1) });
+        t.first.drop();
+
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        expect(t.reconnectHeaders).toEqual([]);
+        expect(t.of(RealtimeEvents.RECONNECTING)).toEqual([]);
+        expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
+        expect(() => t.connection.send({ audioBase64: pcm(0, 0.1) })).toThrow("WebSocket is not connected");
+    });
+
+    it.each([
+        ["the server closes with a reason", (s: MockSocket) => s.drop(1011, "session_resumed_elsewhere")],
+        ["the server closes normally", (s: MockSocket) => s.drop(1000)],
+        [
+            "an error message precedes the drop",
+            (s: MockSocket) => {
+                s.deliver({ message_type: "session_time_limit_exceeded", error: "limit" });
+                s.drop();
+            },
+        ],
+    ])("does not reconnect when %s", async (_name, end) => {
+        const t = setup();
+        streamThreeSegments(t);
+        end(t.first);
+
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        expect(t.reconnectHeaders).toEqual([]);
+        expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
+    });
+
+    it("keeps the session timeline intact across repeated resumes", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "zero"));
+        t.first.deliver(committed(1, "one"));
+        t.first.drop();
+        const second = await t.nextSocket();
+        second.deliver(resumed(2.0, "token-2", { segment_index: 1, text: "one" }));
+        second.deliver(committed(2, "two"));
+        t.connection.send({ audioBase64: pcm(3 * RATE, 0.5) });
+
+        second.drop();
+        const third = await t.nextSocket();
+        third.deliver(resumed(3.0, "token-3", { segment_index: 2, text: "two" }));
+
+        const replay = t.audioSent(third);
+        expect(replay.map((m) => m.commit)).toEqual([false]);
+        const resent = samplesOf(replay);
+        expect(resent.length).toBe(0.5 * RATE * 2);
+        expect(resent.readInt16LE(0)).toBe((3 * RATE) % 32768);
+    });
+
+    it("keeps retrying when a reset is never followed by session_started", async () => {
+        const t = setup({ timing: { greetingTimeoutMs: 20 } });
+        streamThreeSegments(t);
+        t.first.drop();
+        const second = await t.nextSocket();
+        const retried = t.nextSocket();
+        second.deliver({ message_type: "session_state_reset", previous_session_id: "s1", reason: "expired" });
+
+        await retried;
+        expect(t.of(RealtimeEvents.RECONNECTING).map((e) => (e as { attempt: number }).attempt)).toEqual([1, 2]);
+    });
+
+    it("discards a socket that finishes opening after the caller closed", async () => {
+        let release: () => void = () => {};
+        const gate = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        const t = setup({ beforeOpen: () => gate });
+        const unhandled: unknown[] = [];
+        const onUnhandled = (reason: unknown) => unhandled.push(reason);
+        process.on("unhandledRejection", onUnhandled);
+        try {
+            streamThreeSegments(t);
+            t.first.drop();
+            await until(() => t.reconnectHeaders.length === 1);
+
+            t.connection.close();
+            release();
+            await until(() => mockSockets.length === 2);
+            await new Promise((resolve) => setTimeout(resolve, 20));
+
+            expect(mockSockets[1].readyState).toBe(MockSocket.CLOSED);
+            expect(unhandled).toEqual([]);
+            expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
+        } finally {
+            process.off("unhandledRejection", onUnhandled);
+        }
+    });
+
+    it("carries audio held while the socket was already closing into a reset session", async () => {
+        const t = setup();
+        t.first.deliver(started("s1", "token-1"));
+        t.connection.send({ audioBase64: pcm(0, 1) });
+        t.first.readyState = MockSocket.CLOSING;
+        t.connection.send({ audioBase64: pcm(RATE, 0.25) });
+        t.first.drop();
+        t.connection.send({ audioBase64: pcm(1.25 * RATE, 0.25) });
+
+        const second = await t.nextSocket();
+        second.deliver({ message_type: "session_state_reset", previous_session_id: "s1", reason: "expired" });
+        second.deliver(started("s2", "token-2"));
+
+        const carried = samplesOf(t.audioSent(second));
+        expect(carried.length).toBe(0.5 * RATE * 2);
+        expect(carried.readInt16LE(0)).toBe(RATE % 32768);
+    });
+
+    it("keeps starting a new session on retry once the audio to resend is gone", async () => {
+        const t = setup({ maxBufferedSeconds: 1 });
+        streamThreeSegments(t);
+        t.first.drop();
+        const second = await t.nextSocket();
+        const reopened = t.nextSocket();
+        second.deliver(resumed(0.5, "token-2", null));
+        const third = await reopened;
+
+        third.drop();
+        await t.nextSocket();
+        expect(t.reconnectHeaders.slice(1)).toEqual([{}, {}]);
+    });
+
+    it("delivers a diarization result the client never received, even after a duplicate commit", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "zero"));
+        t.first.drop();
+        const second = await t.nextSocket();
+        second.deliver(resumed(0, "token-2", null));
+
+        const timestamps = { message_type: "committed_transcript_with_timestamps", text: "zero", words: [] };
+        const withTimestamps: unknown[] = [];
+        t.connection.on(RealtimeEvents.COMMITTED_TRANSCRIPT_WITH_TIMESTAMPS, (data) => withTimestamps.push(data));
+        second.deliver(committed(0, "zero"));
+        second.deliver(timestamps);
+        second.deliver({ message_type: "diarized_transcript", segment_index: 0, text: "zero", words: [] });
+        second.deliver(committed(0, "zero"));
+        second.deliver(timestamps);
+
+        expect(t.commits()).toHaveLength(1);
+        expect(withTimestamps).toHaveLength(1);
+        expect(t.of(RealtimeEvents.DIARIZED_TRANSCRIPT)).toHaveLength(1);
+    });
+
+    it("still reconnects after a server error the session recovered from", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.deliver({ message_type: "input_error", error: "could not decode audio chunk" });
+        t.first.deliver(committed(0, "zero"));
+        t.first.drop();
+
+        await t.nextSocket();
+        expect(t.reconnectHeaders).toHaveLength(1);
+    });
+
+    it("leaves out a carried commit too short for the new session to accept", async () => {
+        const t = setup();
+        t.first.deliver(started("s1", "token-1"));
+        t.connection.send({ audioBase64: pcm(0, 1) });
+        t.first.drop();
+        t.connection.send({ audioBase64: pcm(RATE, 0.1), commit: true });
+        t.connection.send({ audioBase64: pcm(1.1 * RATE, 0.4) });
+        t.connection.commit();
+
+        const second = await t.nextSocket();
+        second.deliver({ message_type: "session_state_reset", previous_session_id: "s1", reason: "expired" });
+        second.deliver(started("s2", "token-2"));
+
+        const carried = t.audioSent(second);
+        expect(carried.map((m) => m.commit)).toEqual([false, true]);
+        expect(samplesOf(carried).length).toBe(0.5 * RATE * 2);
+    });
+
+    it("retries a reset that never completes as a new session, announcing the reset once", async () => {
+        const t = setup({ timing: { greetingTimeoutMs: 20 } });
+        streamThreeSegments(t);
+        t.first.drop();
+        const second = await t.nextSocket();
+        const retried = t.nextSocket();
+        second.deliver({ message_type: "session_state_reset", previous_session_id: "s1", reason: "expired" });
+
+        const third = await retried;
+        expect(t.reconnectHeaders[1]).toEqual({});
+        third.deliver(started("s2"));
+        expect(t.of(RealtimeEvents.SESSION_STATE_RESET)).toHaveLength(1);
+    });
+
+    it("emits close once when a greeting arrives while the caller's close is in progress", async () => {
+        const t = setup({ maxBufferedSeconds: 1 });
+        streamThreeSegments(t);
+        t.first.drop();
+        const second = await t.nextSocket();
+        second.deferClose = true;
+
+        t.connection.close();
+        second.deliver(resumed(0.5, "token-2", null));
+        second.drop(1000);
+
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        expect(mockSockets).toHaveLength(2);
+        expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
+    });
+
+    it("delivers the commit carried by a greeting whose audio is gone before starting a new session", async () => {
+        const t = setup({ maxBufferedSeconds: 1 });
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "zero"));
+        t.first.drop();
+        const second = await t.nextSocket();
+        const reopened = t.nextSocket();
+        second.deliver(resumed(1.0, "token-2", { segment_index: 1, text: "one" }));
+        await reopened;
+
+        expect(t.commits().map((c) => c.text)).toEqual(["zero", "one"]);
+    });
+
+    it("keeps dropping duplicate commits that arrive while the caller's close is in progress", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "zero"));
+        t.first.drop();
+        const second = await t.nextSocket();
+        second.deferClose = true;
+        t.connection.on(RealtimeEvents.SESSION_RESUMED, () => t.connection.close());
+        second.deliver(resumed(0, "token-2", null));
+
+        second.deliver(committed(0, "zero"));
+        second.deliver(committed(1, "one"));
+        second.drop(1000);
+
+        expect(t.commits().map((c) => c.segment_index)).toEqual([0, 1]);
+        expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
+    });
+
+    it("starts no new session when the caller closes on the reset", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.drop();
+        t.connection.send({ audioBase64: pcm(3 * RATE, 0.5) });
+        const second = await t.nextSocket();
+        second.deferClose = true;
+        t.connection.on(RealtimeEvents.SESSION_STATE_RESET, () => t.connection.close());
+
+        second.deliver(started("s2"));
+        second.drop(1000);
+
+        expect(t.of(RealtimeEvents.SESSION_STARTED).map((s) => (s as { session_id: string }).session_id)).toEqual([
+            "s1",
+        ]);
+        expect(t.audioSent(second)).toEqual([]);
+        expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
+    });
+
+    it("stops reconnecting when the caller closes during backoff", async () => {
+        const t = setup({ timing: { initialDelayMs: 50, maxDelayMs: 50 } });
+        streamThreeSegments(t);
+        t.first.drop();
+        expect(t.of(RealtimeEvents.RECONNECTING)).toHaveLength(1);
+
+        t.connection.close();
+        await new Promise((resolve) => setTimeout(resolve, 80));
+
+        expect(t.reconnectHeaders).toEqual([]);
+        expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
+        expect(t.of(RealtimeEvents.ERROR)).toEqual([]);
+    });
+});
+
+describe("ScribeRealtime session resume", () => {
+    const options = {
+        modelId: "scribe_v2_realtime",
+        audioFormat: AudioFormat.PCM_16000,
+        sampleRate: RATE,
+        commitStrategy: CommitStrategy.MANUAL,
+    };
+
+    it("opts in on the URL and reconnects to the same URL with the api key and resume headers", async () => {
+        const scribe = new ScribeRealtime({ apiKey: "test_api_key" });
+        const connection = await scribe.connect({ ...options, sessionResume: true });
+        connections.push(connection);
+        const first = mockSockets[0];
+        first.open();
+        expect(new URL(first.url).searchParams.get("enable_session_resume")).toBe("true");
+
+        first.deliver(started("s1", "token-1"));
+        first.drop();
+        await until(() => mockSockets.length === 2, 3000);
+
+        expect(mockSockets[1].url).toBe(first.url);
+        expect(mockSockets[1].options.headers).toEqual({
+            "xi-api-key": "test_api_key",
+            "xi-session-id": "s1",
+            "xi-resume-token": "token-1",
+            "xi-resume-last-segment-index": "-1",
+        });
+    });
+
+    it("leaves the URL unchanged without the option", async () => {
+        const scribe = new ScribeRealtime({ apiKey: "test_api_key" });
+        connections.push(await scribe.connect({ ...options, sessionResume: false }));
+        mockSockets[0].open();
+        expect(new URL(mockSockets[0].url).searchParams.has("enable_session_resume")).toBe(false);
+    });
+});
