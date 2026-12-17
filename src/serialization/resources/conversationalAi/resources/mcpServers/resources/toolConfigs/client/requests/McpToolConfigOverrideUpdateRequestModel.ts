@@ -4,6 +4,7 @@ import type * as ElevenLabs from "../../../../../../../../../api/index";
 import * as core from "../../../../../../../../../core";
 import type * as serializers from "../../../../../../../../index";
 import { DynamicVariableAssignment } from "../../../../../../../../types/DynamicVariableAssignment";
+import { LargeResultHandling } from "../../../../../../../../types/LargeResultHandling";
 import { PreToolSpeechMode } from "../../../../../../../../types/PreToolSpeechMode";
 import { ToolCallSoundBehavior } from "../../../../../../../../types/ToolCallSoundBehavior";
 import { ToolExecutionMode } from "../../../../../../../../types/ToolExecutionMode";
@@ -26,6 +27,7 @@ export const McpToolConfigOverrideUpdateRequestModel: core.serialization.Schema<
     ),
     toolCallSoundBehavior: core.serialization.property("tool_call_sound_behavior", ToolCallSoundBehavior.optional()),
     executionMode: core.serialization.property("execution_mode", ToolExecutionMode.optional()),
+    largeResultHandling: core.serialization.property("large_result_handling", LargeResultHandling.optional()),
     responseTimeoutSecs: core.serialization.property("response_timeout_secs", core.serialization.number().optional()),
     assignments: core.serialization.list(DynamicVariableAssignment).optional(),
     inputOverrides: core.serialization.property(
@@ -49,6 +51,7 @@ export declare namespace McpToolConfigOverrideUpdateRequestModel {
         tool_call_sound?: McpToolConfigOverrideUpdateRequestModelToolCallSound.Raw | null;
         tool_call_sound_behavior?: ToolCallSoundBehavior.Raw | null;
         execution_mode?: ToolExecutionMode.Raw | null;
+        large_result_handling?: LargeResultHandling.Raw | null;
         response_timeout_secs?: number | null;
         assignments?: DynamicVariableAssignment.Raw[] | null;
         input_overrides?: Record<

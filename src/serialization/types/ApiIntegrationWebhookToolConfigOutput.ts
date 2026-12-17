@@ -6,6 +6,7 @@ import type * as serializers from "../index";
 import { ApiIntegrationWebhookOverrides } from "./ApiIntegrationWebhookOverrides";
 import { DynamicVariableAssignment } from "./DynamicVariableAssignment";
 import { DynamicVariablesConfig } from "./DynamicVariablesConfig";
+import { LargeResultHandling } from "./LargeResultHandling";
 import { PreToolSpeechMode } from "./PreToolSpeechMode";
 import { ToolCallSoundBehavior } from "./ToolCallSoundBehavior";
 import { ToolCallSoundType } from "./ToolCallSoundType";
@@ -28,6 +29,7 @@ export const ApiIntegrationWebhookToolConfigOutput: core.serialization.ObjectSch
     toolCallSound: core.serialization.property("tool_call_sound", ToolCallSoundType.optional()),
     toolCallSoundBehavior: core.serialization.property("tool_call_sound_behavior", ToolCallSoundBehavior),
     toolErrorHandlingMode: core.serialization.property("tool_error_handling_mode", ToolErrorHandlingMode),
+    largeResultHandling: core.serialization.property("large_result_handling", LargeResultHandling.optional()),
     dynamicVariables: core.serialization.property("dynamic_variables", DynamicVariablesConfig),
     executionMode: core.serialization.property("execution_mode", ToolExecutionMode),
     toolVersion: core.serialization.property("tool_version", core.serialization.string()),
@@ -52,6 +54,7 @@ export declare namespace ApiIntegrationWebhookToolConfigOutput {
         tool_call_sound?: ToolCallSoundType.Raw | null;
         tool_call_sound_behavior: ToolCallSoundBehavior.Raw;
         tool_error_handling_mode: ToolErrorHandlingMode.Raw;
+        large_result_handling?: LargeResultHandling.Raw | null;
         dynamic_variables: DynamicVariablesConfig.Raw;
         execution_mode: ToolExecutionMode.Raw;
         tool_version: string;

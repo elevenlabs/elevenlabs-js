@@ -36,6 +36,7 @@ export const WorkspaceGroupPermission = {
     GroupMembersManage: "group_members_manage",
     WorkspaceMembersInvite: "workspace_members_invite",
     WorkspaceMembersRemove: "workspace_members_remove",
+    WorkspaceMembersUpdate: "workspace_members_update",
     TermsOfServiceAccept: "terms_of_service_accept",
     AuditLogRead: "audit_log_read",
     ConversationPrivacyManage: "conversation_privacy_manage",

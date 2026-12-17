@@ -57,6 +57,18 @@ export const ResellerTierResponseCurrency: core.serialization.Schema<
     "KES",
     "PKR",
     "GEL",
+    "UYU",
+    "CRC",
+    "GTQ",
+    "BOB",
+    "PYG",
+    "MAD",
+    "JOD",
+    "BHD",
+    "OMR",
+    "ZMW",
+    "MKD",
+    "NPR",
 ]);
 
 export declare namespace ResellerTierResponseCurrency {
@@ -109,5 +121,17 @@ export declare namespace ResellerTierResponseCurrency {
         | "NGN"
         | "KES"
         | "PKR"
-        | "GEL";
+        | "GEL"
+        | "UYU"
+        | "CRC"
+        | "GTQ"
+        | "BOB"
+        | "PYG"
+        | "MAD"
+        | "JOD"
+        | "BHD"
+        | "OMR"
+        | "ZMW"
+        | "MKD"
+        | "NPR";
 }

@@ -4,6 +4,7 @@ import type * as ElevenLabs from "../../../../../../../api/index";
 import * as core from "../../../../../../../core";
 import type * as serializers from "../../../../../../index";
 import { ConvAiSecretLocator } from "../../../../../../types/ConvAiSecretLocator";
+import { LargeResultHandling } from "../../../../../../types/LargeResultHandling";
 import { McpApprovalPolicy } from "../../../../../../types/McpApprovalPolicy";
 import { PreToolSpeechMode } from "../../../../../../types/PreToolSpeechMode";
 import { ToolCallSoundBehavior } from "../../../../../../types/ToolCallSoundBehavior";
@@ -26,6 +27,7 @@ export const McpServerConfigUpdateRequestModel: core.serialization.Schema<
     toolCallSound: core.serialization.property("tool_call_sound", ToolCallSoundType.optional()),
     toolCallSoundBehavior: core.serialization.property("tool_call_sound_behavior", ToolCallSoundBehavior.optional()),
     executionMode: core.serialization.property("execution_mode", ToolExecutionMode.optional()),
+    largeResultHandling: core.serialization.property("large_result_handling", LargeResultHandling.optional()),
     responseTimeoutSecs: core.serialization.property("response_timeout_secs", core.serialization.number().optional()),
     requestHeaders: core.serialization.property(
         "request_headers",
@@ -57,6 +59,7 @@ export declare namespace McpServerConfigUpdateRequestModel {
         tool_call_sound?: ToolCallSoundType.Raw | null;
         tool_call_sound_behavior?: ToolCallSoundBehavior.Raw | null;
         execution_mode?: ToolExecutionMode.Raw | null;
+        large_result_handling?: LargeResultHandling.Raw | null;
         response_timeout_secs?: number | null;
         request_headers?: Record<
             string,

@@ -312,7 +312,7 @@ export class TranscriptClient {
     }
 
     /**
-     * Enterprise only. Re-dub a target from its edited transcript, re-synthesizing only the edited regions (charged like a generation, less the free-regeneration allowance). Accepted asynchronously: the target returns to `processing` and sends a `dubbing_language_completed` event to the project's `webhook_ids` when the re-dub lands, carrying the new output URLs. Returns a conflict when the target has no edits to apply — nothing is dispatched and nothing is charged.
+     * Enterprise only. Re-dub a target from its edited transcript, re-synthesizing only the edited regions plus any segments named in `segment_ids` (charged like a generation, less the free-regeneration allowance). Name unedited segments in `segment_ids` to get a fresh take of them. Accepted asynchronously: the target returns to `processing` and sends a `dubbing_language_completed` event to the project's `webhook_ids` when the re-dub lands, carrying the new output URLs. Returns a conflict when the target has no edits to apply and no `segment_ids` are given — nothing is dispatched and nothing is charged.
      *
      * @param {string} project_id - Identifier of the dubbing project.
      * @param {string} language_id - Identifier of the language target.
@@ -322,6 +322,11 @@ export class TranscriptClient {
      * @throws {@link ElevenLabs.UnprocessableEntityError}
      * @throws {@link errors.ElevenLabsError}
      * @throws {@link errors.ElevenLabsTimeoutError}
+     *
+     * @example
+     *     await client.dubbing.project.language.transcript.regenerate("proj_1601kwkyxp0hfzvtmyxwqxx6mcy3", "lang_1001kwkyxp0je6ktn4knsfrasx5s", {
+     *         segmentIds: ["0199a3f0-3e4f-7abc-8def-0123456789cd"]
+     *     })
      */
     public regenerate(
         project_id: string,

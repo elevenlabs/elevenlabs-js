@@ -13,7 +13,7 @@ export interface DubbingLanguageResponse {
     status: ElevenLabs.DubbingLanguageResponseStatus;
     /** Dubbing model this target is dubbed with, inherited from the project and not selectable per language. */
     modelId?: string;
-    /** Voice settings applied to every speaker in this language, or null if the defaults apply. */
+    /** Voice settings applied to every speaker in this language. Null on V1 models when none were set, where the strength is chosen per language pair. */
     voiceSettings?: ElevenLabs.DubbingVoiceSettings;
     /** Signed output URLs; null until the target has produced an output (present once `completed`, and kept while `stale` — compare `output_revision` against `revision` to tell whether the output is up to date). */
     outputs?: ElevenLabs.DubbingLanguageOutputs;

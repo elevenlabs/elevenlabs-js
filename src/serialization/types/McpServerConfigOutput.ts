@@ -3,6 +3,7 @@
 import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
+import { LargeResultHandling } from "./LargeResultHandling";
 import { McpApprovalPolicy } from "./McpApprovalPolicy";
 import { McpServerConfigOutputAuthConnection } from "./McpServerConfigOutputAuthConnection";
 import { McpServerConfigOutputRequestHeadersValue } from "./McpServerConfigOutputRequestHeadersValue";
@@ -48,6 +49,7 @@ export const McpServerConfigOutput: core.serialization.ObjectSchema<
     toolCallSound: core.serialization.property("tool_call_sound", ToolCallSoundType.optional()),
     toolCallSoundBehavior: core.serialization.property("tool_call_sound_behavior", ToolCallSoundBehavior.optional()),
     executionMode: core.serialization.property("execution_mode", ToolExecutionMode.optional()),
+    largeResultHandling: core.serialization.property("large_result_handling", LargeResultHandling.optional()),
     responseTimeoutSecs: core.serialization.property("response_timeout_secs", core.serialization.number().optional()),
     toolConfigOverrides: core.serialization.property(
         "tool_config_overrides",
@@ -75,6 +77,7 @@ export declare namespace McpServerConfigOutput {
         tool_call_sound?: ToolCallSoundType.Raw | null;
         tool_call_sound_behavior?: ToolCallSoundBehavior.Raw | null;
         execution_mode?: ToolExecutionMode.Raw | null;
+        large_result_handling?: LargeResultHandling.Raw | null;
         response_timeout_secs?: number | null;
         tool_config_overrides?: McpToolConfigOverrideOutput.Raw[] | null;
         disable_compression?: boolean | null;

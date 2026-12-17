@@ -11,6 +11,7 @@ import { CustomHeaderAuthResponse } from "./CustomHeaderAuthResponse";
 import { MtlsAuthResponse } from "./MtlsAuthResponse";
 import { OAuth2ClientCredsResponse } from "./OAuth2ClientCredsResponse";
 import { OAuth2JwtResponse } from "./OAuth2JwtResponse";
+import { OAuth2PasswordGrantResponse } from "./OAuth2PasswordGrantResponse";
 import { PrivateKeyJwtResponse } from "./PrivateKeyJwtResponse";
 import { RefreshTokenAuthResponse } from "./RefreshTokenAuthResponse";
 import { SlackBotAuthResponse } from "./SlackBotAuthResponse";
@@ -30,6 +31,7 @@ export const ListAuthConnectionsResponseAuthConnectionsItem: core.serialization.
         mtls: MtlsAuthResponse,
         oauth2_client_credentials: OAuth2ClientCredsResponse,
         oauth2_jwt: OAuth2JwtResponse,
+        oauth2_password_grant: OAuth2PasswordGrantResponse,
         private_key_jwt: PrivateKeyJwtResponse,
         refresh_token_auth: RefreshTokenAuthResponse,
         slack_bot_auth: SlackBotAuthResponse,
@@ -51,6 +53,7 @@ export declare namespace ListAuthConnectionsResponseAuthConnectionsItem {
         | ListAuthConnectionsResponseAuthConnectionsItem.Mtls
         | ListAuthConnectionsResponseAuthConnectionsItem.Oauth2ClientCredentials
         | ListAuthConnectionsResponseAuthConnectionsItem.Oauth2Jwt
+        | ListAuthConnectionsResponseAuthConnectionsItem.Oauth2PasswordGrant
         | ListAuthConnectionsResponseAuthConnectionsItem.PrivateKeyJwt
         | ListAuthConnectionsResponseAuthConnectionsItem.RefreshTokenAuth
         | ListAuthConnectionsResponseAuthConnectionsItem.SlackBotAuth
@@ -87,6 +90,10 @@ export declare namespace ListAuthConnectionsResponseAuthConnectionsItem {
 
     export interface Oauth2Jwt extends OAuth2JwtResponse.Raw {
         auth_type: "oauth2_jwt";
+    }
+
+    export interface Oauth2PasswordGrant extends OAuth2PasswordGrantResponse.Raw {
+        auth_type: "oauth2_password_grant";
     }
 
     export interface PrivateKeyJwt extends PrivateKeyJwtResponse.Raw {

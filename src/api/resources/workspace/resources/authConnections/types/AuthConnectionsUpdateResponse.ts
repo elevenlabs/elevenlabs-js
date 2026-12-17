@@ -8,6 +8,7 @@ import type * as ElevenLabs from "../../../../../index";
 export type AuthConnectionsUpdateResponse =
     | ElevenLabs.workspace.AuthConnectionsUpdateResponse.Oauth2ClientCredentials
     | ElevenLabs.workspace.AuthConnectionsUpdateResponse.RefreshTokenAuth
+    | ElevenLabs.workspace.AuthConnectionsUpdateResponse.Oauth2PasswordGrant
     | ElevenLabs.workspace.AuthConnectionsUpdateResponse.BasicAuth
     | ElevenLabs.workspace.AuthConnectionsUpdateResponse.BearerAuth
     | ElevenLabs.workspace.AuthConnectionsUpdateResponse.Oauth2Jwt
@@ -27,6 +28,10 @@ export namespace AuthConnectionsUpdateResponse {
 
     export interface RefreshTokenAuth extends ElevenLabs.RefreshTokenAuthResponse {
         authType: "refresh_token_auth";
+    }
+
+    export interface Oauth2PasswordGrant extends ElevenLabs.OAuth2PasswordGrantResponse {
+        authType: "oauth2_password_grant";
     }
 
     export interface BasicAuth extends ElevenLabs.BasicAuthResponse {

@@ -13,6 +13,7 @@ import { EnvironmentVariablesClient } from "./api/resources/environmentVariables
 import { FlowsClient } from "./api/resources/flows/client/Client";
 import { ForcedAlignmentClient } from "./api/resources/forcedAlignment/client/Client";
 import { HistoryClient } from "./api/resources/history/client/Client";
+import { LipsyncClient } from "./api/resources/lipsync/client/Client";
 import { ModelsClient } from "./api/resources/models/client/Client";
 import { MusicClient } from "./api/resources/music/client/Client";
 import { ProductionsClient } from "./api/resources/productions/client/Client";
@@ -60,6 +61,7 @@ export class ElevenLabsClient {
     protected _voices: VoicesClient | undefined;
     protected _studio: StudioClient | undefined;
     protected _audioNative: AudioNativeClient | undefined;
+    protected _lipsync: LipsyncClient | undefined;
     protected _dubbing: DubbingClient | undefined;
     protected _models: ModelsClient | undefined;
     protected _contentProvenance: ContentProvenanceClient | undefined;
@@ -137,6 +139,10 @@ export class ElevenLabsClient {
 
     public get audioNative(): AudioNativeClient {
         return (this._audioNative ??= new AudioNativeClient(this._options));
+    }
+
+    public get lipsync(): LipsyncClient {
+        return (this._lipsync ??= new LipsyncClient(this._options));
     }
 
     public get dubbing(): DubbingClient {

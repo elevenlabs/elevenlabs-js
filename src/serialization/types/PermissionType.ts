@@ -22,6 +22,8 @@ export const PermissionType: core.serialization.Schema<serializers.PermissionTyp
         "voice_generation",
         "dubbing_read",
         "dubbing_write",
+        "lipsync_read",
+        "lipsync_write",
         "pronunciation_dictionaries_read",
         "pronunciation_dictionaries_write",
         "user_read",
@@ -53,6 +55,7 @@ export const PermissionType: core.serialization.Schema<serializers.PermissionTyp
         "group_members_manage",
         "workspace_members_read",
         "workspace_members_invite",
+        "workspace_members_update",
         "workspace_members_remove",
         "terms_of_service_accept",
         "audit_log_read",
@@ -80,6 +83,8 @@ export declare namespace PermissionType {
         | "voice_generation"
         | "dubbing_read"
         | "dubbing_write"
+        | "lipsync_read"
+        | "lipsync_write"
         | "pronunciation_dictionaries_read"
         | "pronunciation_dictionaries_write"
         | "user_read"
@@ -111,6 +116,7 @@ export declare namespace PermissionType {
         | "group_members_manage"
         | "workspace_members_read"
         | "workspace_members_invite"
+        | "workspace_members_update"
         | "workspace_members_remove"
         | "terms_of_service_accept"
         | "audit_log_read"
