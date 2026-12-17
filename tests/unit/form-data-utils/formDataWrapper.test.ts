@@ -4,12 +4,16 @@ import { join } from "path";
 import { Readable } from "stream";
 import { FormDataWrapper, newFormData } from "../../../src/core/form-data-utils/FormDataWrapper";
 
-// Helper function to serialize FormData to string for inspection
-async function serializeFormData(formData: FormData): Promise<string> {
-    const request = new Request("http://localhost", {
+// Helper function to serialize FormData or streaming multipart body to string for inspection
+async function serializeFormData(formData: FormData | ReadableStream<Uint8Array>): Promise<string> {
+    const requestInit: RequestInit & { duplex?: "half" } = {
         method: "POST",
         body: formData,
-    });
+    };
+    if (!(formData instanceof FormData)) {
+        requestInit.duplex = "half";
+    }
+    const request = new Request("http://localhost", requestInit);
 
     const buffer = await request.arrayBuffer();
     return new TextDecoder().decode(buffer);
@@ -90,9 +94,13 @@ describe("FormDataWrapper", () => {
                 filename: "empty.txt",
             });
 
-            const serialized = await serializeFormData(formData.getRequest().body);
+            const request = formData.getRequest();
+            const serialized = await serializeFormData(request.body);
             expect(serialized).toContain('filename="empty.txt"');
-            expect(serialized).toMatch(/------formdata-undici-\w+|------WebKitFormBoundary\w+/);
+            expect(request.headers["Content-Type"]).toMatch(/^multipart\/form-data; boundary=/);
+            const boundary = request.headers["Content-Type"].split("boundary=")[1];
+            expect(serialized).toContain(`--${boundary}\r\n`);
+            expect(serialized).toContain(`--${boundary}--\r\n`);
         });
 
         it("serializes Web ReadableStream with filename", async () => {
@@ -125,9 +133,13 @@ describe("FormDataWrapper", () => {
                 filename: "empty.txt",
             });
 
-            const serialized = await serializeFormData(formData.getRequest().body);
+            const request = formData.getRequest();
+            const serialized = await serializeFormData(request.body);
             expect(serialized).toContain('filename="empty.txt"');
-            expect(serialized).toMatch(/------formdata-undici-\w+|------WebKitFormBoundary\w+/);
+            expect(request.headers["Content-Type"]).toMatch(/^multipart\/form-data; boundary=/);
+            const boundary = request.headers["Content-Type"].split("boundary=")[1];
+            expect(serialized).toContain(`--${boundary}\r\n`);
+            expect(serialized).toContain(`--${boundary}--\r\n`);
         });
     });
 
