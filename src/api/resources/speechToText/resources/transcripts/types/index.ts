@@ -1,1 +1,1 @@
-export * from "./GetTranscriptsResponse.js";
+export type { GetTranscriptsResponse } from './GetTranscriptsResponse';

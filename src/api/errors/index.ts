@@ -1,7 +1,7 @@
-export * from "./BadRequestError.js";
-export * from "./ConflictError.js";
-export * from "./ForbiddenError.js";
-export * from "./NotFoundError.js";
-export * from "./TooEarlyError.js";
-export * from "./UnauthorizedError.js";
-export * from "./UnprocessableEntityError.js";
+export { BadRequestError } from './BadRequestError';
+export { UnauthorizedError } from './UnauthorizedError';
+export { ForbiddenError } from './ForbiddenError';
+export { NotFoundError } from './NotFoundError';
+export { ConflictError } from './ConflictError';
+export { UnprocessableEntityError } from './UnprocessableEntityError';
+export { TooEarlyError } from './TooEarlyError';

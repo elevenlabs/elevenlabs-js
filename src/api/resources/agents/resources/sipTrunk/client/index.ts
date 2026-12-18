@@ -1,1 +1,1 @@
-export * from "./requests/index.js";
+export { SipTrunkClient } from './Client';

@@ -1,2 +1,2 @@
-export type { BodySubmitABatchCallRequestV1ConvaiBatchCallingSubmitPost } from "./BodySubmitABatchCallRequestV1ConvaiBatchCallingSubmitPost.js";
-export type { ListBatchCallsRequest } from "./ListBatchCallsRequest.js";
+export type { ListBatchCallsRequest } from './ListBatchCallsRequest';
+export type { ExportBatchCallsRequest } from './ExportBatchCallsRequest';

@@ -1,0 +1,1 @@
+export { BodySmbUpdateTeamMemberRoleRole } from './BodySmbUpdateTeamMemberRoleRole';

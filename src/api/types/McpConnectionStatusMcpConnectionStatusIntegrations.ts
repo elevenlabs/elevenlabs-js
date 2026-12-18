@@ -1,0 +1,4 @@
+import { McpConnectionStatusMcpConnectionStatusIntegrationsItem } from './McpConnectionStatusMcpConnectionStatusIntegrationsItem';
+
+export type McpConnectionStatusMcpConnectionStatusIntegrations =
+  McpConnectionStatusMcpConnectionStatusIntegrationsItem[];

@@ -1,1 +1,1 @@
-export { SpeechEngineSocketResponse } from "./SpeechEngineSocketResponse.js";
+export * from './SpeechEngineSocketResponse';

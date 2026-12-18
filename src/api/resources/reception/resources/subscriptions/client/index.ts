@@ -1,0 +1,1 @@
+export { SubscriptionsClient } from './Client';

@@ -1,1 +1,1 @@
-export {};
+export { AuthConnectionsClient } from './Client';

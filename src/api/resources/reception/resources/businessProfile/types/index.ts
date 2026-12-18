@@ -1,0 +1,1 @@
+export { ReceptionUpdateAgentInfoRequestCurrency } from './ReceptionUpdateAgentInfoRequestCurrency';

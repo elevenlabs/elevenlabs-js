@@ -1,1 +1,3 @@
-export * from "./requests/index.js";
+export * from './requests';
+export { AgentsClient } from './Client';
+export { AgentsSocket } from './Socket';

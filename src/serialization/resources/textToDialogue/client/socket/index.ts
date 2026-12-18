@@ -1,1 +1,1 @@
-export { TextToDialogueSocketResponse } from "./TextToDialogueSocketResponse.js";
+export * from './TextToDialogueSocketResponse';

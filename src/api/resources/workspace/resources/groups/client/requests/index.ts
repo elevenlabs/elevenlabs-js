@@ -1,1 +1,1 @@
-export type { SearchGroupsRequest } from "./SearchGroupsRequest.js";
+export type { SearchGroupsRequest } from './SearchGroupsRequest';

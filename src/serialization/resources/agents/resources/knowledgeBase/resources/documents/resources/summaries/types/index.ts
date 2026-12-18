@@ -1,1 +1,1 @@
-export * from "./GetSummariesResponseValue.js";
+export * from './GetSummariesResponseValue';

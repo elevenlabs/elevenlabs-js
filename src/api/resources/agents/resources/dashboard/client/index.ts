@@ -1,1 +1,1 @@
-export {};
+export { DashboardClient } from './Client';

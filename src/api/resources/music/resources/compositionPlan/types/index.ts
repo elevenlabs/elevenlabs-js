@@ -1,2 +1,2 @@
-export * from "./BodyGenerateCompositionPlanV1MusicPlanPostSourceCompositionPlan.js";
-export * from "./CreateCompositionPlanResponse.js";
+export type { CreateCompositionPlanResponse } from './CreateCompositionPlanResponse';
+export type { BodyGenerateCompositionPlanV1MusicPlanPostSourceCompositionPlan } from './BodyGenerateCompositionPlanV1MusicPlanPostSourceCompositionPlan';

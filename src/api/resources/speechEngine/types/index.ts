@@ -1,2 +1,2 @@
-export * from "./ReceiveUpstreamMessage.js";
-export * from "./SendUpstreamMessage.js";
+export type { CreateSpeechEngineRequest } from './CreateSpeechEngineRequest';
+export type { UpdateSpeechEngineRequest } from './UpdateSpeechEngineRequest';

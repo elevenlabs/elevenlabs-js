@@ -1,1 +1,1 @@
-export {};
+export { LinkClient } from './Client';

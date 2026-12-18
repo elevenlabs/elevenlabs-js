@@ -1,1 +1,1 @@
-export {};
+export { FlowsClient } from './Client';

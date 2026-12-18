@@ -1,1 +1,1 @@
-export * from "./requests/index.js";
+export { SettingsClient } from './Client';

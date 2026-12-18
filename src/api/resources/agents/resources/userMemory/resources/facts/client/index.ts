@@ -1,0 +1,1 @@
+export { FactsClient } from './Client';

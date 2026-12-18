@@ -1,3 +1,3 @@
-export type { SchemaGetter } from "./lazy.js";
-export { lazy } from "./lazy.js";
-export { lazyObject } from "./lazyObject.js";
+export type { SchemaGetter } from './lazy';
+export { lazy } from './lazy';
+export { lazyObject } from './lazyObject';

@@ -1,0 +1,1 @@
+export { ConfigClient } from './Client';

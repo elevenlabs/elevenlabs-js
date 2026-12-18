@@ -1,0 +1,4 @@
+import { BodyGetWorkspaceCostUsageV1WorkspaceAnalyticsUsagePostGroupByItem } from '../resources/workspace/resources/usage/types/BodyGetWorkspaceCostUsageV1WorkspaceAnalyticsUsagePostGroupByItem';
+
+export type BodyGetWorkspaceCostUsageV1WorkspaceAnalyticsUsagePostGroupBy =
+  BodyGetWorkspaceCostUsageV1WorkspaceAnalyticsUsagePostGroupByItem[];

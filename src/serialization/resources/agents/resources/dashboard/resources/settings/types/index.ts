@@ -1,1 +1,2 @@
-export * from "./PatchConvAiDashboardSettingsRequestChartsItem.js";
+export * from './PatchConvAiDashboardSettingsRequest';
+export * from './PatchConvAiDashboardSettingsRequestChartsItem';

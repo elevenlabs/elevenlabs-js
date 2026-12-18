@@ -1,16 +1,72 @@
 {
     "name": "@elevenlabs/elevenlabs-js",
     "version": "3.0.0-alpha.1",
-    "private": false,
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/elevenlabs/elevenlabs-js.git"
-    },
-    "license": "MIT",
+    "description": "The official TypeScript SDK for ElevenLabs.",
+    "source": "./src/index.ts",
     "type": "commonjs",
     "main": "./dist/cjs/index.js",
     "module": "./dist/esm/index.mjs",
+    "browser": {
+        "fs": false,
+        "os": false,
+        "path": false,
+        "stream": false,
+        "crypto": false,
+        "ws": false
+    },
     "types": "./dist/cjs/index.d.ts",
+    "packageManager": "yarn@1.22.22",
+    "scripts": {
+        "test": "tsc --noEmit && jest --config jest.config.mjs",
+        "build": "yarn build:cjs && yarn build:esm",
+        "build:cjs": "tsc --project ./tsconfig.cjs.json",
+        "build:esm": "tsc --project ./tsconfig.esm.json && node scripts/rename-to-esm-files.js dist/esm",
+        "test:unit": "jest --selectProjects unit",
+        "test:wire": "jest --selectProjects wire",
+        "format": "biome format --write --skip-parse-errors --no-errors-on-unmatched --max-diagnostics=none",
+        "format:check": "biome format --skip-parse-errors --no-errors-on-unmatched --max-diagnostics=none",
+        "lint": "biome lint --skip-parse-errors --no-errors-on-unmatched --max-diagnostics=none",
+        "lint:fix": "biome lint --fix --unsafe --skip-parse-errors --no-errors-on-unmatched --max-diagnostics=none",
+        "check": "biome check --skip-parse-errors --no-errors-on-unmatched --max-diagnostics=none",
+        "check:fix": "biome check --fix --unsafe --skip-parse-errors --no-errors-on-unmatched --max-diagnostics=none",
+        "prepublishOnly": "chmod +x ./scripts/prepublish.sh && ./scripts/prepublish.sh && npm run build",
+        "test-example": "cd examples && tsc --noEmit"
+    },
+    "keywords": [
+        "typescript",
+        "sdk",
+        "api",
+        "client"
+    ],
+    "files": [
+        "dist",
+        "reference.md",
+        "README.md",
+        "LICENSE"
+    ],
+    "author": "",
+    "license": "MIT",
+    "devDependencies": {
+        "typescript": "~5.9.3",
+        "@types/node": "^22.14.0",
+        "@types/ws": "^8.18.1",
+        "jest": "^29.7.0",
+        "@jest/globals": "^29.7.0",
+        "@types/jest": "^29.5.5",
+        "ts-jest": "^29.1.1",
+        "@biomejs/biome": "2.4.10",
+        "webpack": "^5.105.4",
+        "ts-loader": "^9.5.4",
+        "msw": "2.11.2"
+    },
+    "dependencies": {
+        "isomorphic-ws": "^5.0.0",
+        "ws": "^8.18.3"
+    },
+    "engines": {
+        "node": ">=18.0.0"
+    },
+    "sideEffects": false,
     "exports": {
         ".": {
             "import": {
@@ -23,248 +79,7 @@
             },
             "default": "./dist/cjs/index.js"
         },
-        "./serialization": {
-            "import": {
-                "types": "./dist/esm/serialization/index.d.mts",
-                "default": "./dist/esm/serialization/index.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/serialization/index.d.ts",
-                "default": "./dist/cjs/serialization/index.js"
-            },
-            "default": "./dist/cjs/serialization/index.js"
-        },
-        "./history": {
-            "import": {
-                "types": "./dist/esm/api/resources/history/exports.d.mts",
-                "default": "./dist/esm/api/resources/history/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/history/exports.d.ts",
-                "default": "./dist/cjs/api/resources/history/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/history/exports.js"
-        },
-        "./textToSoundEffects": {
-            "import": {
-                "types": "./dist/esm/api/resources/textToSoundEffects/exports.d.mts",
-                "default": "./dist/esm/api/resources/textToSoundEffects/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/textToSoundEffects/exports.d.ts",
-                "default": "./dist/cjs/api/resources/textToSoundEffects/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/textToSoundEffects/exports.js"
-        },
-        "./audioIsolation": {
-            "import": {
-                "types": "./dist/esm/api/resources/audioIsolation/exports.d.mts",
-                "default": "./dist/esm/api/resources/audioIsolation/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/audioIsolation/exports.d.ts",
-                "default": "./dist/cjs/api/resources/audioIsolation/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/audioIsolation/exports.js"
-        },
-        "./samples": {
-            "import": {
-                "types": "./dist/esm/api/resources/samples/exports.d.mts",
-                "default": "./dist/esm/api/resources/samples/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/samples/exports.d.ts",
-                "default": "./dist/cjs/api/resources/samples/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/samples/exports.js"
-        },
-        "./textToSpeech": {
-            "import": {
-                "types": "./dist/esm/api/resources/textToSpeech/exports.d.mts",
-                "default": "./dist/esm/api/resources/textToSpeech/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/textToSpeech/exports.d.ts",
-                "default": "./dist/cjs/api/resources/textToSpeech/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/textToSpeech/exports.js"
-        },
-        "./textToDialogue": {
-            "import": {
-                "types": "./dist/esm/api/resources/textToDialogue/exports.d.mts",
-                "default": "./dist/esm/api/resources/textToDialogue/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/textToDialogue/exports.d.ts",
-                "default": "./dist/cjs/api/resources/textToDialogue/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/textToDialogue/exports.js"
-        },
-        "./speechToSpeech": {
-            "import": {
-                "types": "./dist/esm/api/resources/speechToSpeech/exports.d.mts",
-                "default": "./dist/esm/api/resources/speechToSpeech/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/speechToSpeech/exports.d.ts",
-                "default": "./dist/cjs/api/resources/speechToSpeech/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/speechToSpeech/exports.js"
-        },
-        "./textToVoice": {
-            "import": {
-                "types": "./dist/esm/api/resources/textToVoice/exports.d.mts",
-                "default": "./dist/esm/api/resources/textToVoice/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/textToVoice/exports.d.ts",
-                "default": "./dist/cjs/api/resources/textToVoice/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/textToVoice/exports.js"
-        },
-        "./user": {
-            "import": {
-                "types": "./dist/esm/api/resources/user/exports.d.mts",
-                "default": "./dist/esm/api/resources/user/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/user/exports.d.ts",
-                "default": "./dist/cjs/api/resources/user/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/user/exports.js"
-        },
-        "./voices": {
-            "import": {
-                "types": "./dist/esm/api/resources/voices/exports.d.mts",
-                "default": "./dist/esm/api/resources/voices/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/voices/exports.d.ts",
-                "default": "./dist/cjs/api/resources/voices/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/voices/exports.js"
-        },
-        "./studio": {
-            "import": {
-                "types": "./dist/esm/api/resources/studio/exports.d.mts",
-                "default": "./dist/esm/api/resources/studio/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/studio/exports.d.ts",
-                "default": "./dist/cjs/api/resources/studio/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/studio/exports.js"
-        },
-        "./dubbing": {
-            "import": {
-                "types": "./dist/esm/api/resources/dubbing/exports.d.mts",
-                "default": "./dist/esm/api/resources/dubbing/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/dubbing/exports.d.ts",
-                "default": "./dist/cjs/api/resources/dubbing/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/dubbing/exports.js"
-        },
-        "./models": {
-            "import": {
-                "types": "./dist/esm/api/resources/models/exports.d.mts",
-                "default": "./dist/esm/api/resources/models/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/models/exports.d.ts",
-                "default": "./dist/cjs/api/resources/models/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/models/exports.js"
-        },
-        "./audioNative": {
-            "import": {
-                "types": "./dist/esm/api/resources/audioNative/exports.d.mts",
-                "default": "./dist/esm/api/resources/audioNative/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/audioNative/exports.d.ts",
-                "default": "./dist/cjs/api/resources/audioNative/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/audioNative/exports.js"
-        },
-        "./pronunciationDictionaries": {
-            "import": {
-                "types": "./dist/esm/api/resources/pronunciationDictionaries/exports.d.mts",
-                "default": "./dist/esm/api/resources/pronunciationDictionaries/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/pronunciationDictionaries/exports.d.ts",
-                "default": "./dist/cjs/api/resources/pronunciationDictionaries/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/pronunciationDictionaries/exports.js"
-        },
-        "./workspace": {
-            "import": {
-                "types": "./dist/esm/api/resources/workspace/exports.d.mts",
-                "default": "./dist/esm/api/resources/workspace/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/workspace/exports.d.ts",
-                "default": "./dist/cjs/api/resources/workspace/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/workspace/exports.js"
-        },
-        "./serviceAccounts": {
-            "import": {
-                "types": "./dist/esm/api/resources/serviceAccounts/exports.d.mts",
-                "default": "./dist/esm/api/resources/serviceAccounts/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/serviceAccounts/exports.d.ts",
-                "default": "./dist/cjs/api/resources/serviceAccounts/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/serviceAccounts/exports.js"
-        },
-        "./webhooks": {
-            "import": {
-                "types": "./dist/esm/api/resources/webhooks/exports.d.mts",
-                "default": "./dist/esm/api/resources/webhooks/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/webhooks/exports.d.ts",
-                "default": "./dist/cjs/api/resources/webhooks/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/webhooks/exports.js"
-        },
-        "./music": {
-            "import": {
-                "types": "./dist/esm/api/resources/music/exports.d.mts",
-                "default": "./dist/esm/api/resources/music/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/music/exports.d.ts",
-                "default": "./dist/cjs/api/resources/music/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/music/exports.js"
-        },
-        "./speechToText": {
-            "import": {
-                "types": "./dist/esm/api/resources/speechToText/exports.d.mts",
-                "default": "./dist/esm/api/resources/speechToText/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/speechToText/exports.d.ts",
-                "default": "./dist/cjs/api/resources/speechToText/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/speechToText/exports.js"
-        },
-        "./forcedAlignment": {
-            "import": {
-                "types": "./dist/esm/api/resources/forcedAlignment/exports.d.mts",
-                "default": "./dist/esm/api/resources/forcedAlignment/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/forcedAlignment/exports.d.ts",
-                "default": "./dist/cjs/api/resources/forcedAlignment/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/forcedAlignment/exports.js"
-        },
+        "./package.json": "./package.json",
         "./agents": {
             "import": {
                 "types": "./dist/esm/api/resources/agents/exports.d.mts",
@@ -276,379 +91,38 @@
             },
             "default": "./dist/cjs/api/resources/agents/exports.js"
         },
-        "./speechEngine": {
+        "./agents/agentsUsers": {
             "import": {
-                "types": "./dist/esm/api/resources/speechEngine/exports.d.mts",
-                "default": "./dist/esm/api/resources/speechEngine/exports.mjs"
+                "types": "./dist/esm/api/resources/agents/resources/agentsUsers/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/agentsUsers/exports.mjs"
             },
             "require": {
-                "types": "./dist/cjs/api/resources/speechEngine/exports.d.ts",
-                "default": "./dist/cjs/api/resources/speechEngine/exports.js"
+                "types": "./dist/cjs/api/resources/agents/resources/agentsUsers/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/agentsUsers/exports.js"
             },
-            "default": "./dist/cjs/api/resources/speechEngine/exports.js"
+            "default": "./dist/cjs/api/resources/agents/resources/agentsUsers/exports.js"
         },
-        "./environmentVariables": {
+        "./agents/analysisItems": {
             "import": {
-                "types": "./dist/esm/api/resources/environmentVariables/exports.d.mts",
-                "default": "./dist/esm/api/resources/environmentVariables/exports.mjs"
+                "types": "./dist/esm/api/resources/agents/resources/analysisItems/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/analysisItems/exports.mjs"
             },
             "require": {
-                "types": "./dist/cjs/api/resources/environmentVariables/exports.d.ts",
-                "default": "./dist/cjs/api/resources/environmentVariables/exports.js"
+                "types": "./dist/cjs/api/resources/agents/resources/analysisItems/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/analysisItems/exports.js"
             },
-            "default": "./dist/cjs/api/resources/environmentVariables/exports.js"
+            "default": "./dist/cjs/api/resources/agents/resources/analysisItems/exports.js"
         },
-        "./assets": {
+        "./agents/analysisItems/dependentAgents": {
             "import": {
-                "types": "./dist/esm/api/resources/assets/exports.d.mts",
-                "default": "./dist/esm/api/resources/assets/exports.mjs"
+                "types": "./dist/esm/api/resources/agents/resources/analysisItems/resources/dependentAgents/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/analysisItems/resources/dependentAgents/exports.mjs"
             },
             "require": {
-                "types": "./dist/cjs/api/resources/assets/exports.d.ts",
-                "default": "./dist/cjs/api/resources/assets/exports.js"
+                "types": "./dist/cjs/api/resources/agents/resources/analysisItems/resources/dependentAgents/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/analysisItems/resources/dependentAgents/exports.js"
             },
-            "default": "./dist/cjs/api/resources/assets/exports.js"
-        },
-        "./textToDialogueMultiContext": {
-            "import": {
-                "types": "./dist/esm/api/resources/textToDialogueMultiContext/exports.d.mts",
-                "default": "./dist/esm/api/resources/textToDialogueMultiContext/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/textToDialogueMultiContext/exports.d.ts",
-                "default": "./dist/cjs/api/resources/textToDialogueMultiContext/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/textToDialogueMultiContext/exports.js"
-        },
-        "./textToSpeechMultiContext": {
-            "import": {
-                "types": "./dist/esm/api/resources/textToSpeechMultiContext/exports.d.mts",
-                "default": "./dist/esm/api/resources/textToSpeechMultiContext/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/textToSpeechMultiContext/exports.d.ts",
-                "default": "./dist/cjs/api/resources/textToSpeechMultiContext/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/textToSpeechMultiContext/exports.js"
-        },
-        "./translate": {
-            "import": {
-                "types": "./dist/esm/api/resources/translate/exports.d.mts",
-                "default": "./dist/esm/api/resources/translate/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/translate/exports.d.ts",
-                "default": "./dist/cjs/api/resources/translate/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/translate/exports.js"
-        },
-        "./agents/conversations": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/conversations/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/conversations/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/conversations/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/conversations/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/conversations/exports.js"
-        },
-        "./agents/twilio": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/twilio/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/twilio/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/twilio/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/twilio/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/twilio/exports.js"
-        },
-        "./agents/exotel": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/exotel/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/exotel/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/exotel/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/exotel/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/exotel/exports.js"
-        },
-        "./agents/whatsapp": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/whatsapp/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/whatsapp/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/whatsapp/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/whatsapp/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/whatsapp/exports.js"
-        },
-        "./agents/summaries": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/summaries/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/summaries/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/summaries/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/summaries/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/summaries/exports.js"
-        },
-        "./agents/widget": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/widget/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/widget/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/widget/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/widget/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/widget/exports.js"
-        },
-        "./agents/link": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/link/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/link/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/link/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/link/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/link/exports.js"
-        },
-        "./agents/knowledgeBase": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/knowledgeBase/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/knowledgeBase/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/knowledgeBase/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/knowledgeBase/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/knowledgeBase/exports.js"
-        },
-        "./agents/tests": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/tests/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/tests/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/tests/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/tests/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/tests/exports.js"
-        },
-        "./agents/users": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/users/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/users/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/users/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/users/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/users/exports.js"
-        },
-        "./agents/triageTickets": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/triageTickets/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/triageTickets/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/triageTickets/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/triageTickets/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/triageTickets/exports.js"
-        },
-        "./agents/phoneNumbers": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/phoneNumbers/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/phoneNumbers/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/phoneNumbers/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/phoneNumbers/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/phoneNumbers/exports.js"
-        },
-        "./agents/llmUsage": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/llmUsage/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/llmUsage/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/llmUsage/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/llmUsage/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/llmUsage/exports.js"
-        },
-        "./agents/llm": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/llm/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/llm/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/llm/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/llm/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/llm/exports.js"
-        },
-        "./agents/tools": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/tools/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/tools/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/tools/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/tools/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/tools/exports.js"
-        },
-        "./agents/settings": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/settings/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/settings/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/settings/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/settings/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/settings/exports.js"
-        },
-        "./agents/secrets": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/secrets/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/secrets/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/secrets/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/secrets/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/secrets/exports.js"
-        },
-        "./agents/batchCalls": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/batchCalls/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/batchCalls/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/batchCalls/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/batchCalls/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/batchCalls/exports.js"
-        },
-        "./agents/sipTrunk": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/sipTrunk/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/sipTrunk/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/sipTrunk/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/sipTrunk/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/sipTrunk/exports.js"
-        },
-        "./agents/mcpServers": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/mcpServers/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/mcpServers/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/mcpServers/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/mcpServers/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/mcpServers/exports.js"
-        },
-        "./agents/whatsappAccounts": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/whatsappAccounts/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/whatsappAccounts/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/whatsappAccounts/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/whatsappAccounts/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/whatsappAccounts/exports.js"
-        },
-        "./agents/branches": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/branches/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/branches/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/branches/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/branches/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/branches/exports.js"
-        },
-        "./agents/versions": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/versions/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/versions/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/versions/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/versions/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/versions/exports.js"
-        },
-        "./agents/deployments": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/deployments/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/deployments/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/deployments/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/deployments/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/deployments/exports.js"
-        },
-        "./agents/drafts": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/drafts/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/drafts/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/drafts/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/drafts/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/drafts/exports.js"
-        },
-        "./agents/procedures": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/procedures/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/procedures/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/procedures/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/procedures/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/procedures/exports.js"
-        },
-        "./agents/agents": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/agents/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/agents/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/agents/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/agents/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/agents/exports.js"
-        },
-        "./agents/agents/llmUsage": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/agents/resources/llmUsage/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/agents/resources/llmUsage/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/agents/resources/llmUsage/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/agents/resources/llmUsage/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/agents/resources/llmUsage/exports.js"
+            "default": "./dist/cjs/api/resources/agents/resources/analysisItems/resources/dependentAgents/exports.js"
         },
         "./agents/analytics": {
             "import": {
@@ -672,6 +146,50 @@
             },
             "default": "./dist/cjs/api/resources/agents/resources/analytics/resources/liveCount/exports.js"
         },
+        "./agents/batchCalls": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/batchCalls/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/batchCalls/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/batchCalls/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/batchCalls/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/batchCalls/exports.js"
+        },
+        "./agents/branches": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/branches/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/branches/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/branches/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/branches/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/branches/exports.js"
+        },
+        "./agents/conversations": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/conversations/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/conversations/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/conversations/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/conversations/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/conversations/exports.js"
+        },
+        "./agents/conversations/analysis": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/conversations/resources/analysis/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/conversations/resources/analysis/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/conversations/resources/analysis/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/conversations/resources/analysis/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/conversations/resources/analysis/exports.js"
+        },
         "./agents/conversations/audio": {
             "import": {
                 "types": "./dist/esm/api/resources/agents/resources/conversations/resources/audio/exports.d.mts",
@@ -693,6 +211,17 @@
                 "default": "./dist/cjs/api/resources/agents/resources/conversations/resources/feedback/exports.js"
             },
             "default": "./dist/cjs/api/resources/agents/resources/conversations/resources/feedback/exports.js"
+        },
+        "./agents/conversations/files": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/conversations/resources/files/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/conversations/resources/files/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/conversations/resources/files/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/conversations/resources/files/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/conversations/resources/files/exports.js"
         },
         "./agents/conversations/messages": {
             "import": {
@@ -716,17 +245,6 @@
             },
             "default": "./dist/cjs/api/resources/agents/resources/conversations/resources/tags/exports.js"
         },
-        "./agents/conversations/files": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/conversations/resources/files/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/conversations/resources/files/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/conversations/resources/files/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/conversations/resources/files/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/conversations/resources/files/exports.js"
-        },
         "./agents/conversations/topics": {
             "import": {
                 "types": "./dist/esm/api/resources/agents/resources/conversations/resources/topics/exports.d.mts",
@@ -737,17 +255,6 @@
                 "default": "./dist/cjs/api/resources/agents/resources/conversations/resources/topics/exports.js"
             },
             "default": "./dist/cjs/api/resources/agents/resources/conversations/resources/topics/exports.js"
-        },
-        "./agents/conversations/analysis": {
-            "import": {
-                "types": "./dist/esm/api/resources/agents/resources/conversations/resources/analysis/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/conversations/resources/analysis/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/conversations/resources/analysis/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/conversations/resources/analysis/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/agents/resources/conversations/resources/analysis/exports.js"
         },
         "./agents/dashboard": {
             "import": {
@@ -771,16 +278,71 @@
             },
             "default": "./dist/cjs/api/resources/agents/resources/dashboard/resources/settings/exports.js"
         },
-        "./agents/knowledgeBase/documents": {
+        "./agents/deployments": {
             "import": {
-                "types": "./dist/esm/api/resources/agents/resources/knowledgeBase/resources/documents/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/knowledgeBase/resources/documents/exports.mjs"
+                "types": "./dist/esm/api/resources/agents/resources/deployments/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/deployments/exports.mjs"
             },
             "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/knowledgeBase/resources/documents/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/knowledgeBase/resources/documents/exports.js"
+                "types": "./dist/cjs/api/resources/agents/resources/deployments/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/deployments/exports.js"
             },
-            "default": "./dist/cjs/api/resources/agents/resources/knowledgeBase/resources/documents/exports.js"
+            "default": "./dist/cjs/api/resources/agents/resources/deployments/exports.js"
+        },
+        "./agents/drafts": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/drafts/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/drafts/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/drafts/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/drafts/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/drafts/exports.js"
+        },
+        "./agents/exotel": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/exotel/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/exotel/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/exotel/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/exotel/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/exotel/exports.js"
+        },
+        "./agents/holdAudio": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/holdAudio/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/holdAudio/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/holdAudio/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/holdAudio/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/holdAudio/exports.js"
+        },
+        "./agents/issues": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/issues/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/issues/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/issues/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/issues/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/issues/exports.js"
+        },
+        "./agents/knowledgeBase": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/knowledgeBase/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/knowledgeBase/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/knowledgeBase/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/knowledgeBase/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/knowledgeBase/exports.js"
         },
         "./agents/knowledgeBase/crawlJobs": {
             "import": {
@@ -804,16 +366,16 @@
             },
             "default": "./dist/cjs/api/resources/agents/resources/knowledgeBase/resources/document/exports.js"
         },
-        "./agents/knowledgeBase/documents/summaries": {
+        "./agents/knowledgeBase/documents": {
             "import": {
-                "types": "./dist/esm/api/resources/agents/resources/knowledgeBase/resources/documents/resources/summaries/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/knowledgeBase/resources/documents/resources/summaries/exports.mjs"
+                "types": "./dist/esm/api/resources/agents/resources/knowledgeBase/resources/documents/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/knowledgeBase/resources/documents/exports.mjs"
             },
             "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/knowledgeBase/resources/documents/resources/summaries/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/knowledgeBase/resources/documents/resources/summaries/exports.js"
+                "types": "./dist/cjs/api/resources/agents/resources/knowledgeBase/resources/documents/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/knowledgeBase/resources/documents/exports.js"
             },
-            "default": "./dist/cjs/api/resources/agents/resources/knowledgeBase/resources/documents/resources/summaries/exports.js"
+            "default": "./dist/cjs/api/resources/agents/resources/knowledgeBase/resources/documents/exports.js"
         },
         "./agents/knowledgeBase/documents/chunk": {
             "import": {
@@ -837,16 +399,60 @@
             },
             "default": "./dist/cjs/api/resources/agents/resources/knowledgeBase/resources/documents/resources/chunks/exports.js"
         },
-        "./agents/mcpServers/tools": {
+        "./agents/knowledgeBase/documents/summaries": {
             "import": {
-                "types": "./dist/esm/api/resources/agents/resources/mcpServers/resources/tools/exports.d.mts",
-                "default": "./dist/esm/api/resources/agents/resources/mcpServers/resources/tools/exports.mjs"
+                "types": "./dist/esm/api/resources/agents/resources/knowledgeBase/resources/documents/resources/summaries/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/knowledgeBase/resources/documents/resources/summaries/exports.mjs"
             },
             "require": {
-                "types": "./dist/cjs/api/resources/agents/resources/mcpServers/resources/tools/exports.d.ts",
-                "default": "./dist/cjs/api/resources/agents/resources/mcpServers/resources/tools/exports.js"
+                "types": "./dist/cjs/api/resources/agents/resources/knowledgeBase/resources/documents/resources/summaries/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/knowledgeBase/resources/documents/resources/summaries/exports.js"
             },
-            "default": "./dist/cjs/api/resources/agents/resources/mcpServers/resources/tools/exports.js"
+            "default": "./dist/cjs/api/resources/agents/resources/knowledgeBase/resources/documents/resources/summaries/exports.js"
+        },
+        "./agents/link": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/link/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/link/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/link/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/link/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/link/exports.js"
+        },
+        "./agents/llm": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/llm/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/llm/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/llm/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/llm/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/llm/exports.js"
+        },
+        "./agents/llmUsage": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/llmUsage/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/llmUsage/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/llmUsage/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/llmUsage/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/llmUsage/exports.js"
+        },
+        "./agents/mcpServers": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/mcpServers/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/mcpServers/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/mcpServers/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/mcpServers/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/mcpServers/exports.js"
         },
         "./agents/mcpServers/toolApprovals": {
             "import": {
@@ -870,6 +476,105 @@
             },
             "default": "./dist/cjs/api/resources/agents/resources/mcpServers/resources/toolConfigs/exports.js"
         },
+        "./agents/mcpServers/tools": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/mcpServers/resources/tools/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/mcpServers/resources/tools/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/mcpServers/resources/tools/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/mcpServers/resources/tools/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/mcpServers/resources/tools/exports.js"
+        },
+        "./agents/mergeProposals": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/mergeProposals/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/mergeProposals/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/mergeProposals/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/mergeProposals/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/mergeProposals/exports.js"
+        },
+        "./agents/outboundCampaigns": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/outboundCampaigns/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/outboundCampaigns/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/exports.js"
+        },
+        "./agents/outboundCampaigns/attention": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/outboundCampaigns/resources/attention/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/outboundCampaigns/resources/attention/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/resources/attention/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/resources/attention/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/resources/attention/exports.js"
+        },
+        "./agents/outboundCampaigns/calls": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/outboundCampaigns/resources/calls/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/outboundCampaigns/resources/calls/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/resources/calls/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/resources/calls/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/resources/calls/exports.js"
+        },
+        "./agents/outboundCampaigns/config": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/outboundCampaigns/resources/config/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/outboundCampaigns/resources/config/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/resources/config/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/resources/config/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/resources/config/exports.js"
+        },
+        "./agents/outboundCampaigns/leads": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/outboundCampaigns/resources/leads/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/outboundCampaigns/resources/leads/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/resources/leads/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/resources/leads/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/outboundCampaigns/resources/leads/exports.js"
+        },
+        "./agents/phoneNumbers": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/phoneNumbers/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/phoneNumbers/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/phoneNumbers/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/phoneNumbers/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/phoneNumbers/exports.js"
+        },
+        "./agents/procedures": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/procedures/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/procedures/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/procedures/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/procedures/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/procedures/exports.js"
+        },
         "./agents/procedures/drafts": {
             "import": {
                 "types": "./dist/esm/api/resources/agents/resources/procedures/resources/drafts/exports.d.mts",
@@ -880,6 +585,83 @@
                 "default": "./dist/cjs/api/resources/agents/resources/procedures/resources/drafts/exports.js"
             },
             "default": "./dist/cjs/api/resources/agents/resources/procedures/resources/drafts/exports.js"
+        },
+        "./agents/realtime": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/realtime/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/realtime/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/realtime/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/realtime/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/realtime/exports.js"
+        },
+        "./agents/secrets": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/secrets/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/secrets/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/secrets/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/secrets/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/secrets/exports.js"
+        },
+        "./agents/settings": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/settings/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/settings/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/settings/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/settings/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/settings/exports.js"
+        },
+        "./agents/sipTrunk": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/sipTrunk/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/sipTrunk/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/sipTrunk/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/sipTrunk/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/sipTrunk/exports.js"
+        },
+        "./agents/subagents": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/subagents/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/subagents/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/subagents/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/subagents/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/subagents/exports.js"
+        },
+        "./agents/summaries": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/summaries/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/summaries/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/summaries/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/summaries/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/summaries/exports.js"
+        },
+        "./agents/tests": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/tests/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/tests/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/tests/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/tests/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/tests/exports.js"
         },
         "./agents/tests/folders": {
             "import": {
@@ -903,6 +685,17 @@
             },
             "default": "./dist/cjs/api/resources/agents/resources/tests/resources/invocations/exports.js"
         },
+        "./agents/tools": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/tools/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/tools/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/tools/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/tools/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/tools/exports.js"
+        },
         "./agents/tools/executions": {
             "import": {
                 "types": "./dist/esm/api/resources/agents/resources/tools/resources/executions/exports.d.mts",
@@ -913,6 +706,116 @@
                 "default": "./dist/cjs/api/resources/agents/resources/tools/resources/executions/exports.js"
             },
             "default": "./dist/cjs/api/resources/agents/resources/tools/resources/executions/exports.js"
+        },
+        "./agents/triageTickets": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/triageTickets/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/triageTickets/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/triageTickets/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/triageTickets/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/triageTickets/exports.js"
+        },
+        "./agents/twilio": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/twilio/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/twilio/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/twilio/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/twilio/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/twilio/exports.js"
+        },
+        "./agents/userMemory": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/userMemory/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/userMemory/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/userMemory/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/userMemory/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/userMemory/exports.js"
+        },
+        "./agents/userMemory/entities": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/userMemory/resources/entities/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/userMemory/resources/entities/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/userMemory/resources/entities/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/userMemory/resources/entities/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/userMemory/resources/entities/exports.js"
+        },
+        "./agents/userMemory/facts": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/userMemory/resources/facts/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/userMemory/resources/facts/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/userMemory/resources/facts/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/userMemory/resources/facts/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/userMemory/resources/facts/exports.js"
+        },
+        "./agents/users": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/users/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/users/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/users/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/users/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/users/exports.js"
+        },
+        "./agents/versions": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/versions/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/versions/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/versions/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/versions/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/versions/exports.js"
+        },
+        "./agents/whatsapp": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/whatsapp/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/whatsapp/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/whatsapp/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/whatsapp/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/whatsapp/exports.js"
+        },
+        "./agents/whatsappAccounts": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/whatsappAccounts/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/whatsappAccounts/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/whatsappAccounts/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/whatsappAccounts/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/whatsappAccounts/exports.js"
+        },
+        "./agents/widget": {
+            "import": {
+                "types": "./dist/esm/api/resources/agents/resources/widget/exports.d.mts",
+                "default": "./dist/esm/api/resources/agents/resources/widget/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/agents/resources/widget/exports.d.ts",
+                "default": "./dist/cjs/api/resources/agents/resources/widget/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/agents/resources/widget/exports.js"
         },
         "./agents/widget/avatar": {
             "import": {
@@ -925,16 +828,126 @@
             },
             "default": "./dist/cjs/api/resources/agents/resources/widget/resources/avatar/exports.js"
         },
-        "./dubbing/project": {
+        "./assets": {
             "import": {
-                "types": "./dist/esm/api/resources/dubbing/resources/project/exports.d.mts",
-                "default": "./dist/esm/api/resources/dubbing/resources/project/exports.mjs"
+                "types": "./dist/esm/api/resources/assets/exports.d.mts",
+                "default": "./dist/esm/api/resources/assets/exports.mjs"
             },
             "require": {
-                "types": "./dist/cjs/api/resources/dubbing/resources/project/exports.d.ts",
-                "default": "./dist/cjs/api/resources/dubbing/resources/project/exports.js"
+                "types": "./dist/cjs/api/resources/assets/exports.d.ts",
+                "default": "./dist/cjs/api/resources/assets/exports.js"
             },
-            "default": "./dist/cjs/api/resources/dubbing/resources/project/exports.js"
+            "default": "./dist/cjs/api/resources/assets/exports.js"
+        },
+        "./audioEffects": {
+            "import": {
+                "types": "./dist/esm/api/resources/audioEffects/exports.d.mts",
+                "default": "./dist/esm/api/resources/audioEffects/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/audioEffects/exports.d.ts",
+                "default": "./dist/cjs/api/resources/audioEffects/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/audioEffects/exports.js"
+        },
+        "./audioIsolation": {
+            "import": {
+                "types": "./dist/esm/api/resources/audioIsolation/exports.d.mts",
+                "default": "./dist/esm/api/resources/audioIsolation/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/audioIsolation/exports.d.ts",
+                "default": "./dist/cjs/api/resources/audioIsolation/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/audioIsolation/exports.js"
+        },
+        "./audioNative": {
+            "import": {
+                "types": "./dist/esm/api/resources/audioNative/exports.d.mts",
+                "default": "./dist/esm/api/resources/audioNative/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/audioNative/exports.d.ts",
+                "default": "./dist/cjs/api/resources/audioNative/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/audioNative/exports.js"
+        },
+        "./contentProvenance": {
+            "import": {
+                "types": "./dist/esm/api/resources/contentProvenance/exports.d.mts",
+                "default": "./dist/esm/api/resources/contentProvenance/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/contentProvenance/exports.d.ts",
+                "default": "./dist/cjs/api/resources/contentProvenance/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/contentProvenance/exports.js"
+        },
+        "./customerSupport": {
+            "import": {
+                "types": "./dist/esm/api/resources/customerSupport/exports.d.mts",
+                "default": "./dist/esm/api/resources/customerSupport/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/customerSupport/exports.d.ts",
+                "default": "./dist/cjs/api/resources/customerSupport/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/customerSupport/exports.js"
+        },
+        "./customerSupport/requesters": {
+            "import": {
+                "types": "./dist/esm/api/resources/customerSupport/resources/requesters/exports.d.mts",
+                "default": "./dist/esm/api/resources/customerSupport/resources/requesters/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/customerSupport/resources/requesters/exports.d.ts",
+                "default": "./dist/cjs/api/resources/customerSupport/resources/requesters/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/customerSupport/resources/requesters/exports.js"
+        },
+        "./customerSupport/slaPolicies": {
+            "import": {
+                "types": "./dist/esm/api/resources/customerSupport/resources/slaPolicies/exports.d.mts",
+                "default": "./dist/esm/api/resources/customerSupport/resources/slaPolicies/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/customerSupport/resources/slaPolicies/exports.d.ts",
+                "default": "./dist/cjs/api/resources/customerSupport/resources/slaPolicies/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/customerSupport/resources/slaPolicies/exports.js"
+        },
+        "./customerSupport/tags": {
+            "import": {
+                "types": "./dist/esm/api/resources/customerSupport/resources/tags/exports.d.mts",
+                "default": "./dist/esm/api/resources/customerSupport/resources/tags/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/customerSupport/resources/tags/exports.d.ts",
+                "default": "./dist/cjs/api/resources/customerSupport/resources/tags/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/customerSupport/resources/tags/exports.js"
+        },
+        "./customerSupport/tickets": {
+            "import": {
+                "types": "./dist/esm/api/resources/customerSupport/resources/tickets/exports.d.mts",
+                "default": "./dist/esm/api/resources/customerSupport/resources/tickets/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/customerSupport/resources/tickets/exports.d.ts",
+                "default": "./dist/cjs/api/resources/customerSupport/resources/tickets/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/customerSupport/resources/tickets/exports.js"
+        },
+        "./dubbing": {
+            "import": {
+                "types": "./dist/esm/api/resources/dubbing/exports.d.mts",
+                "default": "./dist/esm/api/resources/dubbing/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/dubbing/exports.d.ts",
+                "default": "./dist/cjs/api/resources/dubbing/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/dubbing/exports.js"
         },
         "./dubbing/audio": {
             "import": {
@@ -947,16 +960,16 @@
             },
             "default": "./dist/cjs/api/resources/dubbing/resources/audio/exports.js"
         },
-        "./dubbing/transcripts": {
+        "./dubbing/project": {
             "import": {
-                "types": "./dist/esm/api/resources/dubbing/resources/transcripts/exports.d.mts",
-                "default": "./dist/esm/api/resources/dubbing/resources/transcripts/exports.mjs"
+                "types": "./dist/esm/api/resources/dubbing/resources/project/exports.d.mts",
+                "default": "./dist/esm/api/resources/dubbing/resources/project/exports.mjs"
             },
             "require": {
-                "types": "./dist/cjs/api/resources/dubbing/resources/transcripts/exports.d.ts",
-                "default": "./dist/cjs/api/resources/dubbing/resources/transcripts/exports.js"
+                "types": "./dist/cjs/api/resources/dubbing/resources/project/exports.d.ts",
+                "default": "./dist/cjs/api/resources/dubbing/resources/project/exports.js"
             },
-            "default": "./dist/cjs/api/resources/dubbing/resources/transcripts/exports.js"
+            "default": "./dist/cjs/api/resources/dubbing/resources/project/exports.js"
         },
         "./dubbing/project/language": {
             "import": {
@@ -969,6 +982,17 @@
             },
             "default": "./dist/cjs/api/resources/dubbing/resources/project/resources/language/exports.js"
         },
+        "./dubbing/project/language/transcript": {
+            "import": {
+                "types": "./dist/esm/api/resources/dubbing/resources/project/resources/language/resources/transcript/exports.d.mts",
+                "default": "./dist/esm/api/resources/dubbing/resources/project/resources/language/resources/transcript/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/dubbing/resources/project/resources/language/resources/transcript/exports.d.ts",
+                "default": "./dist/cjs/api/resources/dubbing/resources/project/resources/language/resources/transcript/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/dubbing/resources/project/resources/language/resources/transcript/exports.js"
+        },
         "./dubbing/project/transcript": {
             "import": {
                 "types": "./dist/esm/api/resources/dubbing/resources/project/resources/transcript/exports.d.mts",
@@ -980,16 +1004,38 @@
             },
             "default": "./dist/cjs/api/resources/dubbing/resources/project/resources/transcript/exports.js"
         },
-        "./dubbing/project/language/transcript": {
+        "./dubbing/transcripts": {
             "import": {
-                "types": "./dist/esm/api/resources/dubbing/resources/project/resources/language/resources/transcript/exports.d.mts",
-                "default": "./dist/esm/api/resources/dubbing/resources/project/resources/language/resources/transcript/exports.mjs"
+                "types": "./dist/esm/api/resources/dubbing/resources/transcripts/exports.d.mts",
+                "default": "./dist/esm/api/resources/dubbing/resources/transcripts/exports.mjs"
             },
             "require": {
-                "types": "./dist/cjs/api/resources/dubbing/resources/project/resources/language/resources/transcript/exports.d.ts",
-                "default": "./dist/cjs/api/resources/dubbing/resources/project/resources/language/resources/transcript/exports.js"
+                "types": "./dist/cjs/api/resources/dubbing/resources/transcripts/exports.d.ts",
+                "default": "./dist/cjs/api/resources/dubbing/resources/transcripts/exports.js"
             },
-            "default": "./dist/cjs/api/resources/dubbing/resources/project/resources/language/resources/transcript/exports.js"
+            "default": "./dist/cjs/api/resources/dubbing/resources/transcripts/exports.js"
+        },
+        "./environments": {
+            "import": {
+                "types": "./dist/esm/api/resources/environments/exports.d.mts",
+                "default": "./dist/esm/api/resources/environments/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/environments/exports.d.ts",
+                "default": "./dist/cjs/api/resources/environments/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/environments/exports.js"
+        },
+        "./environmentVariables": {
+            "import": {
+                "types": "./dist/esm/api/resources/environmentVariables/exports.d.mts",
+                "default": "./dist/esm/api/resources/environmentVariables/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/environmentVariables/exports.d.ts",
+                "default": "./dist/cjs/api/resources/environmentVariables/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/environmentVariables/exports.js"
         },
         "./flows": {
             "import": {
@@ -1002,17 +1048,6 @@
             },
             "default": "./dist/cjs/api/resources/flows/exports.js"
         },
-        "./flows/video": {
-            "import": {
-                "types": "./dist/esm/api/resources/flows/resources/video/exports.d.mts",
-                "default": "./dist/esm/api/resources/flows/resources/video/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/flows/resources/video/exports.d.ts",
-                "default": "./dist/cjs/api/resources/flows/resources/video/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/flows/resources/video/exports.js"
-        },
         "./flows/image": {
             "import": {
                 "types": "./dist/esm/api/resources/flows/resources/image/exports.d.mts",
@@ -1024,6 +1059,28 @@
             },
             "default": "./dist/cjs/api/resources/flows/resources/image/exports.js"
         },
+        "./flows/templates": {
+            "import": {
+                "types": "./dist/esm/api/resources/flows/resources/templates/exports.d.mts",
+                "default": "./dist/esm/api/resources/flows/resources/templates/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/flows/resources/templates/exports.d.ts",
+                "default": "./dist/cjs/api/resources/flows/resources/templates/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/flows/resources/templates/exports.js"
+        },
+        "./flows/templates/runs": {
+            "import": {
+                "types": "./dist/esm/api/resources/flows/resources/templates/resources/runs/exports.d.mts",
+                "default": "./dist/esm/api/resources/flows/resources/templates/resources/runs/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/flows/resources/templates/resources/runs/exports.d.ts",
+                "default": "./dist/cjs/api/resources/flows/resources/templates/resources/runs/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/flows/resources/templates/resources/runs/exports.js"
+        },
         "./flows/textToSpeech": {
             "import": {
                 "types": "./dist/esm/api/resources/flows/resources/textToSpeech/exports.d.mts",
@@ -1034,6 +1091,61 @@
                 "default": "./dist/cjs/api/resources/flows/resources/textToSpeech/exports.js"
             },
             "default": "./dist/cjs/api/resources/flows/resources/textToSpeech/exports.js"
+        },
+        "./flows/video": {
+            "import": {
+                "types": "./dist/esm/api/resources/flows/resources/video/exports.d.mts",
+                "default": "./dist/esm/api/resources/flows/resources/video/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/flows/resources/video/exports.d.ts",
+                "default": "./dist/cjs/api/resources/flows/resources/video/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/flows/resources/video/exports.js"
+        },
+        "./forcedAlignment": {
+            "import": {
+                "types": "./dist/esm/api/resources/forcedAlignment/exports.d.mts",
+                "default": "./dist/esm/api/resources/forcedAlignment/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/forcedAlignment/exports.d.ts",
+                "default": "./dist/cjs/api/resources/forcedAlignment/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/forcedAlignment/exports.js"
+        },
+        "./history": {
+            "import": {
+                "types": "./dist/esm/api/resources/history/exports.d.mts",
+                "default": "./dist/esm/api/resources/history/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/history/exports.d.ts",
+                "default": "./dist/cjs/api/resources/history/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/history/exports.js"
+        },
+        "./models": {
+            "import": {
+                "types": "./dist/esm/api/resources/models/exports.d.mts",
+                "default": "./dist/esm/api/resources/models/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/models/exports.d.ts",
+                "default": "./dist/cjs/api/resources/models/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/models/exports.js"
+        },
+        "./music": {
+            "import": {
+                "types": "./dist/esm/api/resources/music/exports.d.mts",
+                "default": "./dist/esm/api/resources/music/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/music/exports.d.ts",
+                "default": "./dist/cjs/api/resources/music/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/music/exports.js"
         },
         "./music/compositionPlan": {
             "import": {
@@ -1079,16 +1191,16 @@
             },
             "default": "./dist/cjs/api/resources/productions/resources/orders/exports.js"
         },
-        "./productions/orders/media": {
+        "./productions/orders/deliverables": {
             "import": {
-                "types": "./dist/esm/api/resources/productions/resources/orders/resources/media/exports.d.mts",
-                "default": "./dist/esm/api/resources/productions/resources/orders/resources/media/exports.mjs"
+                "types": "./dist/esm/api/resources/productions/resources/orders/resources/deliverables/exports.d.mts",
+                "default": "./dist/esm/api/resources/productions/resources/orders/resources/deliverables/exports.mjs"
             },
             "require": {
-                "types": "./dist/cjs/api/resources/productions/resources/orders/resources/media/exports.d.ts",
-                "default": "./dist/cjs/api/resources/productions/resources/orders/resources/media/exports.js"
+                "types": "./dist/cjs/api/resources/productions/resources/orders/resources/deliverables/exports.d.ts",
+                "default": "./dist/cjs/api/resources/productions/resources/orders/resources/deliverables/exports.js"
             },
-            "default": "./dist/cjs/api/resources/productions/resources/orders/resources/media/exports.js"
+            "default": "./dist/cjs/api/resources/productions/resources/orders/resources/deliverables/exports.js"
         },
         "./productions/orders/items": {
             "import": {
@@ -1101,17 +1213,6 @@
             },
             "default": "./dist/cjs/api/resources/productions/resources/orders/resources/items/exports.js"
         },
-        "./productions/orders/deliverables": {
-            "import": {
-                "types": "./dist/esm/api/resources/productions/resources/orders/resources/deliverables/exports.d.mts",
-                "default": "./dist/esm/api/resources/productions/resources/orders/resources/deliverables/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/productions/resources/orders/resources/deliverables/exports.d.ts",
-                "default": "./dist/cjs/api/resources/productions/resources/orders/resources/deliverables/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/productions/resources/orders/resources/deliverables/exports.js"
-        },
         "./productions/orders/languages": {
             "import": {
                 "types": "./dist/esm/api/resources/productions/resources/orders/resources/languages/exports.d.mts",
@@ -1122,6 +1223,28 @@
                 "default": "./dist/cjs/api/resources/productions/resources/orders/resources/languages/exports.js"
             },
             "default": "./dist/cjs/api/resources/productions/resources/orders/resources/languages/exports.js"
+        },
+        "./productions/orders/media": {
+            "import": {
+                "types": "./dist/esm/api/resources/productions/resources/orders/resources/media/exports.d.mts",
+                "default": "./dist/esm/api/resources/productions/resources/orders/resources/media/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/productions/resources/orders/resources/media/exports.d.ts",
+                "default": "./dist/cjs/api/resources/productions/resources/orders/resources/media/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/productions/resources/orders/resources/media/exports.js"
+        },
+        "./pronunciationDictionaries": {
+            "import": {
+                "types": "./dist/esm/api/resources/pronunciationDictionaries/exports.d.mts",
+                "default": "./dist/esm/api/resources/pronunciationDictionaries/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/pronunciationDictionaries/exports.d.ts",
+                "default": "./dist/cjs/api/resources/pronunciationDictionaries/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/pronunciationDictionaries/exports.js"
         },
         "./pronunciationDictionaries/rules": {
             "import": {
@@ -1134,6 +1257,358 @@
             },
             "default": "./dist/cjs/api/resources/pronunciationDictionaries/resources/rules/exports.js"
         },
+        "./reception": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/exports.js"
+        },
+        "./reception/assets": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/assets/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/assets/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/assets/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/assets/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/assets/exports.js"
+        },
+        "./reception/billing": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/billing/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/billing/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/billing/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/billing/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/billing/exports.js"
+        },
+        "./reception/bulkOperations": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/bulkOperations/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/bulkOperations/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/bulkOperations/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/bulkOperations/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/bulkOperations/exports.js"
+        },
+        "./reception/businessProfile": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/businessProfile/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/businessProfile/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/businessProfile/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/businessProfile/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/businessProfile/exports.js"
+        },
+        "./reception/emailBranding": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/emailBranding/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/emailBranding/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/emailBranding/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/emailBranding/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/emailBranding/exports.js"
+        },
+        "./reception/holidays": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/holidays/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/holidays/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/holidays/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/holidays/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/holidays/exports.js"
+        },
+        "./reception/knowledgeSources": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/knowledgeSources/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/knowledgeSources/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/knowledgeSources/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/knowledgeSources/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/knowledgeSources/exports.js"
+        },
+        "./reception/locations": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/locations/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/locations/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/locations/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/locations/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/locations/exports.js"
+        },
+        "./reception/phoneNumbers": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/phoneNumbers/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/phoneNumbers/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/phoneNumbers/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/phoneNumbers/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/phoneNumbers/exports.js"
+        },
+        "./reception/products": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/products/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/products/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/products/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/products/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/products/exports.js"
+        },
+        "./reception/products/stock": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/products/resources/stock/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/products/resources/stock/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/products/resources/stock/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/products/resources/stock/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/products/resources/stock/exports.js"
+        },
+        "./reception/pronunciationRules": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/pronunciationRules/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/pronunciationRules/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/pronunciationRules/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/pronunciationRules/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/pronunciationRules/exports.js"
+        },
+        "./reception/receptionists": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/receptionists/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/receptionists/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/receptionists/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/receptionists/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/receptionists/exports.js"
+        },
+        "./reception/receptionists/procedures": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/receptionists/resources/procedures/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/receptionists/resources/procedures/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/receptionists/resources/procedures/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/receptionists/resources/procedures/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/receptionists/resources/procedures/exports.js"
+        },
+        "./reception/receptionists/rules": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/receptionists/resources/rules/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/receptionists/resources/rules/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/receptionists/resources/rules/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/receptionists/resources/rules/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/receptionists/resources/rules/exports.js"
+        },
+        "./reception/receptionists/transferRules": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/receptionists/resources/transferRules/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/receptionists/resources/transferRules/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/receptionists/resources/transferRules/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/receptionists/resources/transferRules/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/receptionists/resources/transferRules/exports.js"
+        },
+        "./reception/services": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/services/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/services/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/services/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/services/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/services/exports.js"
+        },
+        "./reception/staff": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/staff/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/staff/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/staff/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/staff/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/staff/exports.js"
+        },
+        "./reception/subscriptions": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/subscriptions/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/subscriptions/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/subscriptions/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/subscriptions/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/subscriptions/exports.js"
+        },
+        "./reception/team": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/team/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/team/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/team/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/team/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/team/exports.js"
+        },
+        "./reception/team/invites": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/team/resources/invites/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/team/resources/invites/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/team/resources/invites/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/team/resources/invites/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/team/resources/invites/exports.js"
+        },
+        "./reception/team/members": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/team/resources/members/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/team/resources/members/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/team/resources/members/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/team/resources/members/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/team/resources/members/exports.js"
+        },
+        "./reception/tiers": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/tiers/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/tiers/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/tiers/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/tiers/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/tiers/exports.js"
+        },
+        "./reception/welcomeEmail": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/welcomeEmail/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/welcomeEmail/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/welcomeEmail/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/welcomeEmail/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/welcomeEmail/exports.js"
+        },
+        "./reception/workspaces": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/workspaces/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/workspaces/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/workspaces/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/workspaces/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/workspaces/exports.js"
+        },
+        "./reception/workspaces/billingPeriods": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/workspaces/resources/billingPeriods/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/workspaces/resources/billingPeriods/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/workspaces/resources/billingPeriods/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/workspaces/resources/billingPeriods/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/workspaces/resources/billingPeriods/exports.js"
+        },
+        "./reception/workspaces/team": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/workspaces/resources/team/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/workspaces/resources/team/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/workspaces/resources/team/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/workspaces/resources/team/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/workspaces/resources/team/exports.js"
+        },
+        "./reception/workspaces/usage": {
+            "import": {
+                "types": "./dist/esm/api/resources/reception/resources/workspaces/resources/usage/exports.d.mts",
+                "default": "./dist/esm/api/resources/reception/resources/workspaces/resources/usage/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/reception/resources/workspaces/resources/usage/exports.d.ts",
+                "default": "./dist/cjs/api/resources/reception/resources/workspaces/resources/usage/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/reception/resources/workspaces/resources/usage/exports.js"
+        },
+        "./samples": {
+            "import": {
+                "types": "./dist/esm/api/resources/samples/exports.d.mts",
+                "default": "./dist/esm/api/resources/samples/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/samples/exports.d.ts",
+                "default": "./dist/cjs/api/resources/samples/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/samples/exports.js"
+        },
+        "./serialization": {
+            "import": {
+                "types": "./dist/esm/serialization/index.d.mts",
+                "default": "./dist/esm/serialization/index.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/serialization/index.d.ts",
+                "default": "./dist/cjs/serialization/index.js"
+            },
+            "default": "./dist/cjs/serialization/index.js"
+        },
+        "./serviceAccounts": {
+            "import": {
+                "types": "./dist/esm/api/resources/serviceAccounts/exports.d.mts",
+                "default": "./dist/esm/api/resources/serviceAccounts/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/serviceAccounts/exports.d.ts",
+                "default": "./dist/cjs/api/resources/serviceAccounts/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/serviceAccounts/exports.js"
+        },
         "./serviceAccounts/apiKeys": {
             "import": {
                 "types": "./dist/esm/api/resources/serviceAccounts/resources/apiKeys/exports.d.mts",
@@ -1144,6 +1619,39 @@
                 "default": "./dist/cjs/api/resources/serviceAccounts/resources/apiKeys/exports.js"
             },
             "default": "./dist/cjs/api/resources/serviceAccounts/resources/apiKeys/exports.js"
+        },
+        "./speechEngine": {
+            "import": {
+                "types": "./dist/esm/api/resources/speechEngine/exports.d.mts",
+                "default": "./dist/esm/api/resources/speechEngine/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/speechEngine/exports.d.ts",
+                "default": "./dist/cjs/api/resources/speechEngine/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/speechEngine/exports.js"
+        },
+        "./speechToSpeech": {
+            "import": {
+                "types": "./dist/esm/api/resources/speechToSpeech/exports.d.mts",
+                "default": "./dist/esm/api/resources/speechToSpeech/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/speechToSpeech/exports.d.ts",
+                "default": "./dist/cjs/api/resources/speechToSpeech/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/speechToSpeech/exports.js"
+        },
+        "./speechToText": {
+            "import": {
+                "types": "./dist/esm/api/resources/speechToText/exports.d.mts",
+                "default": "./dist/esm/api/resources/speechToText/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/speechToText/exports.d.ts",
+                "default": "./dist/cjs/api/resources/speechToText/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/speechToText/exports.js"
         },
         "./speechToText/transcripts": {
             "import": {
@@ -1156,6 +1664,17 @@
             },
             "default": "./dist/cjs/api/resources/speechToText/resources/transcripts/exports.js"
         },
+        "./studio": {
+            "import": {
+                "types": "./dist/esm/api/resources/studio/exports.d.mts",
+                "default": "./dist/esm/api/resources/studio/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/studio/exports.d.ts",
+                "default": "./dist/cjs/api/resources/studio/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/studio/exports.js"
+        },
         "./studio/projects": {
             "import": {
                 "types": "./dist/esm/api/resources/studio/resources/projects/exports.d.mts",
@@ -1166,39 +1685,6 @@
                 "default": "./dist/cjs/api/resources/studio/resources/projects/exports.js"
             },
             "default": "./dist/cjs/api/resources/studio/resources/projects/exports.js"
-        },
-        "./studio/projects/pronunciationDictionaries": {
-            "import": {
-                "types": "./dist/esm/api/resources/studio/resources/projects/resources/pronunciationDictionaries/exports.d.mts",
-                "default": "./dist/esm/api/resources/studio/resources/projects/resources/pronunciationDictionaries/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/studio/resources/projects/resources/pronunciationDictionaries/exports.d.ts",
-                "default": "./dist/cjs/api/resources/studio/resources/projects/resources/pronunciationDictionaries/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/studio/resources/projects/resources/pronunciationDictionaries/exports.js"
-        },
-        "./studio/projects/content": {
-            "import": {
-                "types": "./dist/esm/api/resources/studio/resources/projects/resources/content/exports.d.mts",
-                "default": "./dist/esm/api/resources/studio/resources/projects/resources/content/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/studio/resources/projects/resources/content/exports.d.ts",
-                "default": "./dist/cjs/api/resources/studio/resources/projects/resources/content/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/studio/resources/projects/resources/content/exports.js"
-        },
-        "./studio/projects/snapshots": {
-            "import": {
-                "types": "./dist/esm/api/resources/studio/resources/projects/resources/snapshots/exports.d.mts",
-                "default": "./dist/esm/api/resources/studio/resources/projects/resources/snapshots/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/studio/resources/projects/resources/snapshots/exports.d.ts",
-                "default": "./dist/cjs/api/resources/studio/resources/projects/resources/snapshots/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/studio/resources/projects/resources/snapshots/exports.js"
         },
         "./studio/projects/chapters": {
             "import": {
@@ -1221,6 +1707,116 @@
                 "default": "./dist/cjs/api/resources/studio/resources/projects/resources/chapters/resources/snapshots/exports.js"
             },
             "default": "./dist/cjs/api/resources/studio/resources/projects/resources/chapters/resources/snapshots/exports.js"
+        },
+        "./studio/projects/content": {
+            "import": {
+                "types": "./dist/esm/api/resources/studio/resources/projects/resources/content/exports.d.mts",
+                "default": "./dist/esm/api/resources/studio/resources/projects/resources/content/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/studio/resources/projects/resources/content/exports.d.ts",
+                "default": "./dist/cjs/api/resources/studio/resources/projects/resources/content/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/studio/resources/projects/resources/content/exports.js"
+        },
+        "./studio/projects/pronunciationDictionaries": {
+            "import": {
+                "types": "./dist/esm/api/resources/studio/resources/projects/resources/pronunciationDictionaries/exports.d.mts",
+                "default": "./dist/esm/api/resources/studio/resources/projects/resources/pronunciationDictionaries/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/studio/resources/projects/resources/pronunciationDictionaries/exports.d.ts",
+                "default": "./dist/cjs/api/resources/studio/resources/projects/resources/pronunciationDictionaries/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/studio/resources/projects/resources/pronunciationDictionaries/exports.js"
+        },
+        "./studio/projects/snapshots": {
+            "import": {
+                "types": "./dist/esm/api/resources/studio/resources/projects/resources/snapshots/exports.d.mts",
+                "default": "./dist/esm/api/resources/studio/resources/projects/resources/snapshots/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/studio/resources/projects/resources/snapshots/exports.d.ts",
+                "default": "./dist/cjs/api/resources/studio/resources/projects/resources/snapshots/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/studio/resources/projects/resources/snapshots/exports.js"
+        },
+        "./subtitling": {
+            "import": {
+                "types": "./dist/esm/api/resources/subtitling/exports.d.mts",
+                "default": "./dist/esm/api/resources/subtitling/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/subtitling/exports.d.ts",
+                "default": "./dist/cjs/api/resources/subtitling/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/subtitling/exports.js"
+        },
+        "./textToDialogue": {
+            "import": {
+                "types": "./dist/esm/api/resources/textToDialogue/exports.d.mts",
+                "default": "./dist/esm/api/resources/textToDialogue/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/textToDialogue/exports.d.ts",
+                "default": "./dist/cjs/api/resources/textToDialogue/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/textToDialogue/exports.js"
+        },
+        "./textToDialogueMultiContext": {
+            "import": {
+                "types": "./dist/esm/api/resources/textToDialogueMultiContext/exports.d.mts",
+                "default": "./dist/esm/api/resources/textToDialogueMultiContext/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/textToDialogueMultiContext/exports.d.ts",
+                "default": "./dist/cjs/api/resources/textToDialogueMultiContext/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/textToDialogueMultiContext/exports.js"
+        },
+        "./textToSoundEffects": {
+            "import": {
+                "types": "./dist/esm/api/resources/textToSoundEffects/exports.d.mts",
+                "default": "./dist/esm/api/resources/textToSoundEffects/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/textToSoundEffects/exports.d.ts",
+                "default": "./dist/cjs/api/resources/textToSoundEffects/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/textToSoundEffects/exports.js"
+        },
+        "./textToSpeech": {
+            "import": {
+                "types": "./dist/esm/api/resources/textToSpeech/exports.d.mts",
+                "default": "./dist/esm/api/resources/textToSpeech/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/textToSpeech/exports.d.ts",
+                "default": "./dist/cjs/api/resources/textToSpeech/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/textToSpeech/exports.js"
+        },
+        "./textToSpeechMultiContext": {
+            "import": {
+                "types": "./dist/esm/api/resources/textToSpeechMultiContext/exports.d.mts",
+                "default": "./dist/esm/api/resources/textToSpeechMultiContext/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/textToSpeechMultiContext/exports.d.ts",
+                "default": "./dist/cjs/api/resources/textToSpeechMultiContext/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/textToSpeechMultiContext/exports.js"
+        },
+        "./textToVoice": {
+            "import": {
+                "types": "./dist/esm/api/resources/textToVoice/exports.d.mts",
+                "default": "./dist/esm/api/resources/textToVoice/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/textToVoice/exports.d.ts",
+                "default": "./dist/cjs/api/resources/textToVoice/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/textToVoice/exports.js"
         },
         "./textToVoice/preview": {
             "import": {
@@ -1255,6 +1851,28 @@
             },
             "default": "./dist/cjs/api/resources/tokens/resources/singleUse/exports.js"
         },
+        "./translation": {
+            "import": {
+                "types": "./dist/esm/api/resources/translation/exports.d.mts",
+                "default": "./dist/esm/api/resources/translation/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/translation/exports.d.ts",
+                "default": "./dist/cjs/api/resources/translation/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/translation/exports.js"
+        },
+        "./user": {
+            "import": {
+                "types": "./dist/esm/api/resources/user/exports.d.mts",
+                "default": "./dist/esm/api/resources/user/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/user/exports.d.ts",
+                "default": "./dist/cjs/api/resources/user/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/user/exports.js"
+        },
         "./user/subscription": {
             "import": {
                 "types": "./dist/esm/api/resources/user/resources/subscription/exports.d.mts",
@@ -1266,16 +1884,16 @@
             },
             "default": "./dist/cjs/api/resources/user/resources/subscription/exports.js"
         },
-        "./voices/settings": {
+        "./voices": {
             "import": {
-                "types": "./dist/esm/api/resources/voices/resources/settings/exports.d.mts",
-                "default": "./dist/esm/api/resources/voices/resources/settings/exports.mjs"
+                "types": "./dist/esm/api/resources/voices/exports.d.mts",
+                "default": "./dist/esm/api/resources/voices/exports.mjs"
             },
             "require": {
-                "types": "./dist/cjs/api/resources/voices/resources/settings/exports.d.ts",
-                "default": "./dist/cjs/api/resources/voices/resources/settings/exports.js"
+                "types": "./dist/cjs/api/resources/voices/exports.d.ts",
+                "default": "./dist/cjs/api/resources/voices/exports.js"
             },
-            "default": "./dist/cjs/api/resources/voices/resources/settings/exports.js"
+            "default": "./dist/cjs/api/resources/voices/exports.js"
         },
         "./voices/accents": {
             "import": {
@@ -1287,6 +1905,17 @@
                 "default": "./dist/cjs/api/resources/voices/resources/accents/exports.js"
             },
             "default": "./dist/cjs/api/resources/voices/resources/accents/exports.js"
+        },
+        "./voices/collections": {
+            "import": {
+                "types": "./dist/esm/api/resources/voices/resources/collections/exports.d.mts",
+                "default": "./dist/esm/api/resources/voices/resources/collections/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/voices/resources/collections/exports.d.ts",
+                "default": "./dist/cjs/api/resources/voices/resources/collections/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/voices/resources/collections/exports.js"
         },
         "./voices/ivc": {
             "import": {
@@ -1321,17 +1950,6 @@
             },
             "default": "./dist/cjs/api/resources/voices/resources/pvc/resources/samples/exports.js"
         },
-        "./voices/pvc/verification": {
-            "import": {
-                "types": "./dist/esm/api/resources/voices/resources/pvc/resources/verification/exports.d.mts",
-                "default": "./dist/esm/api/resources/voices/resources/pvc/resources/verification/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/voices/resources/pvc/resources/verification/exports.d.ts",
-                "default": "./dist/cjs/api/resources/voices/resources/pvc/resources/verification/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/voices/resources/pvc/resources/verification/exports.js"
-        },
         "./voices/pvc/samples/audio": {
             "import": {
                 "types": "./dist/esm/api/resources/voices/resources/pvc/resources/samples/resources/audio/exports.d.mts",
@@ -1342,17 +1960,6 @@
                 "default": "./dist/cjs/api/resources/voices/resources/pvc/resources/samples/resources/audio/exports.js"
             },
             "default": "./dist/cjs/api/resources/voices/resources/pvc/resources/samples/resources/audio/exports.js"
-        },
-        "./voices/pvc/samples/waveform": {
-            "import": {
-                "types": "./dist/esm/api/resources/voices/resources/pvc/resources/samples/resources/waveform/exports.d.mts",
-                "default": "./dist/esm/api/resources/voices/resources/pvc/resources/samples/resources/waveform/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/voices/resources/pvc/resources/samples/resources/waveform/exports.d.ts",
-                "default": "./dist/cjs/api/resources/voices/resources/pvc/resources/samples/resources/waveform/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/voices/resources/pvc/resources/samples/resources/waveform/exports.js"
         },
         "./voices/pvc/samples/speakers": {
             "import": {
@@ -1375,6 +1982,28 @@
                 "default": "./dist/cjs/api/resources/voices/resources/pvc/resources/samples/resources/speakers/resources/audio/exports.js"
             },
             "default": "./dist/cjs/api/resources/voices/resources/pvc/resources/samples/resources/speakers/resources/audio/exports.js"
+        },
+        "./voices/pvc/samples/waveform": {
+            "import": {
+                "types": "./dist/esm/api/resources/voices/resources/pvc/resources/samples/resources/waveform/exports.d.mts",
+                "default": "./dist/esm/api/resources/voices/resources/pvc/resources/samples/resources/waveform/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/voices/resources/pvc/resources/samples/resources/waveform/exports.d.ts",
+                "default": "./dist/cjs/api/resources/voices/resources/pvc/resources/samples/resources/waveform/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/voices/resources/pvc/resources/samples/resources/waveform/exports.js"
+        },
+        "./voices/pvc/verification": {
+            "import": {
+                "types": "./dist/esm/api/resources/voices/resources/pvc/resources/verification/exports.d.mts",
+                "default": "./dist/esm/api/resources/voices/resources/pvc/resources/verification/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/voices/resources/pvc/resources/verification/exports.d.ts",
+                "default": "./dist/cjs/api/resources/voices/resources/pvc/resources/verification/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/voices/resources/pvc/resources/verification/exports.js"
         },
         "./voices/pvc/verification/captcha": {
             "import": {
@@ -1409,6 +2038,61 @@
             },
             "default": "./dist/cjs/api/resources/voices/resources/samples/resources/audio/exports.js"
         },
+        "./voices/settings": {
+            "import": {
+                "types": "./dist/esm/api/resources/voices/resources/settings/exports.d.mts",
+                "default": "./dist/esm/api/resources/voices/resources/settings/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/voices/resources/settings/exports.d.ts",
+                "default": "./dist/cjs/api/resources/voices/resources/settings/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/voices/resources/settings/exports.js"
+        },
+        "./webhooks": {
+            "import": {
+                "types": "./dist/esm/api/resources/webhooks/exports.d.mts",
+                "default": "./dist/esm/api/resources/webhooks/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/webhooks/exports.d.ts",
+                "default": "./dist/cjs/api/resources/webhooks/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/webhooks/exports.js"
+        },
+        "./workspace": {
+            "import": {
+                "types": "./dist/esm/api/resources/workspace/exports.d.mts",
+                "default": "./dist/esm/api/resources/workspace/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/workspace/exports.d.ts",
+                "default": "./dist/cjs/api/resources/workspace/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/workspace/exports.js"
+        },
+        "./workspace/analytics": {
+            "import": {
+                "types": "./dist/esm/api/resources/workspace/resources/analytics/exports.d.mts",
+                "default": "./dist/esm/api/resources/workspace/resources/analytics/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/workspace/resources/analytics/exports.d.ts",
+                "default": "./dist/cjs/api/resources/workspace/resources/analytics/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/workspace/resources/analytics/exports.js"
+        },
+        "./workspace/analytics/requests": {
+            "import": {
+                "types": "./dist/esm/api/resources/workspace/resources/analytics/resources/requests/exports.d.mts",
+                "default": "./dist/esm/api/resources/workspace/resources/analytics/resources/requests/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/workspace/resources/analytics/resources/requests/exports.d.ts",
+                "default": "./dist/cjs/api/resources/workspace/resources/analytics/resources/requests/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/workspace/resources/analytics/resources/requests/exports.js"
+        },
         "./workspace/auditLogs": {
             "import": {
                 "types": "./dist/esm/api/resources/workspace/resources/auditLogs/exports.d.mts",
@@ -1441,6 +2125,17 @@
                 "default": "./dist/cjs/api/resources/workspace/resources/groups/exports.js"
             },
             "default": "./dist/cjs/api/resources/workspace/resources/groups/exports.js"
+        },
+        "./workspace/groups/members": {
+            "import": {
+                "types": "./dist/esm/api/resources/workspace/resources/groups/resources/members/exports.d.mts",
+                "default": "./dist/esm/api/resources/workspace/resources/groups/resources/members/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/workspace/resources/groups/resources/members/exports.d.ts",
+                "default": "./dist/cjs/api/resources/workspace/resources/groups/resources/members/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/workspace/resources/groups/resources/members/exports.js"
         },
         "./workspace/invites": {
             "import": {
@@ -1486,39 +2181,6 @@
             },
             "default": "./dist/cjs/api/resources/workspace/resources/usage/exports.js"
         },
-        "./workspace/analytics": {
-            "import": {
-                "types": "./dist/esm/api/resources/workspace/resources/analytics/exports.d.mts",
-                "default": "./dist/esm/api/resources/workspace/resources/analytics/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/workspace/resources/analytics/exports.d.ts",
-                "default": "./dist/cjs/api/resources/workspace/resources/analytics/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/workspace/resources/analytics/exports.js"
-        },
-        "./workspace/analytics/requests": {
-            "import": {
-                "types": "./dist/esm/api/resources/workspace/resources/analytics/resources/requests/exports.d.mts",
-                "default": "./dist/esm/api/resources/workspace/resources/analytics/resources/requests/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/workspace/resources/analytics/resources/requests/exports.d.ts",
-                "default": "./dist/cjs/api/resources/workspace/resources/analytics/resources/requests/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/workspace/resources/analytics/resources/requests/exports.js"
-        },
-        "./workspace/groups/members": {
-            "import": {
-                "types": "./dist/esm/api/resources/workspace/resources/groups/resources/members/exports.d.mts",
-                "default": "./dist/esm/api/resources/workspace/resources/groups/resources/members/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/workspace/resources/groups/resources/members/exports.d.ts",
-                "default": "./dist/cjs/api/resources/workspace/resources/groups/resources/members/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/workspace/resources/groups/resources/members/exports.js"
-        },
         "./workspaces": {
             "import": {
                 "types": "./dist/esm/api/resources/workspaces/exports.d.mts",
@@ -1540,60 +2202,11 @@
                 "default": "./dist/cjs/api/resources/workspaces/resources/apiKeys/exports.js"
             },
             "default": "./dist/cjs/api/resources/workspaces/resources/apiKeys/exports.js"
-        },
-        "./package.json": "./package.json"
+        }
     },
-    "files": [
-        "dist",
-        "reference.md",
-        "README.md",
-        "LICENSE"
-    ],
-    "scripts": {
-        "format": "biome format --write --skip-parse-errors --no-errors-on-unmatched --max-diagnostics=none",
-        "format:check": "biome format --skip-parse-errors --no-errors-on-unmatched --max-diagnostics=none",
-        "lint": "biome lint --skip-parse-errors --no-errors-on-unmatched --max-diagnostics=none",
-        "lint:fix": "biome lint --fix --unsafe --skip-parse-errors --no-errors-on-unmatched --max-diagnostics=none",
-        "check": "biome check --skip-parse-errors --no-errors-on-unmatched --max-diagnostics=none",
-        "check:fix": "biome check --fix --unsafe --skip-parse-errors --no-errors-on-unmatched --max-diagnostics=none",
-        "build": "yarn build:cjs && yarn build:esm",
-        "build:cjs": "tsc --project ./tsconfig.cjs.json",
-        "build:esm": "tsc --project ./tsconfig.esm.json && node scripts/rename-to-esm-files.js dist/esm",
-        "test": "jest --config jest.config.mjs",
-        "test:unit": "jest --selectProjects unit",
-        "test:wire": "jest --selectProjects wire"
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/elevenlabs/elevenlabs-js.git"
     },
-    "dependencies": {
-        "ws": "^8.18.3",
-        "command-exists": "^1.2.9"
-    },
-    "devDependencies": {
-        "webpack": "^5.105.4",
-        "ts-loader": "^9.5.4",
-        "@types/ws": "^8.18.1",
-        "jest": "^29.7.0",
-        "@jest/globals": "^29.7.0",
-        "@types/jest": "^29.5.5",
-        "ts-jest": "^29.1.1",
-        "jest-environment-jsdom": "^29.7.0",
-        "msw": "2.11.2",
-        "@types/node": "^20.0.0",
-        "typescript": "~5.9.3",
-        "@biomejs/biome": "2.4.10",
-        "@types/command-exists": "^1.2.3"
-    },
-    "browser": {
-        "fs": false,
-        "os": false,
-        "path": false,
-        "stream": false,
-        "crypto": false,
-        "command-exists": false,
-        "ws": false
-    },
-    "packageManager": "yarn@1.22.22",
-    "engines": {
-        "node": ">=18.0.0"
-    },
-    "sideEffects": false
+    "private": false
 }

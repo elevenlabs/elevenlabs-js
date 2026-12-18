@@ -1,1 +1,1 @@
-export {};
+export { SettingsClient } from './Client';

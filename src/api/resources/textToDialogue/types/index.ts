@@ -1,7 +1,6 @@
-export * from "./BodyTextToDialogueFullWithTimestampsApplyTextNormalization.js";
-export * from "./BodyTextToDialogueMultiVoiceStreamingV1TextToDialogueStreamPostApplyTextNormalization.js";
-export * from "./BodyTextToDialogueMultiVoiceV1TextToDialoguePostApplyTextNormalization.js";
-export * from "./BodyTextToDialogueStreamWithTimestampsApplyTextNormalization.js";
-export * from "./ConvertTextToDialogueRequestOutputFormat.js";
-export * from "./ConvertWithTimestampsTextToDialogueRequestOutputFormat.js";
-export * from "./ReceiveTextToDialogueWebsocketMessage.js";
+export { ConvertTextToDialogueRequestOutputFormat } from './ConvertTextToDialogueRequestOutputFormat';
+export { BodyTextToDialogueMultiVoiceV1TextToDialoguePostApplyTextNormalization } from './BodyTextToDialogueMultiVoiceV1TextToDialoguePostApplyTextNormalization';
+export { BodyTextToDialogueMultiVoiceStreamingV1TextToDialogueStreamPostApplyTextNormalization } from './BodyTextToDialogueMultiVoiceStreamingV1TextToDialogueStreamPostApplyTextNormalization';
+export { BodyTextToDialogueStreamWithTimestampsApplyTextNormalization } from './BodyTextToDialogueStreamWithTimestampsApplyTextNormalization';
+export { ConvertWithTimestampsTextToDialogueRequestOutputFormat } from './ConvertWithTimestampsTextToDialogueRequestOutputFormat';
+export { BodyTextToDialogueFullWithTimestampsApplyTextNormalization } from './BodyTextToDialogueFullWithTimestampsApplyTextNormalization';

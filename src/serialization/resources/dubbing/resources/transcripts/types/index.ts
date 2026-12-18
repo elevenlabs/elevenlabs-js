@@ -1,1 +1,1 @@
-export * from "./GetTranscriptsRequestFormatType.js";
+export * from './GetTranscriptsRequestFormatType';

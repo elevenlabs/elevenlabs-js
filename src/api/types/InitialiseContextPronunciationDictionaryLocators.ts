@@ -1,0 +1,4 @@
+import { InitialiseContextPronunciationDictionaryLocatorsItem } from './InitialiseContextPronunciationDictionaryLocatorsItem';
+
+export type InitialiseContextPronunciationDictionaryLocators =
+  InitialiseContextPronunciationDictionaryLocatorsItem[];

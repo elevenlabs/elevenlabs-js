@@ -1,1 +1,1 @@
-export {};
+export { SamplesClient } from './Client';

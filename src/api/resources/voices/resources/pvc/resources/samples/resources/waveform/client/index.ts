@@ -1,1 +1,1 @@
-export {};
+export { WaveformClient } from './Client';

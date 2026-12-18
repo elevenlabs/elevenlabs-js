@@ -1,1 +1,1 @@
-export {};
+export { VersionsClient } from './Client';

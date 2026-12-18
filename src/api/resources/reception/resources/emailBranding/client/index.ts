@@ -1,0 +1,1 @@
+export { EmailBrandingClient } from './Client';

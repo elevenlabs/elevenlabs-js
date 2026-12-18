@@ -1,0 +1,4 @@
+import { ConversationHistoryTranscriptCommonModelInputToolResultsItem } from './ConversationHistoryTranscriptCommonModelInputToolResultsItem';
+
+export type ConversationHistoryTranscriptCommonModelInputToolResults =
+  ConversationHistoryTranscriptCommonModelInputToolResultsItem[];

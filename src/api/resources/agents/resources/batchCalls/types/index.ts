@@ -1,0 +1,1 @@
+export type { BodySubmitABatchCallRequestV1ConvaiBatchCallingSubmitPost } from './BodySubmitABatchCallRequestV1ConvaiBatchCallingSubmitPost';

@@ -1,2 +1,2 @@
-export type { SearchMessagesRequest } from "./SearchMessagesRequest.js";
-export type { TextSearchMessagesRequest } from "./TextSearchMessagesRequest.js";
+export type { TextSearchMessagesRequest } from './TextSearchMessagesRequest';
+export type { SearchMessagesRequest } from './SearchMessagesRequest';

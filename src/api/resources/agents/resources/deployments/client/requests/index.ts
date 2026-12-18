@@ -1,1 +1,1 @@
-export type { BodyCreateOrUpdateDeploymentsV1ConvaiAgentsAgentIdDeploymentsPost } from "./BodyCreateOrUpdateDeploymentsV1ConvaiAgentsAgentIdDeploymentsPost.js";
+export type { ListDeploymentsRequest } from './ListDeploymentsRequest';

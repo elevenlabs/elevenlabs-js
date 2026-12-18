@@ -1,1 +1,2 @@
-export * from "./AddVoiceRequestLabels.js";
+export * from './AddVoiceRequestLabels';
+export * from './BodyAddVoiceV1VoicesAddPost';

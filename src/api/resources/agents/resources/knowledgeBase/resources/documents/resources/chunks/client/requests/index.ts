@@ -1,1 +1,1 @@
-export type { ListChunksRequest } from "./ListChunksRequest.js";
+export type { ListChunksRequest } from './ListChunksRequest';

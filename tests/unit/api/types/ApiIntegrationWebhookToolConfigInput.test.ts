@@ -1,0 +1,542 @@
+import { describe, it, expect } from '@jest/globals';
+import {
+  apiIntegrationWebhookToolConfigInput,
+  apiIntegrationWebhookToolConfigInputRequest,
+  apiIntegrationWebhookToolConfigInputResponse,
+} from '../../../../src/api/types/ApiIntegrationWebhookToolConfigInput';
+
+// Round-trip cases assert toEqual (not toStrictEqual): the generated request/response transforms
+// always emit every declared key, so an omitted optional comes back as an explicit `undefined`.
+// Union-branch cases assert acceptance only. Discriminable unions emit z.discriminatedUnion under
+// fernMode and round-trip exactly; every other union stays a flat z.union, which is
+// first-match-wins — a later branch can validate against an earlier member and lose that member's
+// own fields. Invalid cases assert the request schema rejects a wrong-typed required property.
+describe('ApiIntegrationWebhookToolConfigInput', () => {
+  it('round-trips fully populated', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+      toolVersion: 'test-value',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+      apiSchemaOverrides: {
+        schemaOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+        responseFilterMode: 'all',
+        responseFilters: ['test-value'],
+        requestHeaders: { key: 'test-value' },
+      },
+    } as never;
+    const wire = apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = apiIntegrationWebhookToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit responseTimeoutSecs', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+      toolVersion: 'test-value',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+      apiSchemaOverrides: {
+        schemaOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+        responseFilterMode: 'all',
+        responseFilters: ['test-value'],
+        requestHeaders: { key: 'test-value' },
+      },
+    } as never;
+    const wire = apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = apiIntegrationWebhookToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit disableInterruptions', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+      toolVersion: 'test-value',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+      apiSchemaOverrides: {
+        schemaOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+        responseFilterMode: 'all',
+        responseFilters: ['test-value'],
+        requestHeaders: { key: 'test-value' },
+      },
+    } as never;
+    const wire = apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = apiIntegrationWebhookToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit interruptionMode', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+      toolVersion: 'test-value',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+      apiSchemaOverrides: {
+        schemaOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+        responseFilterMode: 'all',
+        responseFilters: ['test-value'],
+        requestHeaders: { key: 'test-value' },
+      },
+    } as never;
+    const wire = apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = apiIntegrationWebhookToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit forcePreToolSpeech', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+      toolVersion: 'test-value',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+      apiSchemaOverrides: {
+        schemaOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+        responseFilterMode: 'all',
+        responseFilters: ['test-value'],
+        requestHeaders: { key: 'test-value' },
+      },
+    } as never;
+    const wire = apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = apiIntegrationWebhookToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit preToolSpeech', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+      toolVersion: 'test-value',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+      apiSchemaOverrides: {
+        schemaOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+        responseFilterMode: 'all',
+        responseFilters: ['test-value'],
+        requestHeaders: { key: 'test-value' },
+      },
+    } as never;
+    const wire = apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = apiIntegrationWebhookToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit assignments', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+      toolVersion: 'test-value',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+      apiSchemaOverrides: {
+        schemaOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+        responseFilterMode: 'all',
+        responseFilters: ['test-value'],
+        requestHeaders: { key: 'test-value' },
+      },
+    } as never;
+    const wire = apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = apiIntegrationWebhookToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit toolCallSound', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+      toolVersion: 'test-value',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+      apiSchemaOverrides: {
+        schemaOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+        responseFilterMode: 'all',
+        responseFilters: ['test-value'],
+        requestHeaders: { key: 'test-value' },
+      },
+    } as never;
+    const wire = apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = apiIntegrationWebhookToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit toolCallSoundBehavior', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolErrorHandlingMode: 'auto',
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+      toolVersion: 'test-value',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+      apiSchemaOverrides: {
+        schemaOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+        responseFilterMode: 'all',
+        responseFilters: ['test-value'],
+        requestHeaders: { key: 'test-value' },
+      },
+    } as never;
+    const wire = apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = apiIntegrationWebhookToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit toolErrorHandlingMode', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+      toolVersion: 'test-value',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+      apiSchemaOverrides: {
+        schemaOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+        responseFilterMode: 'all',
+        responseFilters: ['test-value'],
+        requestHeaders: { key: 'test-value' },
+      },
+    } as never;
+    const wire = apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = apiIntegrationWebhookToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit dynamicVariables', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
+      executionMode: 'immediate',
+      toolVersion: 'test-value',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+      apiSchemaOverrides: {
+        schemaOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+        responseFilterMode: 'all',
+        responseFilters: ['test-value'],
+        requestHeaders: { key: 'test-value' },
+      },
+    } as never;
+    const wire = apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = apiIntegrationWebhookToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit executionMode', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      toolVersion: 'test-value',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+      apiSchemaOverrides: {
+        schemaOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+        responseFilterMode: 'all',
+        responseFilters: ['test-value'],
+        requestHeaders: { key: 'test-value' },
+      },
+    } as never;
+    const wire = apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = apiIntegrationWebhookToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit toolVersion', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+      apiSchemaOverrides: {
+        schemaOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+        responseFilterMode: 'all',
+        responseFilters: ['test-value'],
+        requestHeaders: { key: 'test-value' },
+      },
+    } as never;
+    const wire = apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = apiIntegrationWebhookToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit apiSchemaOverrides', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+      toolVersion: 'test-value',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+    } as never;
+    const wire = apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = apiIntegrationWebhookToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('rejects a non-string name', () => {
+    const value = {
+      name: 42,
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+      toolVersion: 'test-value',
+      apiIntegrationId: 'test-value',
+      apiIntegrationConnectionId: 'test-value',
+      apiSchemaOverrides: {
+        schemaOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+        responseFilterMode: 'all',
+        responseFilters: ['test-value'],
+        requestHeaders: { key: 'test-value' },
+      },
+    } as unknown;
+    expect(() => apiIntegrationWebhookToolConfigInputRequest.jsonOrThrow(value)).toThrow();
+  });
+});

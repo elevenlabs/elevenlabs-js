@@ -1,0 +1,179 @@
+import {
+  CloseEvent,
+  ErrorEvent,
+  ReconnectingWebSocket,
+} from '../../../../websocket/reconnecting-websocket';
+import {
+  SendSubtitlingStreamMessage,
+  sendSubtitlingStreamMessageRequest,
+} from '../../v1SubtitlingRealtime/types/SendSubtitlingStreamMessage';
+import {
+  ReceiveSubtitlingStreamMessage,
+  receiveSubtitlingStreamMessage,
+} from '../../v1SubtitlingRealtime/types/ReceiveSubtitlingStreamMessage';
+import { SubtitlingRealtimeInputFormat } from '../../v1SubtitlingRealtime/types/SubtitlingRealtimeInputFormat';
+import { SubtitlingRealtimeEagerness } from '../../v1SubtitlingRealtime/types/SubtitlingRealtimeEagerness';
+
+export declare namespace SubtitlingSocket {
+  export interface Args {
+    socket: ReconnectingWebSocket;
+    validateResponses?: boolean;
+  }
+
+  export interface ConnectArgs {
+    targetLanguage: string;
+    sourceLanguage?: string;
+    inputFormat?: SubtitlingRealtimeInputFormat;
+    eagerness?: SubtitlingRealtimeEagerness;
+    clientSessionId?: string;
+    enableLogging?: boolean;
+    protocols?: string | string[];
+    queryParams?: Record<string, unknown>;
+    headers?: Record<string, string>;
+    debug?: boolean;
+    reconnectAttempts?: number;
+    connectionTimeoutInSeconds?: number;
+    abortSignal?: AbortSignal;
+    shouldReconnect?: (event: CloseEvent) => boolean;
+  }
+
+  export type Response = ReceiveSubtitlingStreamMessage;
+
+  type EventHandlers = {
+    open?: () => void;
+    message?: (message: Response) => void;
+    close?: (event: CloseEvent) => void;
+    error?: (error: Error) => void;
+  };
+}
+
+export class SubtitlingSocket {
+  public readonly socket: ReconnectingWebSocket;
+  private readonly validateResponses: boolean;
+  protected readonly eventHandlers: SubtitlingSocket.EventHandlers = {};
+
+  private handleOpen = (): void => {
+    this.eventHandlers.open?.();
+  };
+
+  private handleMessage = (event: MessageEvent): void => {
+    if (typeof event.data !== 'string') {
+      this.eventHandlers.error?.(new Error('Received unexpected binary frame'));
+      return;
+    }
+    let raw: unknown;
+    try {
+      raw = JSON.parse(event.data);
+    } catch (error) {
+      this.eventHandlers.error?.(error instanceof Error ? error : new Error(String(error)));
+      return;
+    }
+    const parsed = this.validateResponses
+      ? receiveSubtitlingStreamMessage.parse(raw, {
+          unrecognizedObjectKeys: 'passthrough',
+          allowUnrecognizedUnionMembers: true,
+          allowUnrecognizedEnumValues: true,
+          omitUndefined: true,
+        })
+      : undefined;
+    if (parsed === undefined) {
+      this.eventHandlers.message?.(raw as SubtitlingSocket.Response);
+      return;
+    }
+    if (!parsed.ok) {
+      this.eventHandlers.error?.(new Error('Received unknown message type'));
+      return;
+    }
+    this.eventHandlers.message?.(parsed.value as SubtitlingSocket.Response);
+  };
+
+  private handleClose = (event: CloseEvent): void => {
+    this.eventHandlers.close?.(event);
+  };
+
+  private handleError = (event: ErrorEvent): void => {
+    this.eventHandlers.error?.(new Error(event.message));
+  };
+
+  constructor(args: SubtitlingSocket.Args) {
+    this.socket = args.socket;
+    this.validateResponses = args.validateResponses ?? true;
+    this.attach();
+  }
+
+  get readyState(): ReconnectingWebSocket.ReadyState {
+    return this.socket.readyState;
+  }
+
+  public on<T extends keyof SubtitlingSocket.EventHandlers>(
+    event: T,
+    callback: SubtitlingSocket.EventHandlers[T],
+  ): void {
+    this.eventHandlers[event] = callback;
+  }
+
+  public off<T extends keyof SubtitlingSocket.EventHandlers>(
+    event: T,
+    callback: SubtitlingSocket.EventHandlers[T],
+  ): void {
+    if (this.eventHandlers[event] === callback) {
+      delete this.eventHandlers[event];
+    }
+  }
+
+  public sendPublish(message: SendSubtitlingStreamMessage): void {
+    this.assertSocketIsOpen();
+    this.socket.send(
+      JSON.stringify(
+        sendSubtitlingStreamMessageRequest.jsonOrThrow(message, {
+          unrecognizedObjectKeys: 'passthrough',
+          allowUnrecognizedUnionMembers: true,
+          allowUnrecognizedEnumValues: true,
+          omitUndefined: true,
+        }),
+      ),
+    );
+  }
+
+  public connect(): SubtitlingSocket {
+    this.socket.reconnect();
+    this.attach();
+    return this;
+  }
+
+  public close(): void {
+    this.socket.close();
+    this.handleClose({ code: 1000 } as CloseEvent);
+    this.detach();
+  }
+
+  public async waitForOpen(): Promise<ReconnectingWebSocket> {
+    await this.socket.waitForOpen();
+    return this.socket;
+  }
+
+  public async waitForFlush(): Promise<void> {
+    return this.socket.waitForFlush();
+  }
+
+  private attach(): void {
+    this.detach();
+    this.socket.addEventListener('open', this.handleOpen);
+    this.socket.addEventListener('message', this.handleMessage);
+    this.socket.addEventListener('close', this.handleClose);
+    this.socket.addEventListener('error', this.handleError);
+  }
+
+  private detach(): void {
+    this.socket.removeEventListener('open', this.handleOpen);
+    this.socket.removeEventListener('message', this.handleMessage);
+    this.socket.removeEventListener('close', this.handleClose);
+    this.socket.removeEventListener('error', this.handleError);
+  }
+
+  private assertSocketIsOpen(): void {
+    if (this.readyState !== ReconnectingWebSocket.ReadyState.OPEN) {
+      throw new Error('Socket is not open');
+    }
+  }
+}
