@@ -341,6 +341,7 @@ describe('ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult',
       status: 'success',
       procedureId: 'test-value',
       procedureName: 'test-value',
+      completionBehavior: 'continue',
       message: 'test-value',
       resultType: 'end_procedure_success',
     } as never;

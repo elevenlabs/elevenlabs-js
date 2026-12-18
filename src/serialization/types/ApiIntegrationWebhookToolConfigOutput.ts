@@ -8,6 +8,7 @@ import type { ApiIntegrationWebhookOverrides } from './ApiIntegrationWebhookOver
 import type { ApiIntegrationWebhookToolConfigOutputType } from './ApiIntegrationWebhookToolConfigOutputType';
 import type { DynamicVariableAssignment } from './DynamicVariableAssignment';
 import type { DynamicVariablesConfig } from './DynamicVariablesConfig';
+import type { LargeResultHandling } from './LargeResultHandling';
 import type { PreToolSpeechMode } from './PreToolSpeechMode';
 import type { ToolCallSoundBehavior } from './ToolCallSoundBehavior';
 import type { ToolCallSoundType } from './ToolCallSoundType';
@@ -37,6 +38,7 @@ export declare namespace ApiIntegrationWebhookToolConfigOutput {
     tool_call_sound: ToolCallSoundType.Raw | null;
     tool_call_sound_behavior: ToolCallSoundBehavior.Raw;
     tool_error_handling_mode: ToolErrorHandlingMode.Raw;
+    large_result_handling: LargeResultHandling.Raw | null;
     dynamic_variables: DynamicVariablesConfig.Raw;
     execution_mode: ToolExecutionMode.Raw;
     tool_version: string;

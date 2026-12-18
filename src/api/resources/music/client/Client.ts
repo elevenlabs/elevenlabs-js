@@ -210,6 +210,8 @@ export class MusicClient extends BaseService {
         addSfx: request.addSfx,
         separateTracks: request.separateTracks,
         useAudioAsReference: request.useAudioAsReference,
+        finetuneId: request.finetuneId,
+        finetuneStrength: request.finetuneStrength,
         signWithC2Pa: request.signWithC2Pa,
       })
       .build();

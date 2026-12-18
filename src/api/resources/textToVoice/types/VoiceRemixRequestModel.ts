@@ -1,4 +1,8 @@
 import * as core from '../../../../core';
+import {
+  VoiceRemixRequestModelModelId,
+  voiceRemixRequestModelModelId,
+} from './VoiceRemixRequestModelModelId';
 import { VoiceRemixRequestModel } from '../client/requests/VoiceRemixRequestModel';
 
 export type { VoiceRemixRequestModel };
@@ -34,6 +38,10 @@ export const voiceRemixRequestModel = core.serialization.object({
   promptStrength: core.serialization.property(
     'prompt_strength',
     core.serialization.number().optional(),
+  ),
+  modelId: core.serialization.property(
+    'model_id',
+    core.serialization.lazy(() => voiceRemixRequestModelModelId).optional(),
   ),
 });
 export const voiceRemixRequestModelResponse = voiceRemixRequestModel;

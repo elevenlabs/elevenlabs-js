@@ -8,5 +8,5 @@ export const ModelId1: core.serialization.Schema<
 > = modelId1;
 
 export declare namespace ModelId1 {
-  export type Raw = 'dubbing_v1' | 'dubbing_v2';
+  export type Raw = 'dubbing_v1' | 'dubbing_v2' | 'dubbing_v2.5';
 }

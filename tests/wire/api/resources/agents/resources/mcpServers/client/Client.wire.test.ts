@@ -160,6 +160,11 @@ describe('McpServersClient (wire)', () => {
               tool_call_sound: 'typing',
               tool_call_sound_behavior: 'auto',
               execution_mode: 'immediate',
+              large_result_handling: {
+                enabled: true,
+                max_text_result_length: 262144,
+                max_voice_result_length: 262144,
+              },
               response_timeout_secs: 5,
               tool_config_overrides: [
                 {
@@ -219,6 +224,11 @@ describe('McpServersClient (wire)', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         executionMode: 'immediate',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         responseTimeoutSecs: 5,
         toolConfigOverrides: [
           {
@@ -256,6 +266,11 @@ describe('McpServersClient (wire)', () => {
         tool_call_sound: 'typing',
         tool_call_sound_behavior: 'auto',
         execution_mode: 'immediate',
+        large_result_handling: {
+          enabled: true,
+          max_text_result_length: 262144,
+          max_voice_result_length: 262144,
+        },
         response_timeout_secs: 5,
         tool_config_overrides: [
           {
@@ -288,6 +303,11 @@ describe('McpServersClient (wire)', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         executionMode: 'immediate',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         responseTimeoutSecs: 5,
         toolConfigOverrides: [
           {
@@ -357,6 +377,11 @@ describe('McpServersClient (wire)', () => {
           toolCallSound: 'typing',
           toolCallSoundBehavior: 'auto',
           executionMode: 'immediate',
+          largeResultHandling: {
+            enabled: true,
+            maxTextResultLength: 262144,
+            maxVoiceResultLength: 262144,
+          },
           responseTimeoutSecs: 5,
           toolConfigOverrides: [
             {
@@ -390,6 +415,11 @@ describe('McpServersClient (wire)', () => {
           toolCallSound: 'typing',
           toolCallSoundBehavior: 'auto',
           executionMode: 'immediate',
+          largeResultHandling: {
+            enabled: true,
+            maxTextResultLength: 262144,
+            maxVoiceResultLength: 262144,
+          },
           responseTimeoutSecs: 5,
           toolConfigOverrides: [
             {
@@ -434,6 +464,11 @@ describe('McpServersClient (wire)', () => {
               tool_call_sound: 'typing',
               tool_call_sound_behavior: 'auto',
               execution_mode: 'immediate',
+              large_result_handling: {
+                enabled: true,
+                max_text_result_length: 262144,
+                max_voice_result_length: 262144,
+              },
               response_timeout_secs: 5,
               tool_config_overrides: [
                 {
@@ -502,6 +537,11 @@ describe('McpServersClient (wire)', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         executionMode: 'immediate',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         responseTimeoutSecs: 5,
         toolConfigOverrides: [
           {
@@ -584,6 +624,11 @@ describe('McpServersClient (wire)', () => {
               tool_call_sound: 'typing',
               tool_call_sound_behavior: 'auto',
               execution_mode: 'immediate',
+              large_result_handling: {
+                enabled: true,
+                max_text_result_length: 262144,
+                max_voice_result_length: 262144,
+              },
               response_timeout_secs: 5,
               tool_config_overrides: [
                 {
@@ -633,6 +678,11 @@ describe('McpServersClient (wire)', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       requestHeaders: { key: 'test-value' },
       requestMeta: { key: 'test-value' },
@@ -656,6 +706,11 @@ describe('McpServersClient (wire)', () => {
       tool_call_sound: 'typing',
       tool_call_sound_behavior: 'auto',
       execution_mode: 'immediate',
+      large_result_handling: {
+        enabled: true,
+        max_text_result_length: 262144,
+        max_voice_result_length: 262144,
+      },
       response_timeout_secs: 5,
       request_headers: { key: 'test-value' },
       request_meta: { key: 'test-value' },
@@ -683,6 +738,11 @@ describe('McpServersClient (wire)', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         executionMode: 'immediate',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         responseTimeoutSecs: 5,
         toolConfigOverrides: [
           {
@@ -742,6 +802,11 @@ describe('McpServersClient (wire)', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         executionMode: 'immediate',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         responseTimeoutSecs: 5,
         requestHeaders: { key: 'test-value' },
         requestMeta: { key: 'test-value' },
@@ -760,6 +825,11 @@ describe('McpServersClient (wire)', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         executionMode: 'immediate',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         responseTimeoutSecs: 5,
         requestHeaders: { key: 'test-value' },
         requestMeta: { key: 'test-value' },

@@ -18,6 +18,7 @@ describe('ReceptionResellerWorkspacesBillingPeriodsResponse', () => {
         {
           workspaceId: 'test-value',
           businessName: 'test-value',
+          metadata: { key: 'test-value' },
           periods: [
             {
               billingCycleId: 'test-value',
@@ -54,6 +55,7 @@ describe('ReceptionResellerWorkspacesBillingPeriodsResponse', () => {
         {
           workspaceId: 'test-value',
           businessName: 'test-value',
+          metadata: { key: 'test-value' },
           periods: [
             {
               billingCycleId: 'test-value',
@@ -89,6 +91,7 @@ describe('ReceptionResellerWorkspacesBillingPeriodsResponse', () => {
         {
           workspaceId: 'test-value',
           businessName: 'test-value',
+          metadata: { key: 'test-value' },
           periods: [
             {
               billingCycleId: 'test-value',

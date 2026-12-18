@@ -5,6 +5,7 @@ import {
   mcpServerConfigUpdateRequestModelResponse,
 } from '../../../../../../api/resources/agents/resources/mcpServers/types/McpServerConfigUpdateRequestModel';
 import type { ConvAiSecretLocator } from '../../../../../types/ConvAiSecretLocator';
+import type { LargeResultHandling } from '../../../../../types/LargeResultHandling';
 import type { McpApprovalPolicy } from '../../../../../types/McpApprovalPolicy';
 import type { PreToolSpeechMode } from '../../../../../types/PreToolSpeechMode';
 import type { ToolCallSoundBehavior } from '../../../../../types/ToolCallSoundBehavior';
@@ -30,6 +31,7 @@ export declare namespace McpServerConfigUpdateRequestModel {
     tool_call_sound?: ToolCallSoundType.Raw | null;
     tool_call_sound_behavior?: ToolCallSoundBehavior.Raw | null;
     execution_mode?: ToolExecutionMode.Raw | null;
+    large_result_handling?: LargeResultHandling.Raw | null;
     response_timeout_secs?: number | null;
     request_headers?: Record<
       string,

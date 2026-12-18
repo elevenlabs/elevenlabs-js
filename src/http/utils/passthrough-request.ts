@@ -113,7 +113,12 @@ export async function makePassthroughRequest(
       try {
         response = await fetchImpl(requestInput, { ...init, headers, signal });
       } catch (error) {
-        if (attempt === maxAttempts) {
+        const retriable = isTimeoutFailure(
+          timeoutSignal,
+          init?.signal,
+          requestOptions?.abortSignal,
+        );
+        if (attempt === maxAttempts || !retriable) {
           if (log.isError()) {
             log.error(
               `HTTP Error: ${error instanceof Error ? error.message : String(error)} url=${logUrl}`,
@@ -167,6 +172,13 @@ export async function makePassthroughRequest(
     }
   }
   throw new Error('Passthrough request failed after retrying.');
+}
+
+function isTimeoutFailure(
+  timeoutSignal: AbortSignal | undefined,
+  ...callerSignals: (AbortSignal | null | undefined)[]
+): boolean {
+  return timeoutSignal?.aborted === true && !callerSignals.some((signal) => signal?.aborted);
 }
 
 /**

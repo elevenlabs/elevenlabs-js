@@ -32,6 +32,7 @@ describe('WorkspacesClient (wire)', () => {
               {
                 workspace_id: 'test-value',
                 business_name: 'test-value',
+                metadata: { key: 'test-value' },
                 billing_tier: 'test-value',
                 receptionist_count: 1,
                 calls_last_30_days: 1,
@@ -50,7 +51,6 @@ describe('WorkspacesClient (wire)', () => {
                 has_payment_issue: true,
                 owner_email: 'test-value',
                 onboarding_completed_at_unix: 1,
-                metadata: { key: 'test-value' },
               },
             ],
             total: 1,
@@ -87,6 +87,7 @@ describe('WorkspacesClient (wire)', () => {
         {
           workspaceId: 'test-value',
           businessName: 'test-value',
+          metadata: { key: 'test-value' },
           billingTier: 'test-value',
           receptionistCount: 1,
           callsLast30Days: 1,
@@ -105,7 +106,6 @@ describe('WorkspacesClient (wire)', () => {
           hasPaymentIssue: true,
           ownerEmail: 'test-value',
           onboardingCompletedAtUnix: 1,
-          metadata: { key: 'test-value' },
         },
       ],
       total: 1,
@@ -150,6 +150,7 @@ describe('WorkspacesClient (wire)', () => {
           JSON.stringify({
             workspace_id: 'test-value',
             business_name: 'test-value',
+            metadata: { key: 'test-value' },
             billing_tier: 'test-value',
             receptionist_count: 1,
             calls_last_30_days: 1,
@@ -168,7 +169,6 @@ describe('WorkspacesClient (wire)', () => {
             has_payment_issue: true,
             owner_email: 'test-value',
             onboarding_completed_at_unix: 1,
-            metadata: { key: 'test-value' },
             member_results: [
               { email: 'test-value', outcome: 'invited', error_status: 'test-value' },
             ],
@@ -219,6 +219,7 @@ describe('WorkspacesClient (wire)', () => {
     expect(result).toEqual({
       workspaceId: 'test-value',
       businessName: 'test-value',
+      metadata: { key: 'test-value' },
       billingTier: 'test-value',
       receptionistCount: 1,
       callsLast30Days: 1,
@@ -237,7 +238,6 @@ describe('WorkspacesClient (wire)', () => {
       hasPaymentIssue: true,
       ownerEmail: 'test-value',
       onboardingCompletedAtUnix: 1,
-      metadata: { key: 'test-value' },
       memberResults: [{ email: 'test-value', outcome: 'invited', errorStatus: 'test-value' }],
     });
   });
@@ -304,6 +304,7 @@ describe('WorkspacesClient (wire)', () => {
           JSON.stringify({
             workspace_id: 'test-value',
             business_name: 'test-value',
+            metadata: { key: 'test-value' },
             billing_tier: 'test-value',
             receptionist_count: 1,
             calls_last_30_days: 1,
@@ -322,7 +323,6 @@ describe('WorkspacesClient (wire)', () => {
             has_payment_issue: true,
             owner_email: 'test-value',
             onboarding_completed_at_unix: 1,
-            metadata: { key: 'test-value' },
           }),
           {
             status: 200,
@@ -345,6 +345,7 @@ describe('WorkspacesClient (wire)', () => {
     expect(result).toEqual({
       workspaceId: 'test-value',
       businessName: 'test-value',
+      metadata: { key: 'test-value' },
       billingTier: 'test-value',
       receptionistCount: 1,
       callsLast30Days: 1,
@@ -363,7 +364,6 @@ describe('WorkspacesClient (wire)', () => {
       hasPaymentIssue: true,
       ownerEmail: 'test-value',
       onboardingCompletedAtUnix: 1,
-      metadata: { key: 'test-value' },
     });
   });
 

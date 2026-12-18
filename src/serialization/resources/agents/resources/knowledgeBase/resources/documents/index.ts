@@ -1,2 +1,15 @@
+export * from './types/BodyBulkDeleteKnowledgeBaseDocumentsV1ConvaiKnowledgeBaseBulkDeletePost';
+export * from './types/BodyBulkMoveEntitiesToFolderV1ConvaiKnowledgeBaseBulkMovePost';
+export * from './types/BodyCreateFileDocumentV1ConvaiKnowledgeBaseFilePost';
+export * from './types/BodyCreateFolderV1ConvaiKnowledgeBaseFolderPost';
+export * from './types/BodyCreateTextDocumentV1ConvaiKnowledgeBaseTextPost';
+export * from './types/BodyCreateUrlDocumentV1ConvaiKnowledgeBaseUrlPost';
+export * from './types/BodyGetDependentAgentsForMultipleDocumentsV1ConvaiKnowledgeBaseDependentAgentsPost';
+export * from './types/BodyMoveEntityToFolderV1ConvaiKnowledgeBaseDocumentIdMovePost';
+export * from './types/BodyUpdateDocumentV1ConvaiKnowledgeBaseDocumentationIdPatch';
+export * from './types/BulkDeleteDocumentsResponseValue';
+export * from './types/GetDocumentsResponse';
+export * from './types/UpdateDocumentChunkingOverrideRequestModel';
+export * from './types/UpdateDocumentsResponse';
 export * as summaries from './resources/summaries';
 export * from './resources/summaries/types/GetSummariesResponseValue';

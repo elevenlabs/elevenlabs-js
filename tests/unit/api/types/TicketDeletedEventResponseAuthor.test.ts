@@ -27,6 +27,21 @@ describe('TicketDeletedEventResponseAuthor', () => {
       ),
     ).not.toThrow();
   });
+  it('accepts branch: TicketEventThirdPartyAuthorResponse', () => {
+    const value = {
+      id: 'test-value',
+      firstName: 'test-value',
+      lastName: 'test-value',
+      fullName: 'test-value',
+      email: 'test-value',
+      type: 'third_party',
+    } as never;
+    expect(() =>
+      ticketDeletedEventResponseAuthorResponse.parseOrThrow(
+        ticketDeletedEventResponseAuthorRequest.jsonOrThrow(value),
+      ),
+    ).not.toThrow();
+  });
   it('accepts branch: TicketEventAiAgentAuthorResponse', () => {
     const value = { type: 'ai_agent', id: 'test-value', name: 'test-value' } as never;
     expect(() =>

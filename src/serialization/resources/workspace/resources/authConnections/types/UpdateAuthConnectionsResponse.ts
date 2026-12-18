@@ -12,6 +12,7 @@ import type { CustomHeaderAuthResponse as _CustomHeaderAuthResponse } from '../.
 import type { MtlsAuthResponse as _MtlsAuthResponse } from '../../../../../types/MtlsAuthResponse';
 import type { OAuth2ClientCredsResponse as _OAuth2ClientCredsResponse } from '../../../../../types/OAuth2ClientCredsResponse';
 import type { OAuth2JwtResponse as _OAuth2JwtResponse } from '../../../../../types/OAuth2JwtResponse';
+import type { OAuth2PasswordGrantResponse as _OAuth2PasswordGrantResponse } from '../../../../../types/OAuth2PasswordGrantResponse';
 import type { PrivateKeyJwtResponse as _PrivateKeyJwtResponse } from '../../../../../types/PrivateKeyJwtResponse';
 import type { RefreshTokenAuthResponse as _RefreshTokenAuthResponse } from '../../../../../types/RefreshTokenAuthResponse';
 import type { SlackBotAuthResponse as _SlackBotAuthResponse } from '../../../../../types/SlackBotAuthResponse';
@@ -27,6 +28,7 @@ export declare namespace UpdateAuthConnectionsResponse {
   export type Raw =
     | UpdateAuthConnectionsResponse.Oauth2ClientCredentials
     | UpdateAuthConnectionsResponse.RefreshTokenAuth
+    | UpdateAuthConnectionsResponse.Oauth2PasswordGrant
     | UpdateAuthConnectionsResponse.BasicAuth
     | UpdateAuthConnectionsResponse.BearerAuth
     | UpdateAuthConnectionsResponse.Oauth2Jwt
@@ -44,6 +46,9 @@ export declare namespace UpdateAuthConnectionsResponse {
   }
   export interface RefreshTokenAuth extends _RefreshTokenAuthResponse.Raw {
     auth_type: 'refresh_token_auth';
+  }
+  export interface Oauth2PasswordGrant extends _OAuth2PasswordGrantResponse.Raw {
+    auth_type: 'oauth2_password_grant';
   }
   export interface BasicAuth extends _BasicAuthResponse.Raw {
     auth_type: 'basic_auth';

@@ -109,6 +109,7 @@ describe('SystemToolConfigOutputParams', () => {
   it('accepts branch: VoicemailDetectionToolConfig', () => {
     const value = {
       voicemailMessage: 'test-value',
+      followUpToolId: 'test-value',
       systemToolType: 'voicemail_detection',
     } as never;
     expect(() =>
@@ -165,6 +166,7 @@ describe('SystemToolConfigOutputParams', () => {
   it('accepts branch: EndProcedureToolConfig', () => {
     const value = {
       procedures: { key: { procedureId: 'test-value', versionId: 'test-value' } },
+      completionBehavior: 'continue',
       systemToolType: 'end_procedure',
     } as never;
     expect(() =>

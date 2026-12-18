@@ -25,7 +25,7 @@ export declare namespace GetTicketResponse {
     description: string | null;
     status: TicketStatus.Raw;
     priority: TicketPriority.Raw | null;
-    requester: TicketRequesterResponse.Raw;
+    requester: TicketRequesterResponse.Raw | null;
     tag_ids: string[];
     assignee: GetTicketResponseAssignee.Raw | null;
     secondary_assignee: GetTicketResponseSecondaryAssignee.Raw | null;

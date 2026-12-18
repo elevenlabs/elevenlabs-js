@@ -11,5 +11,7 @@ export const BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguag
 > = targetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePostResponse;
 
 export declare namespace BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost {
-  export interface Raw {}
+  export interface Raw {
+    segment_ids?: string[] | null;
+  }
 }

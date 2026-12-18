@@ -15,7 +15,7 @@ describe('ResellerReceptionistUsage', () => {
   it('round-trips fully populated', () => {
     const value = {
       channels: [{ channel: 'phone', quantity: 1 }],
-      llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+      llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
       agentId: 'test-value',
     } as never;
     const wire = resellerReceptionistUsageRequest.jsonOrThrow(value);

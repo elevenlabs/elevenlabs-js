@@ -23,7 +23,7 @@ export declare namespace TicketListItemResponse {
     subject: string;
     status: TicketStatus.Raw;
     priority: TicketPriority.Raw | null;
-    requester: TicketRequesterResponse.Raw;
+    requester: TicketRequesterResponse.Raw | null;
     assignee: TicketListItemResponseAssignee.Raw | null;
     secondary_assignee: TicketListItemResponseSecondaryAssignee.Raw | null;
     subscribers: TicketSubscriberResponse.Raw[];

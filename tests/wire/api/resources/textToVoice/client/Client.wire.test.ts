@@ -598,6 +598,7 @@ describe('TextToVoiceClient (wire)', () => {
         remixingSessionId: 'test-value',
         remixingSessionIterationId: 'test-value',
         promptStrength: 0,
+        modelId: 'eleven_ttv_v3',
       },
       outputFormat: 'mp3_22050_32',
     });
@@ -620,6 +621,7 @@ describe('TextToVoiceClient (wire)', () => {
       remixing_session_id: 'test-value',
       remixing_session_iteration_id: 'test-value',
       prompt_strength: 0,
+      model_id: 'eleven_ttv_v3',
     });
     expect(result).toEqual({
       previews: [
@@ -664,6 +666,7 @@ describe('TextToVoiceClient (wire)', () => {
           remixingSessionId: 'test-value',
           remixingSessionIterationId: 'test-value',
           promptStrength: 0,
+          modelId: 'eleven_ttv_v3',
         },
         outputFormat: 'mp3_22050_32',
       }),
@@ -681,6 +684,7 @@ describe('TextToVoiceClient (wire)', () => {
           remixingSessionId: 'test-value',
           remixingSessionIterationId: 'test-value',
           promptStrength: 0,
+          modelId: 'eleven_ttv_v3',
         },
         outputFormat: 'mp3_22050_32',
       }),

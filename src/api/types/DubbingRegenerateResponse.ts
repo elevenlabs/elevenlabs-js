@@ -4,7 +4,7 @@ import * as core from '../../core';
  * The accepted re-dub: what it covers and what it cost.
  */
 export interface DubbingRegenerateResponse {
-  /** The segments this re-dub re-synthesizes: those with edits to apply. */
+  /** The segments this re-dub re-synthesizes: those with edits to apply and those named in `segment_ids`. */
   regeneratedSegmentIds: string[];
   /** Seconds of audio this re-dub covers — the edited regions only, never the whole target. `charged_seconds` is the part of it that was billed. */
   regeneratedSeconds: number;

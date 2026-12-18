@@ -25,6 +25,8 @@ describe('ReceiveTranscription', () => {
         secondaryLanguages: ['test-value'],
         vadCommitStrategy: true,
         vadSilenceThresholdSecs: 1,
+        endOfTurnThreshold: 1,
+        eagerEndOfTurnThreshold: 1,
         vadThreshold: 1,
         minSpeechDurationMs: 1,
         minSilenceDurationMs: 1,
@@ -64,6 +66,23 @@ describe('ReceiveTranscription', () => {
         },
       ],
     } as never;
+    expect(() =>
+      receiveTranscriptionResponse.parseOrThrow(receiveTranscriptionRequest.jsonOrThrow(value)),
+    ).not.toThrow();
+  });
+  it('accepts branch: EagerEndOfTurn', () => {
+    const value = {
+      messageType: 'eager_end_of_turn',
+      channelIndex: 1,
+      text: 'test-value',
+      turnProbability: 1,
+    } as never;
+    expect(() =>
+      receiveTranscriptionResponse.parseOrThrow(receiveTranscriptionRequest.jsonOrThrow(value)),
+    ).not.toThrow();
+  });
+  it('accepts branch: TurnResumed', () => {
+    const value = { messageType: 'turn_resumed', channelIndex: 1, text: 'test-value' } as never;
     expect(() =>
       receiveTranscriptionResponse.parseOrThrow(receiveTranscriptionRequest.jsonOrThrow(value)),
     ).not.toThrow();

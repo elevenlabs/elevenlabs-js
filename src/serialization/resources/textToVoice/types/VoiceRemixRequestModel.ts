@@ -4,6 +4,7 @@ import {
   voiceRemixRequestModelRequest,
   voiceRemixRequestModelResponse,
 } from '../../../../api/resources/textToVoice/types/VoiceRemixRequestModel';
+import type { VoiceRemixRequestModelModelId } from './VoiceRemixRequestModelModelId';
 
 export const VoiceRemixRequestModel: core.serialization.Schema<
   VoiceRemixRequestModel.Raw,
@@ -25,5 +26,6 @@ export declare namespace VoiceRemixRequestModel {
     remixing_session_id?: string | null;
     remixing_session_iteration_id?: string | null;
     prompt_strength?: number | null;
+    model_id?: VoiceRemixRequestModelModelId.Raw | null;
   }
 }

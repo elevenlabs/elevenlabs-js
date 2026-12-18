@@ -13,6 +13,18 @@ import {
 // own fields. Invalid cases assert the request schema rejects a wrong-typed required property.
 describe('BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost', () => {
   it('round-trips fully populated', () => {
+    const value = { segmentIds: ['test-value'] } as never;
+    const wire =
+      dubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePostRequest.jsonOrThrow(
+        value,
+      );
+    const roundTripped =
+      targetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePostResponse.parseOrThrow(
+        wire,
+      );
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit segmentIds', () => {
     const value = {} as never;
     const wire =
       dubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePostRequest.jsonOrThrow(

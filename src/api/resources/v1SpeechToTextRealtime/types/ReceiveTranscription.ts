@@ -1,6 +1,8 @@
 import * as core from '../../../../core';
 import { SessionStarted, sessionStarted } from '../../../types/SessionStarted';
 import { PartialTranscript, partialTranscript } from '../../../types/PartialTranscript';
+import { EagerEndOfTurn, eagerEndOfTurn } from '../../../types/EagerEndOfTurn';
+import { TurnResumed, turnResumed } from '../../../types/TurnResumed';
 import { CommittedTranscript, committedTranscript } from '../../../types/CommittedTranscript';
 import { DiarizedTranscript, diarizedTranscript } from '../../../types/DiarizedTranscript';
 import { SpeakersMerged, speakersMerged } from '../../../types/SpeakersMerged';
@@ -69,6 +71,8 @@ import {
 export type ReceiveTranscription =
   | SessionStarted
   | PartialTranscript
+  | EagerEndOfTurn
+  | TurnResumed
   | CommittedTranscript
   | DiarizedTranscript
   | SpeakersMerged
@@ -99,6 +103,8 @@ export const receiveTranscription: core.serialization.Schema<any, ReceiveTranscr
   core.serialization.undiscriminatedUnion([
     core.serialization.lazy(() => sessionStarted),
     core.serialization.lazy(() => partialTranscript),
+    core.serialization.lazy(() => eagerEndOfTurn),
+    core.serialization.lazy(() => turnResumed),
     core.serialization.lazy(() => committedTranscript),
     core.serialization.lazy(() => diarizedTranscript),
     core.serialization.lazy(() => speakersMerged),

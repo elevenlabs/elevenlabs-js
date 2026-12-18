@@ -17,6 +17,7 @@ describe('EndProcedureToolResultSuccessModel', () => {
       status: 'success',
       procedureId: 'test-value',
       procedureName: 'test-value',
+      completionBehavior: 'continue',
       message: 'test-value',
     } as never;
     const wire = endProcedureToolResultSuccessModelRequest.jsonOrThrow(value);
@@ -25,6 +26,18 @@ describe('EndProcedureToolResultSuccessModel', () => {
   });
   it('round-trips omit status', () => {
     const value = {
+      procedureId: 'test-value',
+      procedureName: 'test-value',
+      completionBehavior: 'continue',
+      message: 'test-value',
+    } as never;
+    const wire = endProcedureToolResultSuccessModelRequest.jsonOrThrow(value);
+    const roundTripped = endProcedureToolResultSuccessModelResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit completionBehavior', () => {
+    const value = {
+      status: 'success',
       procedureId: 'test-value',
       procedureName: 'test-value',
       message: 'test-value',
@@ -38,6 +51,7 @@ describe('EndProcedureToolResultSuccessModel', () => {
       status: 'success',
       procedureId: 'test-value',
       procedureName: 'test-value',
+      completionBehavior: 'continue',
     } as never;
     const wire = endProcedureToolResultSuccessModelRequest.jsonOrThrow(value);
     const roundTripped = endProcedureToolResultSuccessModelResponse.parseOrThrow(wire);
@@ -48,6 +62,7 @@ describe('EndProcedureToolResultSuccessModel', () => {
       status: 'success',
       procedureId: 42,
       procedureName: 'test-value',
+      completionBehavior: 'continue',
       message: 'test-value',
     } as unknown;
     expect(() => endProcedureToolResultSuccessModelRequest.jsonOrThrow(value)).toThrow();

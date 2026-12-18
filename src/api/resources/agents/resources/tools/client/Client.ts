@@ -508,6 +508,10 @@ export class ToolsClient extends BaseService {
         key: 'page_size',
         value: request.pageSize,
       })
+      .addQueryParam({
+        key: 'include_branches',
+        value: request.includeBranches,
+      })
       .build();
     return this.client.callWithRawResponse<ElevenLabs.GetToolDependentAgentsResponseModel>(
       _request,

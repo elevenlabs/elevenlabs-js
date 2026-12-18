@@ -302,22 +302,23 @@ export class Request<PageSchema = unknown[]> {
     if (
       !this.pagination ||
       isRequestCursorPagination(this.pagination) ||
-      !this.pagination.steplessOffset
+      !(this.pagination.steplessOffset || this.pagination.pageIndex)
     ) {
       return;
     }
+    const firstPage = this.pagination.pageIndex ? 0 : 1;
     const bodyProperty = this.pagination.bodyProperty;
     if (bodyProperty && this.pageBody) {
       const current = this.pageBody[bodyProperty];
       if (current === undefined || current === null) {
-        this.pageBody = { ...this.pageBody, [bodyProperty]: 1 };
+        this.pageBody = { ...this.pageBody, [bodyProperty]: firstPage };
         this.body = this.pageBody;
       }
       return;
     }
     const offsetParam = this.getOffsetParam();
     if (offsetParam && (offsetParam.value === undefined || offsetParam.value === null)) {
-      offsetParam.value = 1;
+      offsetParam.value = firstPage;
     }
   }
 
@@ -373,9 +374,10 @@ export class Request<PageSchema = unknown[]> {
     // Handle limit-offset pagination
     const offsetParam = this.getOffsetParam();
     if (offsetParam) {
-      const increment = this.pagination.steplessOffset
-        ? 1
-        : (this.pagination.pageSize ?? offsetIncrement);
+      const increment =
+        this.pagination.steplessOffset || this.pagination.pageIndex
+          ? 1
+          : (this.pagination.pageSize ?? offsetIncrement);
       if (increment === undefined) {
         throw new Error('pageSize is required for limit-offset pagination');
       }

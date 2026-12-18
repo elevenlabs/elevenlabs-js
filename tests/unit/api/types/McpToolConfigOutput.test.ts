@@ -33,6 +33,11 @@ describe('McpToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',
@@ -96,6 +101,11 @@ describe('McpToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',
@@ -159,6 +169,11 @@ describe('McpToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',
@@ -222,6 +237,11 @@ describe('McpToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',
@@ -285,6 +305,11 @@ describe('McpToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',
@@ -348,6 +373,11 @@ describe('McpToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',
@@ -403,6 +433,11 @@ describe('McpToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',
@@ -466,6 +501,11 @@ describe('McpToolConfigOutput', () => {
       ],
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',
@@ -529,6 +569,11 @@ describe('McpToolConfigOutput', () => {
       ],
       toolCallSound: 'typing',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',
@@ -592,6 +637,75 @@ describe('McpToolConfigOutput', () => {
       ],
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
+      integrationType: 'mcp_server',
+      parameters: {
+        description: 'test-value',
+        dynamicVariable: 'test-value',
+        constantValue: { key: {} },
+        isOmitted: true,
+        type: 'object',
+        required: ['test-value'],
+        properties: {
+          key: {
+            type: 'boolean',
+            description: 'test-value',
+            enum: ['test-value'],
+            isSystemProvided: true,
+            dynamicVariable: 'test-value',
+            allowedValuesDynamicVariable: 'test-value',
+            isOmitted: true,
+          },
+        },
+        requiredConstraints: {},
+        additionalProperties: {
+          type: 'boolean',
+          description: 'test-value',
+          enum: ['test-value'],
+          isSystemProvided: true,
+          dynamicVariable: 'test-value',
+          allowedValuesDynamicVariable: 'test-value',
+          isOmitted: true,
+        },
+      },
+      approvalPolicy: 'auto_approve_all',
+      mcpToolName: 'test-value',
+      mcpToolDescription: 'test-value',
+      mcpServerId: 'test-value',
+      mcpServerName: 'test-value',
+      mcpInputSchema: { key: {} },
+      executionMode: 'immediate',
+      inputOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+    } as never;
+    const wire = mcpToolConfigOutputRequest.jsonOrThrow(value);
+    const roundTripped = mcpToolConfigOutputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit largeResultHandling', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',
@@ -656,6 +770,11 @@ describe('McpToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       approvalPolicy: 'auto_approve_all',
       mcpToolName: 'test-value',
@@ -691,6 +810,11 @@ describe('McpToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',
@@ -754,6 +878,11 @@ describe('McpToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',
@@ -817,6 +946,11 @@ describe('McpToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',
@@ -880,6 +1014,11 @@ describe('McpToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',
@@ -943,6 +1082,11 @@ describe('McpToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       integrationType: 'mcp_server',
       parameters: {
         description: 'test-value',

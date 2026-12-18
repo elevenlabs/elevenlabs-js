@@ -282,6 +282,7 @@ export class TextToVoiceClient extends BaseService {
         remixingSessionId: request.remixingSessionId,
         remixingSessionIterationId: request.remixingSessionIterationId,
         promptStrength: request.promptStrength,
+        modelId: request.modelId,
       })
       .build();
     return this.client.callWithRawResponse<ElevenLabs.VoiceDesignPreviewResponse>(_request);

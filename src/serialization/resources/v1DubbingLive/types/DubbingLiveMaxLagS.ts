@@ -8,5 +8,5 @@ export const DubbingLiveMaxLagS: core.serialization.Schema<
 > = dubbingLiveMaxLagS;
 
 export declare namespace DubbingLiveMaxLagS {
-  export type Raw = 10 | 12 | 15 | 18 | 20 | 25 | 30;
+  export type Raw = 7 | 8 | 9 | 10 | 12 | 15 | 18 | 20 | 25 | 30;
 }

@@ -21,6 +21,11 @@ describe('McpToolConfigOverrideCreateRequestModel', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -55,6 +60,11 @@ describe('McpToolConfigOverrideCreateRequestModel', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -89,6 +99,11 @@ describe('McpToolConfigOverrideCreateRequestModel', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -123,6 +138,11 @@ describe('McpToolConfigOverrideCreateRequestModel', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -157,6 +177,11 @@ describe('McpToolConfigOverrideCreateRequestModel', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -191,6 +216,11 @@ describe('McpToolConfigOverrideCreateRequestModel', () => {
       interruptionMode: 'allow',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -225,6 +255,11 @@ describe('McpToolConfigOverrideCreateRequestModel', () => {
       interruptionMode: 'allow',
       toolCallSound: 'typing',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -259,6 +294,46 @@ describe('McpToolConfigOverrideCreateRequestModel', () => {
       interruptionMode: 'allow',
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
+      responseTimeoutSecs: 5,
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      inputOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+      responseMocks: [
+        {
+          parameterConditions: [
+            { eval: { type: 'llm', description: 'test-value' }, path: 'test-value' },
+          ],
+          mockResult: 'test-value',
+          isError: true,
+        },
+      ],
+      toolName: 'test-value',
+    } as never;
+    const wire = mcpToolConfigOverrideCreateRequestModelRequest.jsonOrThrow(value);
+    const roundTripped = mcpToolConfigOverrideCreateRequestModelResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit largeResultHandling', () => {
+    const value = {
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      executionMode: 'immediate',
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -294,6 +369,11 @@ describe('McpToolConfigOverrideCreateRequestModel', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       assignments: [
         {
           source: 'response',
@@ -328,6 +408,11 @@ describe('McpToolConfigOverrideCreateRequestModel', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       inputOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
       responseMocks: [
@@ -354,6 +439,11 @@ describe('McpToolConfigOverrideCreateRequestModel', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -388,6 +478,11 @@ describe('McpToolConfigOverrideCreateRequestModel', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -414,6 +509,11 @@ describe('McpToolConfigOverrideCreateRequestModel', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {

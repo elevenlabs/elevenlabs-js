@@ -5,6 +5,7 @@ import {
   mcpToolConfigOverrideInputResponse,
 } from '../../api/types/McpToolConfigOverrideInput';
 import type { DynamicVariableAssignment } from './DynamicVariableAssignment';
+import type { LargeResultHandling } from './LargeResultHandling';
 import type { McpToolConfigOverrideInputInputOverridesValue } from './McpToolConfigOverrideInputInputOverridesValue';
 import type { McpToolConfigOverrideInputToolCallSound } from './McpToolConfigOverrideInputToolCallSound';
 import type { PreToolSpeechMode } from './PreToolSpeechMode';
@@ -28,6 +29,7 @@ export declare namespace McpToolConfigOverrideInput {
     tool_call_sound?: McpToolConfigOverrideInputToolCallSound.Raw | null;
     tool_call_sound_behavior?: ToolCallSoundBehavior.Raw | null;
     execution_mode?: ToolExecutionMode.Raw | null;
+    large_result_handling?: LargeResultHandling.Raw | null;
     response_timeout_secs?: number | null;
     assignments?: DynamicVariableAssignment.Raw[] | null;
     input_overrides?: Record<string, McpToolConfigOverrideInputInputOverridesValue.Raw> | null;

@@ -15,14 +15,34 @@ describe('ResellerWorkspaceUsage', () => {
   it('round-trips fully populated', () => {
     const value = {
       channels: [{ channel: 'phone', quantity: 1 }],
-      llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+      llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
+      workspaceId: 'test-value',
+      businessName: 'test-value',
+      metadata: { key: 'test-value' },
+      phoneNumbers: ['test-value'],
+      receptionists: [
+        {
+          channels: [{ channel: 'phone', quantity: 1 }],
+          llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
+          agentId: 'test-value',
+        },
+      ],
+    } as never;
+    const wire = resellerWorkspaceUsageRequest.jsonOrThrow(value);
+    const roundTripped = resellerWorkspaceUsageResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit metadata', () => {
+    const value = {
+      channels: [{ channel: 'phone', quantity: 1 }],
+      llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
       workspaceId: 'test-value',
       businessName: 'test-value',
       phoneNumbers: ['test-value'],
       receptionists: [
         {
           channels: [{ channel: 'phone', quantity: 1 }],
-          llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+          llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
           agentId: 'test-value',
         },
       ],
@@ -34,14 +54,15 @@ describe('ResellerWorkspaceUsage', () => {
   it('rejects a non-string workspaceId', () => {
     const value = {
       channels: [{ channel: 'phone', quantity: 1 }],
-      llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+      llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
       workspaceId: 42,
       businessName: 'test-value',
+      metadata: { key: 'test-value' },
       phoneNumbers: ['test-value'],
       receptionists: [
         {
           channels: [{ channel: 'phone', quantity: 1 }],
-          llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+          llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
           agentId: 'test-value',
         },
       ],

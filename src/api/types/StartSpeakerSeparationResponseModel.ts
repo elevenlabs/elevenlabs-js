@@ -1,7 +1,7 @@
 import * as core from '../../core';
 
 export interface StartSpeakerSeparationResponseModel {
-  /** The status of the start speaker seperation request. If the request was successful, the status will be 'ok'. Otherwise an error message with status 500 will be returned. */
+  /** The status of the start speaker separation request. If the request was successful, the status will be 'ok'. Otherwise an error message with status 500 will be returned. */
   status: string;
 }
 /**

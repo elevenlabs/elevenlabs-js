@@ -7,7 +7,7 @@ export interface WidgetTextContents {
   startCall?: string;
   /** Text and ARIA label for the start chat button (text only) */
   startChat?: string;
-  /** Text and ARIA label for the new call button. Displayed when the caller already finished at least one call in order ot start the next one. */
+  /** Text and ARIA label for the new call button. Displayed when the caller already finished at least one call in order to start the next one. */
   newCall?: string;
   /** Text and ARIA label for the button that resumes the conversation. */
   resumeCall?: string;

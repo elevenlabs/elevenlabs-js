@@ -18,6 +18,7 @@ describe('ResellerWorkspacesResponse', () => {
         {
           workspaceId: 'test-value',
           businessName: 'test-value',
+          metadata: { key: 'test-value' },
           billingTier: 'test-value',
           receptionistCount: 1,
           callsLast30Days: 1,
@@ -36,7 +37,6 @@ describe('ResellerWorkspacesResponse', () => {
           hasPaymentIssue: true,
           ownerEmail: 'test-value',
           onboardingCompletedAtUnix: 1,
-          metadata: { key: 'test-value' },
         },
       ],
       total: 1,
@@ -53,6 +53,7 @@ describe('ResellerWorkspacesResponse', () => {
         {
           workspaceId: 'test-value',
           businessName: 'test-value',
+          metadata: { key: 'test-value' },
           billingTier: 'test-value',
           receptionistCount: 1,
           callsLast30Days: 1,
@@ -71,7 +72,6 @@ describe('ResellerWorkspacesResponse', () => {
           hasPaymentIssue: true,
           ownerEmail: 'test-value',
           onboardingCompletedAtUnix: 1,
-          metadata: { key: 'test-value' },
         },
       ],
       total: 1,
@@ -87,6 +87,7 @@ describe('ResellerWorkspacesResponse', () => {
         {
           workspaceId: 'test-value',
           businessName: 'test-value',
+          metadata: { key: 'test-value' },
           billingTier: 'test-value',
           receptionistCount: 1,
           callsLast30Days: 1,
@@ -105,7 +106,6 @@ describe('ResellerWorkspacesResponse', () => {
           hasPaymentIssue: true,
           ownerEmail: 'test-value',
           onboardingCompletedAtUnix: 1,
-          metadata: { key: 'test-value' },
         },
       ],
       total: 1,
@@ -121,6 +121,7 @@ describe('ResellerWorkspacesResponse', () => {
         {
           workspaceId: 'test-value',
           businessName: 'test-value',
+          metadata: { key: 'test-value' },
           billingTier: 'test-value',
           receptionistCount: 1,
           callsLast30Days: 1,
@@ -139,7 +140,6 @@ describe('ResellerWorkspacesResponse', () => {
           hasPaymentIssue: true,
           ownerEmail: 'test-value',
           onboardingCompletedAtUnix: 1,
-          metadata: { key: 'test-value' },
         },
       ],
       total: 'not-a-number',

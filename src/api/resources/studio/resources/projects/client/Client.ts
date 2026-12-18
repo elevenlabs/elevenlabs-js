@@ -50,8 +50,8 @@ import {
 } from '../../../../../types/ProjectMutedTracksResponseModel';
 import { PronunciationDictionariesClient } from '../resources/pronunciationDictionaries/client/Client';
 import { ContentClient } from '../resources/content/client/Client';
-import { SnapshotsClient } from '../resources/snapshots/client/Client';
 import { ChaptersClient } from '../resources/chapters/client/Client';
+import { SnapshotsClient } from '../resources/snapshots/client/Client';
 
 export declare namespace ProjectsClient {
   export type Options = Partial<BaseClientOptions>;
@@ -66,8 +66,8 @@ export declare namespace ProjectsClient {
 export class ProjectsClient extends BaseService {
   protected _pronunciationDictionaries: PronunciationDictionariesClient | undefined;
   protected _content: ContentClient | undefined;
-  protected _snapshots: SnapshotsClient | undefined;
   protected _chapters: ChaptersClient | undefined;
+  protected _snapshots: SnapshotsClient | undefined;
 
   constructor(config1: BaseClientOptions = {}) {
     super(config1);
@@ -81,12 +81,12 @@ export class ProjectsClient extends BaseService {
     return (this._content ??= new ContentClient(this._options));
   }
 
-  public get snapshots(): SnapshotsClient {
-    return (this._snapshots ??= new SnapshotsClient(this._options));
-  }
-
   public get chapters(): ChaptersClient {
     return (this._chapters ??= new ChaptersClient(this._options));
+  }
+
+  public get snapshots(): SnapshotsClient {
+    return (this._snapshots ??= new SnapshotsClient(this._options));
   }
 
   protected listConfig?: Partial<BaseClientOptions>;

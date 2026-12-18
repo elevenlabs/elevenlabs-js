@@ -4,6 +4,7 @@ import {
   endProcedureToolResultSuccessModelRequest,
   endProcedureToolResultSuccessModelResponse,
 } from '../../api/types/EndProcedureToolResultSuccessModel';
+import type { EndProcedureCompletionBehavior } from './EndProcedureCompletionBehavior';
 import type { EndProcedureToolResultSuccessModelStatus } from './EndProcedureToolResultSuccessModelStatus';
 
 export const EndProcedureToolResultSuccessModel: core.serialization.Schema<
@@ -16,6 +17,7 @@ export declare namespace EndProcedureToolResultSuccessModel {
     status?: EndProcedureToolResultSuccessModelStatus.Raw | null;
     procedure_id: string;
     procedure_name: string;
+    completion_behavior?: EndProcedureCompletionBehavior.Raw | null;
     message?: string | null;
   }
 }

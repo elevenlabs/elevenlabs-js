@@ -68,6 +68,7 @@ export * from './resources/flows/resources/textToSpeech/types';
 export * from './resources/flows/resources/video/types';
 export * from './resources/forcedAlignment/types';
 export * from './resources/history/types';
+export * from './resources/lipsync/types';
 export * from './resources/music/resources/compositionPlan/types';
 export * from './resources/music/resources/finetunes/types';
 export * from './resources/music/types';

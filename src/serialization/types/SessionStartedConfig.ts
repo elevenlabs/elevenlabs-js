@@ -24,6 +24,8 @@ export declare namespace SessionStartedConfig {
     timestamps_granularity?: SessionStartedConfigTimestampsGranularity.Raw | null;
     vad_commit_strategy?: boolean | null;
     vad_silence_threshold_secs?: number | null;
+    end_of_turn_threshold?: number | null;
+    eager_end_of_turn_threshold?: number | null;
     vad_threshold?: number | null;
     min_speech_duration_ms?: number | null;
     min_silence_duration_ms?: number | null;

@@ -19,14 +19,15 @@ describe('ResellerWorkspacesUsageResponse', () => {
       workspaces: [
         {
           channels: [{ channel: 'phone', quantity: 1 }],
-          llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+          llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
           workspaceId: 'test-value',
           businessName: 'test-value',
+          metadata: { key: 'test-value' },
           phoneNumbers: ['test-value'],
           receptionists: [
             {
               channels: [{ channel: 'phone', quantity: 1 }],
-              llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+              llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
               agentId: 'test-value',
             },
           ],
@@ -46,14 +47,15 @@ describe('ResellerWorkspacesUsageResponse', () => {
       workspaces: [
         {
           channels: [{ channel: 'phone', quantity: 1 }],
-          llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+          llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
           workspaceId: 'test-value',
           businessName: 'test-value',
+          metadata: { key: 'test-value' },
           phoneNumbers: ['test-value'],
           receptionists: [
             {
               channels: [{ channel: 'phone', quantity: 1 }],
-              llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+              llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
               agentId: 'test-value',
             },
           ],
@@ -72,14 +74,15 @@ describe('ResellerWorkspacesUsageResponse', () => {
       workspaces: [
         {
           channels: [{ channel: 'phone', quantity: 1 }],
-          llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+          llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
           workspaceId: 'test-value',
           businessName: 'test-value',
+          metadata: { key: 'test-value' },
           phoneNumbers: ['test-value'],
           receptionists: [
             {
               channels: [{ channel: 'phone', quantity: 1 }],
-              llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+              llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
               agentId: 'test-value',
             },
           ],
@@ -98,14 +101,15 @@ describe('ResellerWorkspacesUsageResponse', () => {
       workspaces: [
         {
           channels: [{ channel: 'phone', quantity: 1 }],
-          llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+          llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
           workspaceId: 'test-value',
           businessName: 'test-value',
+          metadata: { key: 'test-value' },
           phoneNumbers: ['test-value'],
           receptionists: [
             {
               channels: [{ channel: 'phone', quantity: 1 }],
-              llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+              llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
               agentId: 'test-value',
             },
           ],

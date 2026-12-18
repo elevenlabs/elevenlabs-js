@@ -4,6 +4,10 @@ import {
   ticketEventRequesterAuthorResponse,
 } from './TicketEventRequesterAuthorResponse';
 import {
+  TicketEventThirdPartyAuthorResponse as _TicketEventThirdPartyAuthorResponse,
+  ticketEventThirdPartyAuthorResponse,
+} from './TicketEventThirdPartyAuthorResponse';
+import {
   TicketEventAiAgentAuthorResponse as _TicketEventAiAgentAuthorResponse,
   ticketEventAiAgentAuthorResponse,
 } from './TicketEventAiAgentAuthorResponse';
@@ -14,12 +18,16 @@ import {
 
 export type TicketSubjectChangedEventResponseAuthor =
   | TicketSubjectChangedEventResponseAuthor.Requester
+  | TicketSubjectChangedEventResponseAuthor.ThirdParty
   | TicketSubjectChangedEventResponseAuthor.AiAgent
   | TicketSubjectChangedEventResponseAuthor.HumanAgent;
 
 export namespace TicketSubjectChangedEventResponseAuthor {
   export interface Requester extends _TicketEventRequesterAuthorResponse {
     type: 'requester';
+  }
+  export interface ThirdParty extends _TicketEventThirdPartyAuthorResponse {
+    type: 'third_party';
   }
   export interface AiAgent extends _TicketEventAiAgentAuthorResponse {
     type: 'ai_agent';
@@ -36,6 +44,10 @@ export const ticketSubjectChangedEventResponseAuthor: core.serialization.Schema<
   requester: core.serialization.lazyObject(
     () =>
       ticketEventRequesterAuthorResponse as unknown as core.serialization.ObjectSchema<any, any>,
+  ),
+  third_party: core.serialization.lazyObject(
+    () =>
+      ticketEventThirdPartyAuthorResponse as unknown as core.serialization.ObjectSchema<any, any>,
   ),
   ai_agent: core.serialization.lazyObject(
     () => ticketEventAiAgentAuthorResponse as unknown as core.serialization.ObjectSchema<any, any>,

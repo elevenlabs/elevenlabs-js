@@ -34,6 +34,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       updateState: {
@@ -56,6 +61,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       endCall: {
@@ -78,6 +88,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       languageDetection: {
@@ -100,6 +115,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       transferToNumber: {
@@ -122,6 +142,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       skipTurn: {
@@ -144,6 +169,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       playKeypadTouchTone: {
@@ -166,6 +196,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       voicemailDetection: {
@@ -188,6 +223,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
     } as never;
@@ -217,6 +257,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       endCall: {
@@ -239,6 +284,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       languageDetection: {
@@ -261,6 +311,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       transferToNumber: {
@@ -283,6 +338,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       skipTurn: {
@@ -305,6 +365,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       playKeypadTouchTone: {
@@ -327,6 +392,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       voicemailDetection: {
@@ -349,6 +419,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
     } as never;
@@ -378,6 +453,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       endCall: {
@@ -400,6 +480,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       languageDetection: {
@@ -422,6 +507,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       transferToNumber: {
@@ -444,6 +534,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       skipTurn: {
@@ -466,6 +561,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       playKeypadTouchTone: {
@@ -488,6 +588,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       voicemailDetection: {
@@ -510,6 +615,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
     } as never;
@@ -539,6 +649,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       updateState: {
@@ -561,6 +676,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       languageDetection: {
@@ -583,6 +703,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       transferToNumber: {
@@ -605,6 +730,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       skipTurn: {
@@ -627,6 +757,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       playKeypadTouchTone: {
@@ -649,6 +784,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       voicemailDetection: {
@@ -671,6 +811,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
     } as never;
@@ -700,6 +845,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       updateState: {
@@ -722,6 +872,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       endCall: {
@@ -744,6 +899,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       transferToNumber: {
@@ -766,6 +926,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       skipTurn: {
@@ -788,6 +953,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       playKeypadTouchTone: {
@@ -810,6 +980,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       voicemailDetection: {
@@ -832,6 +1007,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
     } as never;
@@ -861,6 +1041,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       updateState: {
@@ -883,6 +1068,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       endCall: {
@@ -905,6 +1095,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       languageDetection: {
@@ -927,6 +1122,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       skipTurn: {
@@ -949,6 +1149,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       playKeypadTouchTone: {
@@ -971,6 +1176,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       voicemailDetection: {
@@ -993,6 +1203,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
     } as never;
@@ -1022,6 +1237,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       updateState: {
@@ -1044,6 +1264,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       endCall: {
@@ -1066,6 +1291,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       languageDetection: {
@@ -1088,6 +1318,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       transferToNumber: {
@@ -1110,6 +1345,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       playKeypadTouchTone: {
@@ -1132,6 +1372,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       voicemailDetection: {
@@ -1154,6 +1399,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
     } as never;
@@ -1183,6 +1433,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       updateState: {
@@ -1205,6 +1460,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       endCall: {
@@ -1227,6 +1487,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       languageDetection: {
@@ -1249,6 +1514,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       transferToNumber: {
@@ -1271,6 +1541,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       skipTurn: {
@@ -1293,6 +1568,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       voicemailDetection: {
@@ -1315,6 +1595,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
     } as never;
@@ -1344,6 +1629,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       updateState: {
@@ -1366,6 +1656,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       endCall: {
@@ -1388,6 +1683,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       languageDetection: {
@@ -1410,6 +1710,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       transferToNumber: {
@@ -1432,6 +1737,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       skipTurn: {
@@ -1454,6 +1764,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
       playKeypadTouchTone: {
@@ -1476,6 +1791,11 @@ describe('BuiltInToolsWorkflowOverrideInput', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         toolErrorHandlingMode: 'auto',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         params: { systemToolType: 'end_call' },
       },
     } as never;

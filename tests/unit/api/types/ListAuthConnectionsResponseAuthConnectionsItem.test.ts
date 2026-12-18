@@ -56,6 +56,27 @@ describe('ListAuthConnectionsResponseAuthConnectionsItem', () => {
       ),
     ).not.toThrow();
   });
+  it('accepts branch: OAuth2PasswordGrantResponse', () => {
+    const value = {
+      name: 'test-value',
+      provider: 'test-value',
+      tokenUrl: 'test-value',
+      username: 'test-value',
+      credentialId: 'test-value',
+      scopes: ['test-value'],
+      id: 'test-value',
+      usedBy: {},
+      status: 'active',
+      statusDetail: 'test-value',
+      statusUpdatedAt: 'test-value',
+      authType: 'oauth2_password_grant',
+    } as never;
+    expect(() =>
+      listAuthConnectionsResponseAuthConnectionsItemResponse.parseOrThrow(
+        listAuthConnectionsResponseAuthConnectionsItemRequest.jsonOrThrow(value),
+      ),
+    ).not.toThrow();
+  });
   it('accepts branch: BasicAuthResponse', () => {
     const value = {
       name: 'test-value',

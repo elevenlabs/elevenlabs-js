@@ -12,6 +12,7 @@ import type { CustomHeaderAuthResponse as _CustomHeaderAuthResponse } from './Cu
 import type { MtlsAuthResponse as _MtlsAuthResponse } from './MtlsAuthResponse';
 import type { OAuth2ClientCredsResponse as _OAuth2ClientCredsResponse } from './OAuth2ClientCredsResponse';
 import type { OAuth2JwtResponse as _OAuth2JwtResponse } from './OAuth2JwtResponse';
+import type { OAuth2PasswordGrantResponse as _OAuth2PasswordGrantResponse } from './OAuth2PasswordGrantResponse';
 import type { PrivateKeyJwtResponse as _PrivateKeyJwtResponse } from './PrivateKeyJwtResponse';
 import type { RefreshTokenAuthResponse as _RefreshTokenAuthResponse } from './RefreshTokenAuthResponse';
 import type { SlackBotAuthResponse as _SlackBotAuthResponse } from './SlackBotAuthResponse';
@@ -27,6 +28,7 @@ export declare namespace ListAuthConnectionsResponseAuthConnectionsItem {
   export type Raw =
     | ListAuthConnectionsResponseAuthConnectionsItem.Oauth2ClientCredentials
     | ListAuthConnectionsResponseAuthConnectionsItem.RefreshTokenAuth
+    | ListAuthConnectionsResponseAuthConnectionsItem.Oauth2PasswordGrant
     | ListAuthConnectionsResponseAuthConnectionsItem.BasicAuth
     | ListAuthConnectionsResponseAuthConnectionsItem.BearerAuth
     | ListAuthConnectionsResponseAuthConnectionsItem.Oauth2Jwt
@@ -44,6 +46,9 @@ export declare namespace ListAuthConnectionsResponseAuthConnectionsItem {
   }
   export interface RefreshTokenAuth extends _RefreshTokenAuthResponse.Raw {
     auth_type: 'refresh_token_auth';
+  }
+  export interface Oauth2PasswordGrant extends _OAuth2PasswordGrantResponse.Raw {
+    auth_type: 'oauth2_password_grant';
   }
   export interface BasicAuth extends _BasicAuthResponse.Raw {
     auth_type: 'basic_auth';

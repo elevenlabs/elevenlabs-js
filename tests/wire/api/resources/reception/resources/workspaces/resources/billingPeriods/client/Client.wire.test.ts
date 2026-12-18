@@ -32,6 +32,7 @@ describe('BillingPeriodsClient (wire)', () => {
               {
                 workspace_id: 'test-value',
                 business_name: 'test-value',
+                metadata: { key: 'test-value' },
                 periods: [
                   {
                     billing_cycle_id: 'test-value',
@@ -87,6 +88,7 @@ describe('BillingPeriodsClient (wire)', () => {
         {
           workspaceId: 'test-value',
           businessName: 'test-value',
+          metadata: { key: 'test-value' },
           periods: [
             {
               billingCycleId: 'test-value',
@@ -150,6 +152,7 @@ describe('BillingPeriodsClient (wire)', () => {
           JSON.stringify({
             workspace_id: 'test-value',
             business_name: 'test-value',
+            metadata: { key: 'test-value' },
             periods: [
               {
                 billing_cycle_id: 'test-value',
@@ -193,6 +196,7 @@ describe('BillingPeriodsClient (wire)', () => {
     expect(result).toEqual({
       workspaceId: 'test-value',
       businessName: 'test-value',
+      metadata: { key: 'test-value' },
       periods: [
         {
           billingCycleId: 'test-value',

@@ -26,6 +26,7 @@ import { UserClient } from './api/resources/user/client/Client';
 import { StudioClient } from './api/resources/studio/client/Client';
 import { PronunciationDictionariesClient } from './api/resources/pronunciationDictionaries/client/Client';
 import { AudioNativeClient } from './api/resources/audioNative/client/Client';
+import { LipsyncClient } from './api/resources/lipsync/client/Client';
 import { SpeechToTextClient } from './api/resources/speechToText/client/Client';
 import { ModelsClient } from './api/resources/models/client/Client';
 import { ContentProvenanceClient } from './api/resources/contentProvenance/client/Client';
@@ -89,6 +90,8 @@ export class ElevenLabsClient {
   protected _pronunciationDictionaries: PronunciationDictionariesClient | undefined;
 
   protected _audioNative: AudioNativeClient | undefined;
+
+  protected _lipsync: LipsyncClient | undefined;
 
   protected _speechToText: SpeechToTextClient | undefined;
 
@@ -204,6 +207,10 @@ export class ElevenLabsClient {
     return (this._audioNative ??= new AudioNativeClient(this._options));
   }
 
+  public get lipsync(): LipsyncClient {
+    return (this._lipsync ??= new LipsyncClient(this._options));
+  }
+
   public get speechToText(): SpeechToTextClient {
     return (this._speechToText ??= new SpeechToTextClient(this._options));
   }
@@ -303,8 +310,8 @@ export class ElevenLabsClient {
     const identityHeaders = {
       'X-Fern-Language': 'JavaScript',
       'X-Fern-SDK-Name': '@elevenlabs/elevenlabs-js',
-      'X-Fern-SDK-Version': '3.0.903',
-      'User-Agent': '@elevenlabs/elevenlabs-js/3.0.903',
+      'X-Fern-SDK-Version': '3.0.907',
+      'User-Agent': '@elevenlabs/elevenlabs-js/3.0.907',
       'X-Fern-Runtime': RUNTIME.type,
       ...(RUNTIME.version !== undefined ? { 'X-Fern-Runtime-Version': RUNTIME.version } : {}),
     };
@@ -314,6 +321,10 @@ export class ElevenLabsClient {
       {
         baseUrl: this._options.baseUrl ?? this._options.environment,
         headers: { ...identityHeaders, ...this._options.headers },
+        authHeaders: {
+          'xi-api-key':
+            (await Supplier.get(this._options.apiKey)) ?? process.env?.['ELEVENLABS_API_KEY'],
+        },
         timeoutInSeconds: this._options.timeoutInSeconds,
         maxRetries: this._options.maxRetries,
         fetch: this._options.fetch,

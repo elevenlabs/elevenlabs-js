@@ -5,6 +5,7 @@ import {
   systemToolConfigOutputResponse,
 } from '../../api/types/SystemToolConfigOutput';
 import type { DynamicVariableAssignment } from './DynamicVariableAssignment';
+import type { LargeResultHandling } from './LargeResultHandling';
 import type { PreToolSpeechMode } from './PreToolSpeechMode';
 import type { SystemToolConfigOutputParams } from './SystemToolConfigOutputParams';
 import type { SystemToolConfigOutputType } from './SystemToolConfigOutputType';
@@ -35,6 +36,7 @@ export declare namespace SystemToolConfigOutput {
     tool_call_sound?: ToolCallSoundType.Raw | null;
     tool_call_sound_behavior?: ToolCallSoundBehavior.Raw | null;
     tool_error_handling_mode?: ToolErrorHandlingMode.Raw | null;
+    large_result_handling?: LargeResultHandling.Raw | null;
     params: SystemToolConfigOutputParams.Raw;
   }
 }

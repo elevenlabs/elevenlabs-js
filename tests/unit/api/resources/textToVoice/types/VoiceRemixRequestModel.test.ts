@@ -24,6 +24,7 @@ describe('VoiceRemixRequestModel', () => {
       remixingSessionId: 'test-value',
       remixingSessionIterationId: 'test-value',
       promptStrength: 0,
+      modelId: 'eleven_ttv_v3',
     } as never;
     const wire = voiceRemixRequestModelRequest.jsonOrThrow(value);
     const roundTripped = voiceRemixRequestModelResponse.parseOrThrow(wire);
@@ -40,6 +41,7 @@ describe('VoiceRemixRequestModel', () => {
       remixingSessionId: 'test-value',
       remixingSessionIterationId: 'test-value',
       promptStrength: 0,
+      modelId: 'eleven_ttv_v3',
     } as never;
     const wire = voiceRemixRequestModelRequest.jsonOrThrow(value);
     const roundTripped = voiceRemixRequestModelResponse.parseOrThrow(wire);
@@ -56,6 +58,7 @@ describe('VoiceRemixRequestModel', () => {
       remixingSessionId: 'test-value',
       remixingSessionIterationId: 'test-value',
       promptStrength: 0,
+      modelId: 'eleven_ttv_v3',
     } as never;
     const wire = voiceRemixRequestModelRequest.jsonOrThrow(value);
     const roundTripped = voiceRemixRequestModelResponse.parseOrThrow(wire);
@@ -72,6 +75,7 @@ describe('VoiceRemixRequestModel', () => {
       remixingSessionId: 'test-value',
       remixingSessionIterationId: 'test-value',
       promptStrength: 0,
+      modelId: 'eleven_ttv_v3',
     } as never;
     const wire = voiceRemixRequestModelRequest.jsonOrThrow(value);
     const roundTripped = voiceRemixRequestModelResponse.parseOrThrow(wire);
@@ -88,6 +92,7 @@ describe('VoiceRemixRequestModel', () => {
       remixingSessionId: 'test-value',
       remixingSessionIterationId: 'test-value',
       promptStrength: 0,
+      modelId: 'eleven_ttv_v3',
     } as never;
     const wire = voiceRemixRequestModelRequest.jsonOrThrow(value);
     const roundTripped = voiceRemixRequestModelResponse.parseOrThrow(wire);
@@ -104,6 +109,7 @@ describe('VoiceRemixRequestModel', () => {
       remixingSessionId: 'test-value',
       remixingSessionIterationId: 'test-value',
       promptStrength: 0,
+      modelId: 'eleven_ttv_v3',
     } as never;
     const wire = voiceRemixRequestModelRequest.jsonOrThrow(value);
     const roundTripped = voiceRemixRequestModelResponse.parseOrThrow(wire);
@@ -120,6 +126,7 @@ describe('VoiceRemixRequestModel', () => {
       remixingSessionId: 'test-value',
       remixingSessionIterationId: 'test-value',
       promptStrength: 0,
+      modelId: 'eleven_ttv_v3',
     } as never;
     const wire = voiceRemixRequestModelRequest.jsonOrThrow(value);
     const roundTripped = voiceRemixRequestModelResponse.parseOrThrow(wire);
@@ -136,6 +143,7 @@ describe('VoiceRemixRequestModel', () => {
       streamPreviews: true,
       remixingSessionIterationId: 'test-value',
       promptStrength: 0,
+      modelId: 'eleven_ttv_v3',
     } as never;
     const wire = voiceRemixRequestModelRequest.jsonOrThrow(value);
     const roundTripped = voiceRemixRequestModelResponse.parseOrThrow(wire);
@@ -152,6 +160,7 @@ describe('VoiceRemixRequestModel', () => {
       streamPreviews: true,
       remixingSessionId: 'test-value',
       promptStrength: 0,
+      modelId: 'eleven_ttv_v3',
     } as never;
     const wire = voiceRemixRequestModelRequest.jsonOrThrow(value);
     const roundTripped = voiceRemixRequestModelResponse.parseOrThrow(wire);
@@ -168,6 +177,24 @@ describe('VoiceRemixRequestModel', () => {
       streamPreviews: true,
       remixingSessionId: 'test-value',
       remixingSessionIterationId: 'test-value',
+      modelId: 'eleven_ttv_v3',
+    } as never;
+    const wire = voiceRemixRequestModelRequest.jsonOrThrow(value);
+    const roundTripped = voiceRemixRequestModelResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit modelId', () => {
+    const value = {
+      voiceDescription: 'test-value',
+      text: 'test-value',
+      autoGenerateText: true,
+      loudness: -1,
+      seed: 0,
+      guidanceScale: 0,
+      streamPreviews: true,
+      remixingSessionId: 'test-value',
+      remixingSessionIterationId: 'test-value',
+      promptStrength: 0,
     } as never;
     const wire = voiceRemixRequestModelRequest.jsonOrThrow(value);
     const roundTripped = voiceRemixRequestModelResponse.parseOrThrow(wire);
@@ -185,6 +212,7 @@ describe('VoiceRemixRequestModel', () => {
       remixingSessionId: 'test-value',
       remixingSessionIterationId: 'test-value',
       promptStrength: 0,
+      modelId: 'eleven_ttv_v3',
     } as unknown;
     expect(() => voiceRemixRequestModelRequest.jsonOrThrow(value)).toThrow();
   });

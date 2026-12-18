@@ -32,6 +32,8 @@ export declare namespace SpeechToTextSocket {
     languageCode?: string;
     secondaryLanguages?: string[];
     commitStrategy?: SpeechToTextRealtimeCommitStrategy;
+    endOfTurnThreshold?: number;
+    eagerEndOfTurnThreshold?: number;
     vadThreshold?: number;
     vadSilenceThresholdSecs?: number;
     minSpeechDurationMs?: number;

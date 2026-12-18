@@ -20,7 +20,7 @@ export interface GetTicketResponse {
   description?: string;
   status: TicketStatus;
   priority?: TicketPriority;
-  requester: TicketRequesterResponse;
+  requester?: TicketRequesterResponse;
   tagIds: string[];
   assignee?: GetTicketResponseAssignee;
   secondaryAssignee?: GetTicketResponseSecondaryAssignee;
@@ -42,7 +42,7 @@ export const getTicketResponse: core.serialization.Schema<any, GetTicketResponse
     description: core.serialization.string().optional(),
     status: core.serialization.lazy(() => ticketStatus),
     priority: core.serialization.lazy(() => ticketPriority).optional(),
-    requester: core.serialization.lazy(() => ticketRequesterResponse),
+    requester: core.serialization.lazy(() => ticketRequesterResponse).optional(),
     tagIds: core.serialization.property(
       'tag_ids',
       core.serialization.list(core.serialization.string()),

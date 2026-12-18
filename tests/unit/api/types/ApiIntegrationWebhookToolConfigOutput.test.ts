@@ -33,6 +33,11 @@ describe('ApiIntegrationWebhookToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       toolVersion: 'test-value',
@@ -70,6 +75,11 @@ describe('ApiIntegrationWebhookToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       toolVersion: 'test-value',

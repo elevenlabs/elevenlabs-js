@@ -13,13 +13,19 @@ import {
 // own fields. Invalid cases assert the request schema rejects a wrong-typed required property.
 describe('VoicemailDetectionToolConfig', () => {
   it('round-trips fully populated', () => {
-    const value = { voicemailMessage: 'test-value' } as never;
+    const value = { voicemailMessage: 'test-value', followUpToolId: 'test-value' } as never;
     const wire = voicemailDetectionToolConfigRequest.jsonOrThrow(value);
     const roundTripped = voicemailDetectionToolConfigResponse.parseOrThrow(wire);
     expect(roundTripped).toEqual(value);
   });
   it('round-trips omit voicemailMessage', () => {
-    const value = {} as never;
+    const value = { followUpToolId: 'test-value' } as never;
+    const wire = voicemailDetectionToolConfigRequest.jsonOrThrow(value);
+    const roundTripped = voicemailDetectionToolConfigResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit followUpToolId', () => {
+    const value = { voicemailMessage: 'test-value' } as never;
     const wire = voicemailDetectionToolConfigRequest.jsonOrThrow(value);
     const roundTripped = voicemailDetectionToolConfigResponse.parseOrThrow(wire);
     expect(roundTripped).toEqual(value);

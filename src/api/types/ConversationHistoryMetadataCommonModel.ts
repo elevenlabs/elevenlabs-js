@@ -21,6 +21,10 @@ import {
   conversationHistoryBatchCallModel,
 } from './ConversationHistoryBatchCallModel';
 import {
+  BatchCallingCampaignInformation,
+  batchCallingCampaignInformation,
+} from './BatchCallingCampaignInformation';
+import {
   ConversationHistoryErrorCommonModel,
   conversationHistoryErrorCommonModel,
 } from './ConversationHistoryErrorCommonModel';
@@ -60,6 +64,7 @@ export interface ConversationHistoryMetadataCommonModel {
   charging?: ConversationChargingCommonModel;
   phoneCall?: ConversationHistoryMetadataCommonModelPhoneCall;
   batchCall?: ConversationHistoryBatchCallModel;
+  campaign?: BatchCallingCampaignInformation;
   terminationReason?: string;
   error?: ConversationHistoryErrorCommonModel;
   warnings?: string[];
@@ -124,6 +129,7 @@ export const conversationHistoryMetadataCommonModel: core.serialization.Schema<
     'batch_call',
     core.serialization.lazy(() => conversationHistoryBatchCallModel).optional(),
   ),
+  campaign: core.serialization.lazy(() => batchCallingCampaignInformation).optional(),
   terminationReason: core.serialization.property(
     'termination_reason',
     core.serialization.string().optional(),

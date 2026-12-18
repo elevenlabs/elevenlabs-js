@@ -13,5 +13,6 @@ export const VoicemailDetectionToolConfig: core.serialization.Schema<
 export declare namespace VoicemailDetectionToolConfig {
   export interface Raw {
     voicemail_message?: string | null;
+    follow_up_tool_id?: string | null;
   }
 }

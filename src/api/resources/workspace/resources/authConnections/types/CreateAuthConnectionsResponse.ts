@@ -8,6 +8,10 @@ import {
   refreshTokenAuthResponse,
 } from '../../../../../types/RefreshTokenAuthResponse';
 import {
+  OAuth2PasswordGrantResponse as _OAuth2PasswordGrantResponse,
+  oAuth2PasswordGrantResponse,
+} from '../../../../../types/OAuth2PasswordGrantResponse';
+import {
   BasicAuthResponse as _BasicAuthResponse,
   basicAuthResponse,
 } from '../../../../../types/BasicAuthResponse';
@@ -58,6 +62,7 @@ import {
 export type CreateAuthConnectionsResponse =
   | CreateAuthConnectionsResponse.Oauth2ClientCredentials
   | CreateAuthConnectionsResponse.RefreshTokenAuth
+  | CreateAuthConnectionsResponse.Oauth2PasswordGrant
   | CreateAuthConnectionsResponse.BasicAuth
   | CreateAuthConnectionsResponse.BearerAuth
   | CreateAuthConnectionsResponse.Oauth2Jwt
@@ -76,6 +81,9 @@ export namespace CreateAuthConnectionsResponse {
   }
   export interface RefreshTokenAuth extends _RefreshTokenAuthResponse {
     authType: 'refresh_token_auth';
+  }
+  export interface Oauth2PasswordGrant extends _OAuth2PasswordGrantResponse {
+    authType: 'oauth2_password_grant';
   }
   export interface BasicAuth extends _BasicAuthResponse {
     authType: 'basic_auth';
@@ -121,6 +129,9 @@ export const createAuthConnectionsResponse: core.serialization.Schema<
   ),
   refresh_token_auth: core.serialization.lazyObject(
     () => refreshTokenAuthResponse as unknown as core.serialization.ObjectSchema<any, any>,
+  ),
+  oauth2_password_grant: core.serialization.lazyObject(
+    () => oAuth2PasswordGrantResponse as unknown as core.serialization.ObjectSchema<any, any>,
   ),
   basic_auth: core.serialization.lazyObject(
     () => basicAuthResponse as unknown as core.serialization.ObjectSchema<any, any>,

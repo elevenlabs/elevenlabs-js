@@ -43,7 +43,7 @@ export interface UpdateSimulationTestRequest {
   simulationEnvironment?: string;
   /** Simulation/preview-side config: tools are identified by IDs, resolved to names at runtime. */
   toolMockConfig?: SimulationToolMockBehaviorConfig;
-  /** Test-specific response mocks, keyed by tool ID. Applied ahead of the tool's shared mocks and only within this test. Only take effect for tools that are mocked (see tool_mock_config). */
+  /** Test-specific response mocks, keyed by tool ID. Applied ahead of the tool's shared mocks and only within this test. Only take effect for tools that are mocked (see tool_mock_config). For the escalate tool ('__system_escalate'), a mock's is_error picks the outcome (false: the conversation is handed over and ends, true: the escalation fails and the rule's on_failure applies), its mock_result is ignored, and an escalation no mock matches fails. Mocking escalate requires conversation_initiation_source. */
   toolMockOverrides?: Record<string, ToolResponseMockConfigInput[]>;
   /** LLM model to use for evaluating simulation results. */
   evaluationModel?: Llm;

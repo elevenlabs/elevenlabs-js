@@ -16,6 +16,7 @@ import { ToolInterruptionMode, toolInterruptionMode } from './ToolInterruptionMo
 import { ToolCallSoundType, toolCallSoundType } from './ToolCallSoundType';
 import { ToolCallSoundBehavior, toolCallSoundBehavior } from './ToolCallSoundBehavior';
 import { ToolExecutionMode, toolExecutionMode } from './ToolExecutionMode';
+import { LargeResultHandling, largeResultHandling } from './LargeResultHandling';
 import {
   McpToolConfigOverrideOutput,
   mcpToolConfigOverrideOutput,
@@ -59,6 +60,8 @@ export interface McpServerConfigOutput {
   /** Determines how the tool call sound should be played. */
   toolCallSoundBehavior?: ToolCallSoundBehavior;
   executionMode?: ToolExecutionMode;
+  /** How the agent receives a result too large to keep in the conversation. With enabled true, the agent sees a preview and reads the parts it needs; with enabled false, it always gets the whole result. A new server that leaves this out gets enabled true. Applies to every tool from this MCP server unless overridden per tool. */
+  largeResultHandling?: LargeResultHandling;
   /** The maximum time in seconds to wait for each MCP tool call to complete. Must be between 5 and 300 seconds (inclusive). */
   responseTimeoutSecs?: number;
   /** List of per-tool configuration overrides that override the server-level defaults for specific tools */
@@ -137,6 +140,10 @@ export const mcpServerConfigOutput: core.serialization.Schema<any, McpServerConf
     executionMode: core.serialization.property(
       'execution_mode',
       core.serialization.lazy(() => toolExecutionMode).optional(),
+    ),
+    largeResultHandling: core.serialization.property(
+      'large_result_handling',
+      core.serialization.lazy(() => largeResultHandling).optional(),
     ),
     responseTimeoutSecs: core.serialization.property(
       'response_timeout_secs',

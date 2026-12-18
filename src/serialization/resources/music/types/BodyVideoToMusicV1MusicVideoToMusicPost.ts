@@ -23,6 +23,8 @@ export declare namespace BodyVideoToMusicV1MusicVideoToMusicPost {
     add_sfx?: boolean | null;
     separate_tracks?: boolean | null;
     use_audio_as_reference?: boolean | null;
+    finetune_id?: string | null;
+    finetune_strength?: number | null;
     sign_with_c2pa?: boolean | null;
   }
 }

@@ -33,6 +33,11 @@ describe('ClientToolConfigInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       parameters: {
         propertyKind: 'array',
         description: 'test-value',
@@ -91,6 +96,11 @@ describe('ClientToolConfigInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       parameters: {
         propertyKind: 'array',
         description: 'test-value',
@@ -149,6 +159,11 @@ describe('ClientToolConfigInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       parameters: {
         propertyKind: 'array',
         description: 'test-value',
@@ -207,6 +222,11 @@ describe('ClientToolConfigInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       parameters: {
         propertyKind: 'array',
         description: 'test-value',
@@ -265,6 +285,11 @@ describe('ClientToolConfigInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       parameters: {
         propertyKind: 'array',
         description: 'test-value',
@@ -323,6 +348,11 @@ describe('ClientToolConfigInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       parameters: {
         propertyKind: 'array',
         description: 'test-value',
@@ -373,6 +403,11 @@ describe('ClientToolConfigInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       parameters: {
         propertyKind: 'array',
         description: 'test-value',
@@ -431,6 +466,11 @@ describe('ClientToolConfigInput', () => {
       ],
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       parameters: {
         propertyKind: 'array',
         description: 'test-value',
@@ -489,6 +529,11 @@ describe('ClientToolConfigInput', () => {
       ],
       toolCallSound: 'typing',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       parameters: {
         propertyKind: 'array',
         description: 'test-value',
@@ -547,6 +592,70 @@ describe('ClientToolConfigInput', () => {
       ],
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
+      parameters: {
+        propertyKind: 'array',
+        description: 'test-value',
+        dynamicVariable: 'test-value',
+        constantValue: { key: {} },
+        isOmitted: true,
+        type: 'object',
+        required: ['test-value'],
+        properties: {
+          key: {
+            type: 'boolean',
+            description: 'test-value',
+            enum: ['test-value'],
+            isSystemProvided: true,
+            dynamicVariable: 'test-value',
+            allowedValuesDynamicVariable: 'test-value',
+            isOmitted: true,
+          },
+        },
+        requiredConstraints: {},
+        additionalProperties: {
+          type: 'boolean',
+          description: 'test-value',
+          enum: ['test-value'],
+          isSystemProvided: true,
+          dynamicVariable: 'test-value',
+          allowedValuesDynamicVariable: 'test-value',
+          isOmitted: true,
+        },
+      },
+      expectsResponse: true,
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+    } as never;
+    const wire = clientToolConfigInputRequest.jsonOrThrow(value);
+    const roundTripped = clientToolConfigInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit largeResultHandling', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: -1,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
       parameters: {
         propertyKind: 'array',
         description: 'test-value',
@@ -606,6 +715,11 @@ describe('ClientToolConfigInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       expectsResponse: true,
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
@@ -635,6 +749,11 @@ describe('ClientToolConfigInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       parameters: {
         propertyKind: 'array',
         description: 'test-value',
@@ -693,6 +812,11 @@ describe('ClientToolConfigInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       parameters: {
         propertyKind: 'array',
         description: 'test-value',
@@ -751,6 +875,11 @@ describe('ClientToolConfigInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       parameters: {
         propertyKind: 'array',
         description: 'test-value',
@@ -809,6 +938,11 @@ describe('ClientToolConfigInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       parameters: {
         propertyKind: 'array',
         description: 'test-value',

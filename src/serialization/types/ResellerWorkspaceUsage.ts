@@ -19,6 +19,7 @@ export declare namespace ResellerWorkspaceUsage {
     llm_tokens: ResellerLlmTokenUsage.Raw[];
     workspace_id: string;
     business_name: string;
+    metadata?: Record<string, string> | null;
     phone_numbers: string[];
     receptionists: ResellerReceptionistUsage.Raw[];
   }

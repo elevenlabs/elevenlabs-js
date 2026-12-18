@@ -18,7 +18,7 @@ export const CreateTicketRequest: core.serialization.Schema<
 
 export declare namespace CreateTicketRequest {
   export interface Raw {
-    requester: CreateTicketRequestRequester.Raw;
+    requester: CreateTicketRequestRequester.Raw | null;
     author: CreateTicketRequestAuthor.Raw;
     subject: string;
     description?: string | null;

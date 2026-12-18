@@ -17,10 +17,14 @@ import {
 import { Supplier, resolveHeaders } from '../../../../../../../../http/utils/supplier';
 import { ElevenLabsEnvironment } from '../../../../../../../../http/environment';
 import {
+  ConvertChapterResponseModel,
+  convertChapterResponseModel,
+} from '../../../../../../../types/ConvertChapterResponseModel';
+import { HttpValidationError } from '../../../../../../../types/HttpValidationError';
+import {
   GetChaptersResponse,
   getChaptersResponse,
 } from '../../../../../../../types/GetChaptersResponse';
-import { HttpValidationError } from '../../../../../../../types/HttpValidationError';
 import {
   BodyCreateChapterV1StudioProjectsProjectIdChaptersPost,
   bodyCreateChapterV1StudioProjectsProjectIdChaptersPostRequest,
@@ -45,10 +49,6 @@ import {
   DeleteChapterResponseModel,
   deleteChapterResponseModel,
 } from '../../../../../../../types/DeleteChapterResponseModel';
-import {
-  ConvertChapterResponseModel,
-  convertChapterResponseModel,
-} from '../../../../../../../types/ConvertChapterResponseModel';
 import { SnapshotsClient } from '../resources/snapshots/client/Client';
 
 export declare namespace ChaptersClient {
@@ -72,6 +72,8 @@ export class ChaptersClient extends BaseService {
     return (this._snapshots ??= new SnapshotsClient(this._options));
   }
 
+  protected convertConfig?: Partial<BaseClientOptions>;
+
   protected listConfig?: Partial<BaseClientOptions>;
 
   protected createConfig?: Partial<BaseClientOptions>;
@@ -82,7 +84,15 @@ export class ChaptersClient extends BaseService {
 
   protected deleteConfig?: Partial<BaseClientOptions>;
 
-  protected convertConfig?: Partial<BaseClientOptions>;
+  /**
+   * Sets method-level configuration for convert.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setConvertConfig(config: Partial<BaseClientOptions>): this {
+    this.convertConfig = config;
+    return this;
+  }
 
   /**
    * Sets method-level configuration for list.
@@ -135,13 +145,62 @@ export class ChaptersClient extends BaseService {
   }
 
   /**
-   * Sets method-level configuration for convert.
-   * @param config - Partial configuration to override service-level defaults
-   * @returns This service instance for method chaining
+   * Starts conversion of a specific chapter.
+   * @param {string} projectId - The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
+   * @param {string} chapterId - The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
+   * @param {ChaptersClient.RequestOptions} [requestOptions] - Request-specific configuration.
+   * @returns {HttpResponsePromise<ElevenLabs.ConvertChapterResponseModel>} - Successful Response
+   *
+   * @throws {@link ElevenLabs.UnprocessableEntityError}
+   * @throws {@link errors.ElevenLabsError}
+   * @throws {@link errors.ElevenLabsTimeoutError}
+   *
+   * @example
+   *     await client.studio.projects.chapters.convert("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4TlvDq8ikWAM")
    */
-  protected setConvertConfig(config: Partial<BaseClientOptions>): this {
-    this.convertConfig = config;
-    return this;
+  convert(
+    projectId: string,
+    chapterId: string,
+    requestOptions?: ChaptersClient.RequestOptions,
+  ): HttpResponsePromise<ElevenLabs.ConvertChapterResponseModel> {
+    return HttpResponsePromise.fromPromise(this.__convert(projectId, chapterId, requestOptions));
+  }
+  private async __convert(
+    projectId: string,
+    chapterId: string,
+    requestOptions?: ChaptersClient.RequestOptions,
+  ): Promise<WithRawResponse<ElevenLabs.ConvertChapterResponseModel>> {
+    const resolvedConfig = this.getResolvedConfig(this.convertConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders({
+      'xi-api-key': resolvedConfig.apiKey ?? process.env?.['ELEVENLABS_API_KEY'],
+      ...resolvedConfig.headers,
+    });
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/v1/studio/projects/{project_id}/chapters/{chapter_id}/convert')
+      .setRequestSchema(core.serialization.unknown())
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: convertChapterResponseModel,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([422])
+      .addPathParam({
+        key: 'project_id',
+        value: projectId,
+      })
+      .addPathParam({
+        key: 'chapter_id',
+        value: chapterId,
+      })
+      .build();
+    return this.client.callWithRawResponse<ElevenLabs.ConvertChapterResponseModel>(_request);
   }
 
   /**
@@ -442,64 +501,5 @@ export class ChaptersClient extends BaseService {
       })
       .build();
     return this.client.callWithRawResponse<ElevenLabs.DeleteChapterResponseModel>(_request);
-  }
-
-  /**
-   * Starts conversion of a specific chapter.
-   * @param {string} projectId - The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
-   * @param {string} chapterId - The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
-   * @param {ChaptersClient.RequestOptions} [requestOptions] - Request-specific configuration.
-   * @returns {HttpResponsePromise<ElevenLabs.ConvertChapterResponseModel>} - Successful Response
-   *
-   * @throws {@link ElevenLabs.UnprocessableEntityError}
-   * @throws {@link errors.ElevenLabsError}
-   * @throws {@link errors.ElevenLabsTimeoutError}
-   *
-   * @example
-   *     await client.studio.projects.chapters.convert("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4TlvDq8ikWAM")
-   */
-  convert(
-    projectId: string,
-    chapterId: string,
-    requestOptions?: ChaptersClient.RequestOptions,
-  ): HttpResponsePromise<ElevenLabs.ConvertChapterResponseModel> {
-    return HttpResponsePromise.fromPromise(this.__convert(projectId, chapterId, requestOptions));
-  }
-  private async __convert(
-    projectId: string,
-    chapterId: string,
-    requestOptions?: ChaptersClient.RequestOptions,
-  ): Promise<WithRawResponse<ElevenLabs.ConvertChapterResponseModel>> {
-    const resolvedConfig = this.getResolvedConfig(this.convertConfig, requestOptions);
-    const resolvedBaseUrl = await Supplier.get(
-      resolvedConfig.baseUrl ?? resolvedConfig.environment,
-    );
-    const resolvedHeaders = await resolveHeaders({
-      'xi-api-key': resolvedConfig.apiKey ?? process.env?.['ELEVENLABS_API_KEY'],
-      ...resolvedConfig.headers,
-    });
-    const _request = new RequestBuilder()
-      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
-      .setBaseUrl(resolvedBaseUrl)
-      .setMethod('POST')
-      .setPath('/v1/studio/projects/{project_id}/chapters/{chapter_id}/convert')
-      .setRequestSchema(core.serialization.unknown())
-      .setRequestContentType(ContentType.Json)
-      .addResponse({
-        schema: convertChapterResponseModel,
-        contentType: ContentType.Json,
-        status: 200,
-      })
-      .setDeclaredErrorStatuses([422])
-      .addPathParam({
-        key: 'project_id',
-        value: projectId,
-      })
-      .addPathParam({
-        key: 'chapter_id',
-        value: chapterId,
-      })
-      .build();
-    return this.client.callWithRawResponse<ElevenLabs.ConvertChapterResponseModel>(_request);
   }
 }

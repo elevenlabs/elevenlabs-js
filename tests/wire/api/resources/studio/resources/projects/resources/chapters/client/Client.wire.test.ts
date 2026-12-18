@@ -20,6 +20,56 @@ describe('ChaptersClient (wire)', () => {
     vi.unstubAllGlobals();
   });
 
+  it('convert sends the real wire request and decodes the response', async () => {
+    const capturedRequests: { url: string; init: RequestInit }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init: RequestInit) => {
+        capturedRequests.push({ url, init });
+        return new Response(JSON.stringify({ status: 'test-value' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }),
+    );
+
+    const service = new ChaptersClient({ baseUrl } as BaseClientOptions);
+    const result = await service.convert('test-value', 'test-value');
+
+    expect(capturedRequests).toHaveLength(1);
+    const { url, init } = capturedRequests[0];
+    const parsedUrl = new URL(url);
+
+    expect(init.method).toBe('POST');
+    expect(parsedUrl.pathname).toContain('test-value');
+    expect(parsedUrl.pathname).toContain('test-value');
+    expect(result).toEqual({ status: 'test-value' });
+  });
+
+  it('convert decodes a 422 response as UnprocessableEntityError', async () => {
+    const errorWireBody = {
+      detail: [{ loc: ['test-value'], msg: 'test-value', type: 'test-value' }],
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        return new Response(JSON.stringify(errorWireBody), {
+          status: 422,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }),
+    );
+
+    const service = new ChaptersClient({ baseUrl } as BaseClientOptions);
+
+    await expect(service.convert('test-value', 'test-value')).rejects.toBeInstanceOf(
+      UnprocessableEntityError,
+    );
+    await expect(service.convert('test-value', 'test-value')).rejects.toMatchObject({
+      body: { detail: [{ loc: ['test-value'], msg: 'test-value', type: 'test-value' }] },
+    });
+  });
+
   it('list sends the real wire request and decodes the response', async () => {
     const capturedRequests: { url: string; init: RequestInit }[] = [];
     vi.stubGlobal(
@@ -591,56 +641,6 @@ describe('ChaptersClient (wire)', () => {
       UnprocessableEntityError,
     );
     await expect(service.delete('test-value', 'test-value')).rejects.toMatchObject({
-      body: { detail: [{ loc: ['test-value'], msg: 'test-value', type: 'test-value' }] },
-    });
-  });
-
-  it('convert sends the real wire request and decodes the response', async () => {
-    const capturedRequests: { url: string; init: RequestInit }[] = [];
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string, init: RequestInit) => {
-        capturedRequests.push({ url, init });
-        return new Response(JSON.stringify({ status: 'test-value' }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        });
-      }),
-    );
-
-    const service = new ChaptersClient({ baseUrl } as BaseClientOptions);
-    const result = await service.convert('test-value', 'test-value');
-
-    expect(capturedRequests).toHaveLength(1);
-    const { url, init } = capturedRequests[0];
-    const parsedUrl = new URL(url);
-
-    expect(init.method).toBe('POST');
-    expect(parsedUrl.pathname).toContain('test-value');
-    expect(parsedUrl.pathname).toContain('test-value');
-    expect(result).toEqual({ status: 'test-value' });
-  });
-
-  it('convert decodes a 422 response as UnprocessableEntityError', async () => {
-    const errorWireBody = {
-      detail: [{ loc: ['test-value'], msg: 'test-value', type: 'test-value' }],
-    };
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => {
-        return new Response(JSON.stringify(errorWireBody), {
-          status: 422,
-          headers: { 'Content-Type': 'application/json' },
-        });
-      }),
-    );
-
-    const service = new ChaptersClient({ baseUrl } as BaseClientOptions);
-
-    await expect(service.convert('test-value', 'test-value')).rejects.toBeInstanceOf(
-      UnprocessableEntityError,
-    );
-    await expect(service.convert('test-value', 'test-value')).rejects.toMatchObject({
       body: { detail: [{ loc: ['test-value'], msg: 'test-value', type: 'test-value' }] },
     });
   });

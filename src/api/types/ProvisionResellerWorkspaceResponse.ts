@@ -8,6 +8,8 @@ import { TeamInviteResult, teamInviteResult } from './TeamInviteResult';
 export interface ProvisionResellerWorkspaceResponse {
   workspaceId: string;
   businessName: string;
+  /** Your own key-value pairs for the workspace. */
+  metadata?: Record<string, string>;
   billingTier?: string;
   receptionistCount: number;
   callsLast30Days: number;
@@ -24,8 +26,6 @@ export interface ProvisionResellerWorkspaceResponse {
   ownerEmail?: string;
   /** When onboarding finished. Until then the onboarding wizard may replace or remove the workspace's business data. */
   onboardingCompletedAtUnix?: number;
-  /** Your own key-value pairs for the workspace. */
-  metadata?: Record<string, string>;
   memberResults?: TeamInviteResult[];
 }
 /**
@@ -38,6 +38,9 @@ export const provisionResellerWorkspaceResponse: core.serialization.Schema<
 > = core.serialization.object({
   workspaceId: core.serialization.property('workspace_id', core.serialization.string()),
   businessName: core.serialization.property('business_name', core.serialization.string()),
+  metadata: core.serialization
+    .record(core.serialization.string(), core.serialization.string())
+    .optional(),
   billingTier: core.serialization.property('billing_tier', core.serialization.string().optional()),
   receptionistCount: core.serialization.property('receptionist_count', core.serialization.number()),
   callsLast30Days: core.serialization.property('calls_last_30_days', core.serialization.number()),
@@ -57,9 +60,6 @@ export const provisionResellerWorkspaceResponse: core.serialization.Schema<
     'onboarding_completed_at_unix',
     core.serialization.number().optional(),
   ),
-  metadata: core.serialization
-    .record(core.serialization.string(), core.serialization.string())
-    .optional(),
   memberResults: core.serialization.property(
     'member_results',
     core.serialization.list(core.serialization.lazy(() => teamInviteResult)).optional(),

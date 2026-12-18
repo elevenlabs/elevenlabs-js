@@ -8,5 +8,5 @@ export const CampaignConversationType: core.serialization.Schema<
 > = campaignConversationType;
 
 export declare namespace CampaignConversationType {
-  export type Raw = 'initial' | 'retry' | 'callback' | 'redirect';
+  export type Raw = 'initial' | 'retry' | 'callback' | 'redirect' | 'inbound';
 }

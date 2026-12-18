@@ -33,6 +33,11 @@ describe('WebhookToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       apiSchema: {
@@ -110,6 +115,11 @@ describe('WebhookToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       apiSchema: {
@@ -187,6 +197,11 @@ describe('WebhookToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       apiSchema: {
@@ -264,6 +279,11 @@ describe('WebhookToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       apiSchema: {
@@ -341,6 +361,11 @@ describe('WebhookToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       apiSchema: {
@@ -418,6 +443,11 @@ describe('WebhookToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       apiSchema: {
@@ -487,6 +517,11 @@ describe('WebhookToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       apiSchema: {
@@ -564,6 +599,11 @@ describe('WebhookToolConfigOutput', () => {
       ],
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       apiSchema: {
@@ -641,6 +681,11 @@ describe('WebhookToolConfigOutput', () => {
       ],
       toolCallSound: 'typing',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       apiSchema: {
@@ -718,6 +763,89 @@ describe('WebhookToolConfigOutput', () => {
       ],
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
+      dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
+      executionMode: 'immediate',
+      apiSchema: {
+        requestHeaders: { key: 'test-value' },
+        url: 'test-value',
+        method: 'GET',
+        pathParamsSchema: {
+          key: {
+            type: 'boolean',
+            description: 'test-value',
+            enum: ['test-value'],
+            isSystemProvided: true,
+            dynamicVariable: 'test-value',
+            allowedValuesDynamicVariable: 'test-value',
+            isOmitted: true,
+          },
+        },
+        queryParamsSchema: {
+          properties: {
+            key: {
+              type: 'boolean',
+              description: 'test-value',
+              enum: ['test-value'],
+              isSystemProvided: true,
+              dynamicVariable: 'test-value',
+              allowedValuesDynamicVariable: 'test-value',
+              isOmitted: true,
+            },
+          },
+          required: ['test-value'],
+        },
+        requestBodySchema: {
+          description: 'test-value',
+          dynamicVariable: 'test-value',
+          constantValue: { key: {} },
+          isOmitted: true,
+          required: ['test-value'],
+        },
+        responseBodySchema: {
+          description: 'test-value',
+          dynamicVariable: 'test-value',
+          constantValue: { key: {} },
+          isOmitted: true,
+          required: ['test-value'],
+        },
+        responseFilter: { filters: ['test-value'] },
+        contentType: 'application/json',
+        authResolvedParams: ['test-value'],
+        authConnection: { authConnectionId: 'test-value' },
+      },
+      followRedirects: true,
+      followRedirectsAllowedDomains: ['test-value'],
+    } as never;
+    const wire = webhookToolConfigOutputRequest.jsonOrThrow(value);
+    const roundTripped = webhookToolConfigOutputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit largeResultHandling', () => {
+    const value = {
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 5,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       apiSchema: {
@@ -796,6 +924,11 @@ describe('WebhookToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       executionMode: 'immediate',
       apiSchema: {
         requestHeaders: { key: 'test-value' },
@@ -873,6 +1006,11 @@ describe('WebhookToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       apiSchema: {
         requestHeaders: { key: 'test-value' },
@@ -950,6 +1088,11 @@ describe('WebhookToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       apiSchema: {
@@ -1027,6 +1170,11 @@ describe('WebhookToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       apiSchema: {
@@ -1104,6 +1252,11 @@ describe('WebhookToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       dynamicVariables: { dynamicVariablePlaceholders: { key: {} } },
       executionMode: 'immediate',
       apiSchema: {

@@ -21,6 +21,8 @@ describe('BodyVideoToMusicV1MusicVideoToMusicPost', () => {
       addSfx: true,
       separateTracks: true,
       useAudioAsReference: true,
+      finetuneId: 'test-value',
+      finetuneStrength: 1,
       signWithC2Pa: true,
     } as never;
     const wire = bodyVideoToMusicV1MusicVideoToMusicPostRequest.jsonOrThrow(value);
@@ -35,6 +37,8 @@ describe('BodyVideoToMusicV1MusicVideoToMusicPost', () => {
       addSfx: true,
       separateTracks: true,
       useAudioAsReference: true,
+      finetuneId: 'test-value',
+      finetuneStrength: 1,
       signWithC2Pa: true,
     } as never;
     const wire = bodyVideoToMusicV1MusicVideoToMusicPostRequest.jsonOrThrow(value);
@@ -49,6 +53,8 @@ describe('BodyVideoToMusicV1MusicVideoToMusicPost', () => {
       addSfx: true,
       separateTracks: true,
       useAudioAsReference: true,
+      finetuneId: 'test-value',
+      finetuneStrength: 1,
       signWithC2Pa: true,
     } as never;
     const wire = bodyVideoToMusicV1MusicVideoToMusicPostRequest.jsonOrThrow(value);
@@ -63,6 +69,8 @@ describe('BodyVideoToMusicV1MusicVideoToMusicPost', () => {
       addSfx: true,
       separateTracks: true,
       useAudioAsReference: true,
+      finetuneId: 'test-value',
+      finetuneStrength: 1,
       signWithC2Pa: true,
     } as never;
     const wire = bodyVideoToMusicV1MusicVideoToMusicPostRequest.jsonOrThrow(value);
@@ -77,6 +85,8 @@ describe('BodyVideoToMusicV1MusicVideoToMusicPost', () => {
       modelId: 'music_v1',
       separateTracks: true,
       useAudioAsReference: true,
+      finetuneId: 'test-value',
+      finetuneStrength: 1,
       signWithC2Pa: true,
     } as never;
     const wire = bodyVideoToMusicV1MusicVideoToMusicPostRequest.jsonOrThrow(value);
@@ -91,6 +101,8 @@ describe('BodyVideoToMusicV1MusicVideoToMusicPost', () => {
       modelId: 'music_v1',
       addSfx: true,
       useAudioAsReference: true,
+      finetuneId: 'test-value',
+      finetuneStrength: 1,
       signWithC2Pa: true,
     } as never;
     const wire = bodyVideoToMusicV1MusicVideoToMusicPostRequest.jsonOrThrow(value);
@@ -105,6 +117,40 @@ describe('BodyVideoToMusicV1MusicVideoToMusicPost', () => {
       modelId: 'music_v1',
       addSfx: true,
       separateTracks: true,
+      finetuneId: 'test-value',
+      finetuneStrength: 1,
+      signWithC2Pa: true,
+    } as never;
+    const wire = bodyVideoToMusicV1MusicVideoToMusicPostRequest.jsonOrThrow(value);
+    const roundTripped = bodyVideoToMusicV1MusicVideoToMusicPostResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit finetuneId', () => {
+    const value = {
+      videos: [new ArrayBuffer(0)],
+      description: 'test-value',
+      tags: ['test-value'],
+      modelId: 'music_v1',
+      addSfx: true,
+      separateTracks: true,
+      useAudioAsReference: true,
+      finetuneStrength: 1,
+      signWithC2Pa: true,
+    } as never;
+    const wire = bodyVideoToMusicV1MusicVideoToMusicPostRequest.jsonOrThrow(value);
+    const roundTripped = bodyVideoToMusicV1MusicVideoToMusicPostResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit finetuneStrength', () => {
+    const value = {
+      videos: [new ArrayBuffer(0)],
+      description: 'test-value',
+      tags: ['test-value'],
+      modelId: 'music_v1',
+      addSfx: true,
+      separateTracks: true,
+      useAudioAsReference: true,
+      finetuneId: 'test-value',
       signWithC2Pa: true,
     } as never;
     const wire = bodyVideoToMusicV1MusicVideoToMusicPostRequest.jsonOrThrow(value);
@@ -120,6 +166,8 @@ describe('BodyVideoToMusicV1MusicVideoToMusicPost', () => {
       addSfx: true,
       separateTracks: true,
       useAudioAsReference: true,
+      finetuneId: 'test-value',
+      finetuneStrength: 1,
     } as never;
     const wire = bodyVideoToMusicV1MusicVideoToMusicPostRequest.jsonOrThrow(value);
     const roundTripped = bodyVideoToMusicV1MusicVideoToMusicPostResponse.parseOrThrow(wire);

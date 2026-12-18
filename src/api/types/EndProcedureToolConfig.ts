@@ -1,11 +1,16 @@
 import * as core from '../../core';
 import {
+  EndProcedureCompletionBehavior,
+  endProcedureCompletionBehavior,
+} from './EndProcedureCompletionBehavior';
+import {
   EndProcedureToolConfigProceduresValue,
   endProcedureToolConfigProceduresValue,
 } from './EndProcedureToolConfigProceduresValue';
 
 export interface EndProcedureToolConfig {
   procedures?: Record<string, EndProcedureToolConfigProceduresValue>;
+  completionBehavior?: EndProcedureCompletionBehavior;
 }
 /**
  * zurg schema for the EndProcedureToolConfig model — one schema for both directions (parse: wire
@@ -19,6 +24,10 @@ export const endProcedureToolConfig: core.serialization.Schema<any, EndProcedure
         core.serialization.lazy(() => endProcedureToolConfigProceduresValue),
       )
       .optional(),
+    completionBehavior: core.serialization.property(
+      'completion_behavior',
+      core.serialization.lazy(() => endProcedureCompletionBehavior).optional(),
+    ),
   });
 export const endProcedureToolConfigResponse = endProcedureToolConfig;
 export const endProcedureToolConfigRequest = endProcedureToolConfig;

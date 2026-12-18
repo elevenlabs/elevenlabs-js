@@ -14,6 +14,10 @@ import {
 } from '../../../../../../../types/ToolCallSoundBehavior';
 import { ToolExecutionMode, toolExecutionMode } from '../../../../../../../types/ToolExecutionMode';
 import {
+  LargeResultHandling,
+  largeResultHandling,
+} from '../../../../../../../types/LargeResultHandling';
+import {
   DynamicVariableAssignment,
   dynamicVariableAssignment,
 } from '../../../../../../../types/DynamicVariableAssignment';
@@ -60,6 +64,10 @@ export const mcpToolConfigOverrideCreateRequestModel = core.serialization.object
   executionMode: core.serialization.property(
     'execution_mode',
     core.serialization.lazy(() => toolExecutionMode).optional(),
+  ),
+  largeResultHandling: core.serialization.property(
+    'large_result_handling',
+    core.serialization.lazy(() => largeResultHandling).optional(),
   ),
   responseTimeoutSecs: core.serialization.property(
     'response_timeout_secs',

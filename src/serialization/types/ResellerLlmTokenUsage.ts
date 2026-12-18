@@ -4,6 +4,7 @@ import {
   resellerLlmTokenUsageRequest,
   resellerLlmTokenUsageResponse,
 } from '../../api/types/ResellerLlmTokenUsage';
+import type { Llm } from './Llm';
 import type { LlmChargeType } from './LlmChargeType';
 
 export const ResellerLlmTokenUsage: core.serialization.Schema<
@@ -14,6 +15,7 @@ export const ResellerLlmTokenUsage: core.serialization.Schema<
 export declare namespace ResellerLlmTokenUsage {
   export interface Raw {
     charge_type: LlmChargeType.Raw;
+    model: Llm.Raw | null;
     quantity: number;
   }
 }

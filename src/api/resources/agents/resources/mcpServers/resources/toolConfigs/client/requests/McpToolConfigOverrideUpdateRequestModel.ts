@@ -19,6 +19,10 @@ import {
   toolExecutionMode,
 } from '../../../../../../../../types/ToolExecutionMode';
 import {
+  LargeResultHandling,
+  largeResultHandling,
+} from '../../../../../../../../types/LargeResultHandling';
+import {
   DynamicVariableAssignment,
   dynamicVariableAssignment,
 } from '../../../../../../../../types/DynamicVariableAssignment';
@@ -48,6 +52,8 @@ export interface McpToolConfigOverrideUpdateRequestModel {
   toolCallSoundBehavior?: ToolCallSoundBehavior;
   /** If set, overrides the server's execution_mode setting for this tool */
   executionMode?: ToolExecutionMode;
+  /** If set, replaces the server's whole large_result_handling setting for this tool. */
+  largeResultHandling?: LargeResultHandling;
   /** If set, overrides the server's response timeout for this MCP tool. */
   responseTimeoutSecs?: number;
   /** Dynamic variable assignments for this MCP tool */

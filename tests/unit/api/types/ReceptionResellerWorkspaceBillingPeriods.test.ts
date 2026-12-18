@@ -16,6 +16,36 @@ describe('ReceptionResellerWorkspaceBillingPeriods', () => {
     const value = {
       workspaceId: 'test-value',
       businessName: 'test-value',
+      metadata: { key: 'test-value' },
+      periods: [
+        {
+          billingCycleId: 'test-value',
+          billingPeriod: 'monthly_period',
+          startUnix: 1,
+          endUnix: 1,
+          closedBy: 'new_subscription',
+          tier: {
+            tierId: 'test-value',
+            tierName: 'test-value',
+            credits: 1,
+            channelPools: [{ channels: ['phone'], includedUnits: 1 }],
+          },
+          counters: {
+            creditsUsed: 1,
+            overageCredits: 1,
+            channelPools: [{ channels: ['phone'], unitsUsed: 1 }],
+          },
+        },
+      ],
+    } as never;
+    const wire = receptionResellerWorkspaceBillingPeriodsRequest.jsonOrThrow(value);
+    const roundTripped = receptionResellerWorkspaceBillingPeriodsResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit metadata', () => {
+    const value = {
+      workspaceId: 'test-value',
+      businessName: 'test-value',
       periods: [
         {
           billingCycleId: 'test-value',
@@ -45,6 +75,7 @@ describe('ReceptionResellerWorkspaceBillingPeriods', () => {
     const value = {
       workspaceId: 42,
       businessName: 'test-value',
+      metadata: { key: 'test-value' },
       periods: [
         {
           billingCycleId: 'test-value',

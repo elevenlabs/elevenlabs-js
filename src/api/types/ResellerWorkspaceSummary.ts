@@ -7,6 +7,8 @@ import {
 export interface ResellerWorkspaceSummary {
   workspaceId: string;
   businessName: string;
+  /** Your own key-value pairs for the workspace. */
+  metadata?: Record<string, string>;
   billingTier?: string;
   receptionistCount: number;
   callsLast30Days: number;
@@ -23,8 +25,6 @@ export interface ResellerWorkspaceSummary {
   ownerEmail?: string;
   /** When onboarding finished. Until then the onboarding wizard may replace or remove the workspace's business data. */
   onboardingCompletedAtUnix?: number;
-  /** Your own key-value pairs for the workspace. */
-  metadata?: Record<string, string>;
 }
 /**
  * zurg schema for the ResellerWorkspaceSummary model — one schema for both directions (parse: wire
@@ -34,6 +34,9 @@ export const resellerWorkspaceSummary: core.serialization.Schema<any, ResellerWo
   core.serialization.object({
     workspaceId: core.serialization.property('workspace_id', core.serialization.string()),
     businessName: core.serialization.property('business_name', core.serialization.string()),
+    metadata: core.serialization
+      .record(core.serialization.string(), core.serialization.string())
+      .optional(),
     billingTier: core.serialization.property(
       'billing_tier',
       core.serialization.string().optional(),
@@ -59,9 +62,6 @@ export const resellerWorkspaceSummary: core.serialization.Schema<any, ResellerWo
       'onboarding_completed_at_unix',
       core.serialization.number().optional(),
     ),
-    metadata: core.serialization
-      .record(core.serialization.string(), core.serialization.string())
-      .optional(),
   });
 export const resellerWorkspaceSummaryResponse = resellerWorkspaceSummary;
 export const resellerWorkspaceSummaryRequest = resellerWorkspaceSummary;

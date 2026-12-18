@@ -22,6 +22,8 @@ export interface SessionStartedConfig {
   timestampsGranularity?: SessionStartedConfigTimestampsGranularity;
   vadCommitStrategy?: boolean;
   vadSilenceThresholdSecs?: number;
+  endOfTurnThreshold?: number;
+  eagerEndOfTurnThreshold?: number;
   vadThreshold?: number;
   minSpeechDurationMs?: number;
   minSilenceDurationMs?: number;
@@ -75,6 +77,14 @@ export const sessionStartedConfig: core.serialization.Schema<any, SessionStarted
     ),
     vadSilenceThresholdSecs: core.serialization.property(
       'vad_silence_threshold_secs',
+      core.serialization.number().optional(),
+    ),
+    endOfTurnThreshold: core.serialization.property(
+      'end_of_turn_threshold',
+      core.serialization.number().optional(),
+    ),
+    eagerEndOfTurnThreshold: core.serialization.property(
+      'eager_end_of_turn_threshold',
       core.serialization.number().optional(),
     ),
     vadThreshold: core.serialization.property(

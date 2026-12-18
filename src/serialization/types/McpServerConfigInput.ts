@@ -4,6 +4,7 @@ import {
   mcpServerConfigInputRequest,
   mcpServerConfigInputResponse,
 } from '../../api/types/McpServerConfigInput';
+import type { LargeResultHandling } from './LargeResultHandling';
 import type { McpApprovalPolicy } from './McpApprovalPolicy';
 import type { McpServerConfigInputAuthConnection } from './McpServerConfigInputAuthConnection';
 import type { McpServerConfigInputRequestHeadersValue } from './McpServerConfigInputRequestHeadersValue';
@@ -43,6 +44,7 @@ export declare namespace McpServerConfigInput {
     tool_call_sound?: ToolCallSoundType.Raw | null;
     tool_call_sound_behavior?: ToolCallSoundBehavior.Raw | null;
     execution_mode?: ToolExecutionMode.Raw | null;
+    large_result_handling?: LargeResultHandling.Raw | null;
     response_timeout_secs?: number | null;
     tool_config_overrides?: McpToolConfigOverrideInput.Raw[] | null;
     disable_compression?: boolean | null;

@@ -5,6 +5,7 @@ import {
   mcpToolConfigOverrideUpdateRequestModelResponse,
 } from '../../../../../../../../api/resources/agents/resources/mcpServers/resources/toolConfigs/types/McpToolConfigOverrideUpdateRequestModel';
 import type { DynamicVariableAssignment } from '../../../../../../../types/DynamicVariableAssignment';
+import type { LargeResultHandling } from '../../../../../../../types/LargeResultHandling';
 import type { PreToolSpeechMode } from '../../../../../../../types/PreToolSpeechMode';
 import type { ToolCallSoundBehavior } from '../../../../../../../types/ToolCallSoundBehavior';
 import type { ToolExecutionMode } from '../../../../../../../types/ToolExecutionMode';
@@ -30,6 +31,7 @@ export declare namespace McpToolConfigOverrideUpdateRequestModel {
     tool_call_sound?: McpToolConfigOverrideUpdateRequestModelToolCallSound.Raw | null;
     tool_call_sound_behavior?: ToolCallSoundBehavior.Raw | null;
     execution_mode?: ToolExecutionMode.Raw | null;
+    large_result_handling?: LargeResultHandling.Raw | null;
     response_timeout_secs?: number | null;
     assignments?: DynamicVariableAssignment.Raw[] | null;
     input_overrides?: Record<

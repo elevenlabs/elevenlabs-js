@@ -11,6 +11,7 @@ import {
   toolCallSoundBehavior,
 } from '../../../../../types/ToolCallSoundBehavior';
 import { ToolExecutionMode, toolExecutionMode } from '../../../../../types/ToolExecutionMode';
+import { LargeResultHandling, largeResultHandling } from '../../../../../types/LargeResultHandling';
 import { ConvAiSecretLocator, convAiSecretLocator } from '../../../../../types/ConvAiSecretLocator';
 import {
   McpServerConfigUpdateRequestModelAuthConnection,
@@ -45,6 +46,8 @@ export interface McpServerConfigUpdateRequestModel {
   toolCallSoundBehavior?: ToolCallSoundBehavior;
   /** If set, overrides the server's execution_mode setting for this tool */
   executionMode?: ToolExecutionMode;
+  /** If set, changes how the agent receives large results from the tools of this MCP server. */
+  largeResultHandling?: LargeResultHandling;
   /** The maximum time in seconds to wait for each MCP tool call to complete. */
   responseTimeoutSecs?: number;
   /** The headers to include in requests to the MCP server */
@@ -97,6 +100,10 @@ export const mcpServerConfigUpdateRequestModel: core.serialization.Schema<
   executionMode: core.serialization.property(
     'execution_mode',
     core.serialization.lazy(() => toolExecutionMode).optional(),
+  ),
+  largeResultHandling: core.serialization.property(
+    'large_result_handling',
+    core.serialization.lazy(() => largeResultHandling).optional(),
   ),
   responseTimeoutSecs: core.serialization.property(
     'response_timeout_secs',

@@ -15,6 +15,7 @@ export declare namespace ReceptionResellerWorkspaceBillingPeriods {
   export interface Raw {
     workspace_id: string;
     business_name: string;
+    metadata?: Record<string, string> | null;
     periods: ReceptionResellerBillingPeriod.Raw[];
   }
 }

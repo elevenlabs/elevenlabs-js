@@ -6,6 +6,7 @@ import {
 } from '../../api/types/McpToolConfigOutput';
 import type { DynamicVariableAssignment } from './DynamicVariableAssignment';
 import type { IntegrationType } from './IntegrationType';
+import type { LargeResultHandling } from './LargeResultHandling';
 import type { McpApprovalPolicy } from './McpApprovalPolicy';
 import type { McpToolConfigOutputInputOverridesValue } from './McpToolConfigOutputInputOverridesValue';
 import type { ObjectJsonSchemaPropertyOutput } from './ObjectJsonSchemaPropertyOutput';
@@ -34,6 +35,7 @@ export declare namespace McpToolConfigOutput {
     tool_call_sound?: ToolCallSoundType.Raw | null;
     tool_call_sound_behavior?: ToolCallSoundBehavior.Raw | null;
     tool_error_handling_mode?: ToolErrorHandlingMode.Raw | null;
+    large_result_handling?: LargeResultHandling.Raw | null;
     integration_type: IntegrationType.Raw;
     parameters?: ObjectJsonSchemaPropertyOutput.Raw | null;
     approval_policy?: McpApprovalPolicy.Raw | null;

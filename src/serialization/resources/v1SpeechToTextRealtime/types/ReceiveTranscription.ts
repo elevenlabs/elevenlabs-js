@@ -8,6 +8,7 @@ import type { CommittedTranscript } from '../../../types/CommittedTranscript';
 import type { CommittedTranscriptEntities } from '../../../types/CommittedTranscriptEntities';
 import type { CommittedTranscriptWithTimestamps } from '../../../types/CommittedTranscriptWithTimestamps';
 import type { DiarizedTranscript } from '../../../types/DiarizedTranscript';
+import type { EagerEndOfTurn } from '../../../types/EagerEndOfTurn';
 import type { EditedTranscript } from '../../../types/EditedTranscript';
 import type { KeytermsUpdateRejected } from '../../../types/KeytermsUpdateRejected';
 import type { KeytermsUpdated } from '../../../types/KeytermsUpdated';
@@ -31,6 +32,7 @@ import type { ScribeWarning } from '../../../types/ScribeWarning';
 import type { SessionStarted } from '../../../types/SessionStarted';
 import type { SpeakerNames } from '../../../types/SpeakerNames';
 import type { SpeakersMerged } from '../../../types/SpeakersMerged';
+import type { TurnResumed } from '../../../types/TurnResumed';
 
 export const ReceiveTranscription: core.serialization.Schema<
   ReceiveTranscription.Raw,
@@ -41,6 +43,8 @@ export declare namespace ReceiveTranscription {
   export type Raw =
     | SessionStarted.Raw
     | PartialTranscript.Raw
+    | EagerEndOfTurn.Raw
+    | TurnResumed.Raw
     | CommittedTranscript.Raw
     | DiarizedTranscript.Raw
     | SpeakersMerged.Raw

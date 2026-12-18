@@ -33,14 +33,19 @@ describe('UsageClient (wire)', () => {
             workspaces: [
               {
                 channels: [{ channel: 'phone', quantity: 1 }],
-                llm_tokens: [{ charge_type: 'llm_input_tokens', quantity: 1 }],
+                llm_tokens: [
+                  { charge_type: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 },
+                ],
                 workspace_id: 'test-value',
                 business_name: 'test-value',
+                metadata: { key: 'test-value' },
                 phone_numbers: ['test-value'],
                 receptionists: [
                   {
                     channels: [{ channel: 'phone', quantity: 1 }],
-                    llm_tokens: [{ charge_type: 'llm_input_tokens', quantity: 1 }],
+                    llm_tokens: [
+                      { charge_type: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 },
+                    ],
                     agent_id: 'test-value',
                   },
                 ],
@@ -80,14 +85,15 @@ describe('UsageClient (wire)', () => {
       workspaces: [
         {
           channels: [{ channel: 'phone', quantity: 1 }],
-          llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+          llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
           workspaceId: 'test-value',
           businessName: 'test-value',
+          metadata: { key: 'test-value' },
           phoneNumbers: ['test-value'],
           receptionists: [
             {
               channels: [{ channel: 'phone', quantity: 1 }],
-              llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+              llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
               agentId: 'test-value',
             },
           ],
@@ -133,14 +139,17 @@ describe('UsageClient (wire)', () => {
         return new Response(
           JSON.stringify({
             channels: [{ channel: 'phone', quantity: 1 }],
-            llm_tokens: [{ charge_type: 'llm_input_tokens', quantity: 1 }],
+            llm_tokens: [{ charge_type: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
             workspace_id: 'test-value',
             business_name: 'test-value',
+            metadata: { key: 'test-value' },
             phone_numbers: ['test-value'],
             receptionists: [
               {
                 channels: [{ channel: 'phone', quantity: 1 }],
-                llm_tokens: [{ charge_type: 'llm_input_tokens', quantity: 1 }],
+                llm_tokens: [
+                  { charge_type: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 },
+                ],
                 agent_id: 'test-value',
               },
             ],
@@ -166,14 +175,15 @@ describe('UsageClient (wire)', () => {
     expect(parsedUrl.searchParams.get('end_unix')).toBe('0');
     expect(result).toEqual({
       channels: [{ channel: 'phone', quantity: 1 }],
-      llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+      llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
       workspaceId: 'test-value',
       businessName: 'test-value',
+      metadata: { key: 'test-value' },
       phoneNumbers: ['test-value'],
       receptionists: [
         {
           channels: [{ channel: 'phone', quantity: 1 }],
-          llmTokens: [{ chargeType: 'llm_input_tokens', quantity: 1 }],
+          llmTokens: [{ chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 }],
           agentId: 'test-value',
         },
       ],

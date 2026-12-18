@@ -1288,8 +1288,8 @@ await client.voices.findSimilarVoices({
   includeCustomRates: true,
   includeLiveModerated: true,
   ownerId: 'owner_id',
-  similarityThreshold: 2.87,
-  topK: 3,
+  similarityThreshold: 3.73,
+  topK: 123,
 });
 ```
 
@@ -1365,13 +1365,13 @@ await client.voices.getShared({
   useCases: ['use_cases'],
   descriptives: ['descriptives'],
   featured: true,
-  minNoticePeriodDays: 6,
+  minNoticePeriodDays: 8,
   includeCustomRates: true,
   includeLiveModerated: true,
   readerAppEnabled: true,
   ownerId: 'owner_id',
   sort: 'created_date',
-  page: 123,
+  page: 1,
 });
 ```
 
@@ -1736,8 +1736,8 @@ Update a PVC voice sample - apply noise removal, select speaker, change trim tim
 ```typescript
 await client.voices.pvc.samples.update('21m00Tcm4TlvDq8ikWAM', 'VW7YKqPnjY4h39yTbx2L', {
   removeBackgroundNoise: true,
-  trimStartTime: 123,
-  trimEndTime: 4,
+  trimStartTime: 1,
+  trimEndTime: 7,
   fileName: 'file_name',
 });
 ```
@@ -4501,7 +4501,7 @@ await client.dubbing.project.language.transcript.updateSegments(
 <dl>
 <dd>
 
-Enterprise only. Re-dub a target from its edited transcript, re-synthesizing only the edited regions (charged like a generation, less the free-regeneration allowance). Accepted asynchronously: the target returns to `processing` and sends a `dubbing_language_completed` event to the project's `webhook_ids` when the re-dub lands, carrying the new output URLs. Returns a conflict when the target has no edits to apply — nothing is dispatched and nothing is charged.
+Enterprise only. Re-dub a target from its edited transcript, re-synthesizing only the edited regions plus any segments named in `segment_ids` (charged like a generation, less the free-regeneration allowance). Name unedited segments in `segment_ids` to get a fresh take of them. Accepted asynchronously: the target returns to `processing` and sends a `dubbing_language_completed` event to the project's `webhook_ids` when the re-dub lands, carrying the new output URLs. Returns a conflict when the target has no edits to apply and no `segment_ids` are given — nothing is dispatched and nothing is charged.
 
 </dd>
 </dl>
@@ -4520,6 +4520,9 @@ Enterprise only. Re-dub a target from its edited transcript, re-synthesizing onl
 await client.dubbing.project.language.transcript.regenerate(
   'proj_1601kwkyxp0hfzvtmyxwqxx6mcy3',
   'lang_1001kwkyxp0je6ktn4knsfrasx5s',
+  {
+    segmentIds: ['0199a3f0-3e4f-7abc-8def-0123456789cd'],
+  },
 );
 ```
 
@@ -5169,7 +5172,7 @@ await client.agents.create({
           maxVectorDistance: 0.5,
           maxDocumentsLength: 50000,
           maxRetrievedRagChunksCount: 5,
-          numCandidates: 635,
+          numCandidates: 3493,
           queryRewritePromptOverride: 'query_rewrite_prompt_override',
         },
       },
@@ -5191,7 +5194,7 @@ await client.agents.create({
       conversationInitiationClientDataWebhook: {
         url: 'url',
         requestHeaders: {
-          request_headers: 'voluptate c',
+          request_headers: 'sint fugi',
         },
       },
     },
@@ -5449,7 +5452,7 @@ await client.agents.update('agent_3701k3ttaq12ewp8b7qv5rfyszkz', {
           maxVectorDistance: 0.5,
           maxDocumentsLength: 50000,
           maxRetrievedRagChunksCount: 5,
-          numCandidates: 635,
+          numCandidates: 3493,
           queryRewritePromptOverride: 'query_rewrite_prompt_override',
         },
       },
@@ -5471,7 +5474,7 @@ await client.agents.update('agent_3701k3ttaq12ewp8b7qv5rfyszkz', {
       conversationInitiationClientDataWebhook: {
         url: 'url',
         requestHeaders: {
-          request_headers: 'voluptate c',
+          request_headers: 'sint fugi',
         },
       },
     },
@@ -5884,7 +5887,7 @@ await client.agents.runTests('agent_3701k3ttaq12ewp8b7qv5rfyszkz', {
             maxVectorDistance: 0.5,
             maxDocumentsLength: 50000,
             maxRetrievedRagChunksCount: 5,
-            numCandidates: 635,
+            numCandidates: 3493,
             queryRewritePromptOverride: 'query_rewrite_prompt_override',
           },
         },
@@ -5906,7 +5909,7 @@ await client.agents.runTests('agent_3701k3ttaq12ewp8b7qv5rfyszkz', {
         conversationInitiationClientDataWebhook: {
           url: 'url',
           requestHeaders: {
-            request_headers: 'voluptate c',
+            request_headers: 'sint fugi',
           },
         },
       },
@@ -6326,11 +6329,11 @@ await client.agents.conversations.list({
   visitedAgentBranchIds: ['visited_agent_branch_ids'],
   triggeredProcedureIds: ['triggered_procedure_ids'],
   callSuccessful: 'success',
-  callStartBeforeUnix: 10,
-  callStartAfterUnix: 9,
-  callDurationMinSecs: 10,
-  callDurationMaxSecs: 5,
-  ratingMax: 3,
+  callStartBeforeUnix: 5,
+  callStartAfterUnix: 10,
+  callDurationMinSecs: 123,
+  callDurationMaxSecs: 2,
+  ratingMax: 4,
   ratingMin: 5,
   hasFeedbackComment: true,
   userId: 'user_id',
@@ -7017,7 +7020,7 @@ Get the status and output of a turn. The status comes from the stored transcript
 <dd>
 
 ```typescript
-await client.agents.conversations.getTurn('conversation_id', '2');
+await client.agents.conversations.getTurn('conversation_id', '27935207951');
 ```
 
 </dd>
@@ -7159,7 +7162,7 @@ Stream the events of a turn as server-sent events. Send `Last-Event-ID` to resum
 <dd>
 
 ```typescript
-const response = await client.agents.conversations.streamTurnEvents('conversation_id', '5691', {
+const response = await client.agents.conversations.streamTurnEvents('conversation_id', '239259', {
   lastEventId: 'Last-Event-ID',
 });
 for await (const item of response) {
@@ -7609,12 +7612,12 @@ await client.agents.conversations.messages.textSearch({
   visitedAgentBranchIds: ['visited_agent_branch_ids'],
   triggeredProcedureIds: ['triggered_procedure_ids'],
   callSuccessful: 'success',
-  callStartBeforeUnix: 123,
-  callStartAfterUnix: 3,
-  callDurationMinSecs: 7,
+  callStartBeforeUnix: 10,
+  callStartAfterUnix: 10,
+  callDurationMinSecs: 3,
   callDurationMaxSecs: 8,
-  ratingMax: 5,
-  ratingMin: 5,
+  ratingMax: 1,
+  ratingMin: 1,
   hasFeedbackComment: true,
   userId: 'user_id',
   evaluationParams: ['evaluation_params'],
@@ -8251,11 +8254,11 @@ Returns the latest topic discovery run results for a given agent.
 
 ```typescript
 await client.agents.conversations.topics.get('agent_id', {
-  pageSize: 37,
+  pageSize: 40,
   sortBy: 'conversations',
   sortDirection: 'asc',
-  fromUnixSecs: 123,
-  toUnixSecs: 4,
+  fromUnixSecs: 4,
+  toUnixSecs: 3,
   includeEvaluationCriteria: true,
   cursor: 'cursor',
 });
@@ -8528,7 +8531,7 @@ await client.agents.settings.update({
   conversationInitiationClientDataWebhook: {
     url: 'url',
     requestHeaders: {
-      request_headers: 'voluptate c',
+      request_headers: 'sint fugi',
     },
   },
 });
@@ -11806,8 +11809,8 @@ Returns a list of LLM models and the expected cost for using them based on the p
 
 ```typescript
 await client.agents.llmUsage.calculate({
-  promptLength: 1,
-  numberOfPages: 2,
+  promptLength: 5,
+  numberOfPages: 1,
   ragEnabled: true,
 });
 ```
@@ -12624,8 +12627,8 @@ await client.agents.tests.invocations.list({
   branchId: 'branch_id',
   createdByUserId: 'created_by_user_id',
   testId: 'test_id',
-  startTime: 10,
-  endTime: 5,
+  startTime: 123,
+  endTime: 8,
   versionId: 'version_id',
   pageSize: 30,
   search: 'search',
@@ -13000,7 +13003,7 @@ await client.agents.tests.invocations.resubmit('test_invocation_id', {
             maxVectorDistance: 0.5,
             maxDocumentsLength: 50000,
             maxRetrievedRagChunksCount: 5,
-            numCandidates: 635,
+            numCandidates: 3493,
             queryRewritePromptOverride: 'query_rewrite_prompt_override',
           },
         },
@@ -13022,7 +13025,7 @@ await client.agents.tests.invocations.resubmit('test_invocation_id', {
         conversationInitiationClientDataWebhook: {
           url: 'url',
           requestHeaders: {
-            request_headers: 'voluptate c',
+            request_headers: 'sint fugi',
           },
         },
       },
@@ -13110,8 +13113,8 @@ Get distinct users from conversations with pagination.
 await client.agents.users.list({
   agentId: 'agent_id',
   branchId: 'branch_id',
-  callStartBeforeUnix: 9,
-  callStartAfterUnix: 8,
+  callStartBeforeUnix: 3,
+  callStartAfterUnix: 6,
   search: 'search',
   pageSize: 30,
   sortBy: 'last_contact_unix_secs',
@@ -13890,7 +13893,7 @@ Append a turn-level comment to an agent issue. Requires viewer access to the iss
 
 ```typescript
 await client.agents.issues.addTurnComment('issue_id', {
-  turnIndex: 8,
+  turnIndex: 1,
   comment: 'comment',
 });
 ```
@@ -14673,7 +14676,7 @@ Append a turn-level comment to an agent issue. Requires viewer access to the iss
 
 ```typescript
 await client.agents.triageTickets.addTurnComment('agentqa_ticket_id', {
-  turnIndex: 8,
+  turnIndex: 1,
   comment: 'comment',
 });
 ```
@@ -15358,7 +15361,7 @@ Get all available tools in the workspace.
 ```typescript
 await client.agents.tools.list({
   search: 'search',
-  pageSize: 77,
+  pageSize: 25,
   showOnlyOwnedDocuments: true,
   createdByUserId: 'created_by_user_id',
   types: ['webhook'],
@@ -15742,6 +15745,7 @@ Get a list of agents depending on this tool
 await client.agents.tools.getDependentAgents('tool_id', {
   cursor: 'cursor',
   pageSize: 30,
+  includeBranches: true,
 });
 ```
 
@@ -15821,8 +15825,8 @@ await client.agents.tools.executions.get('tool_id', {
   isError: true,
   agentId: 'agent_id',
   branchId: 'branch_id',
-  startTime: 7.59,
-  endTime: 4.24,
+  startTime: 8.84,
+  endTime: 4.75,
 });
 ```
 
@@ -15953,7 +15957,7 @@ Create a new MCP server configuration in the workspace.
 ```typescript
 await client.agents.mcpServers.create({
   config: {
-    url: 'magna in',
+    url: 'aliquip sed iru',
     name: 'name',
     toolConfigOverrides: [
       {
@@ -16764,7 +16768,7 @@ List analysis items available in the workspace.
 ```typescript
 await client.agents.analysisItems.list({
   search: 'search',
-  pageSize: 68,
+  pageSize: 81,
   kind: 'evaluation',
   analysisItemIds: ['analysis_item_ids'],
   createdByUserId: 'created_by_user_id',
@@ -17398,8 +17402,8 @@ Get all workspace secrets for the user
 
 ```typescript
 await client.agents.secrets.list({
-  pageSize: 51,
-  dependencyLimit: 66,
+  pageSize: 25,
+  dependencyLimit: 51,
   search: 'search',
   includeDependencies: true,
   cursor: 'cursor',
@@ -22236,7 +22240,7 @@ Download every call of a campaign, with its lead and conversation results, as CS
 
 ```typescript
 await client.agents.outboundCampaigns.calls.export('campaign_id', {
-  limit: 10,
+  limit: 9,
 });
 ```
 
@@ -24568,7 +24572,7 @@ Start a run of a flows template. Pass `version_id` to pin a snapshot, or omit it
 ```typescript
 await client.flows.templates.runs.create('template_id', {
   inputs: {
-    inputs: 'nulla adipis',
+    inputs: 'sed eiu',
   },
   versionId: 'version_id',
   webhook: {
@@ -25343,6 +25347,7 @@ await client.textToVoice.remix('21m00Tcm4TlvDq8ikWAM', {
   remixingSessionId: 'remixing_session_id',
   remixingSessionIterationId: 'remixing_session_iteration_id',
   promptStrength: 0.4,
+  modelId: 'eleven_ttv_v3',
 });
 ```
 
@@ -26301,296 +26306,78 @@ await client.studio.projects.content.update('21m00Tcm4TlvDq8ikWAM', {
 </dl>
 </details>
 
-## Snapshots
-
-<details><summary><code>client.studio.projects.snapshots.<a href="/src/api/resources/studio/resources/projects/resources/snapshots/client/Client.ts">list</a>(projectId) -> ElevenLabs.ProjectSnapshotsResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieves a list of snapshots for a Studio project.
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.studio.projects.snapshots.list('21m00Tcm4TlvDq8ikWAM');
-```
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**projectId:** `string`— The ID of the Studio project.
-
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `SnapshotsClient.RequestOptions`
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.studio.projects.snapshots.<a href="/src/api/resources/studio/resources/projects/resources/snapshots/client/Client.ts">get</a>(projectId, projectSnapshotId) -> ElevenLabs.ProjectSnapshotExtendedResponseModel</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Returns the project snapshot.
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.studio.projects.snapshots.get('21m00Tcm4TlvDq8ikWAM', '21m00Tcm4TlvDq8ikWAM');
-```
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**projectId:** `string`— The ID of the Studio project.
-
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**projectSnapshotId:** `string`— The ID of the Studio project snapshot.
-
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `SnapshotsClient.RequestOptions`
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.studio.projects.snapshots.<a href="/src/api/resources/studio/resources/projects/resources/snapshots/client/Client.ts">stream</a>(projectId, projectSnapshotId, { ...params }) -> string</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Stream the audio from a Studio project snapshot.
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.studio.projects.snapshots.stream('21m00Tcm4TlvDq8ikWAM', '21m00Tcm4TlvDq8ikWAM');
-```
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**projectId:** `string`— The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
-
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**projectSnapshotId:** `string`— The ID of the Studio project snapshot.
-
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `ElevenLabs.BodyStreamStudioProjectAudioV1StudioProjectsProjectIdSnapshotsProjectSnapshotIdStreamPost`
-
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `SnapshotsClient.RequestOptions`
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.studio.projects.snapshots.<a href="/src/api/resources/studio/resources/projects/resources/snapshots/client/Client.ts">streamArchive</a>(projectId, projectSnapshotId) -> ArrayBuffer | Uint8Array | Buffer | Blob</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Returns a compressed archive of the Studio project's audio.
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.studio.projects.snapshots.streamArchive(
-  '21m00Tcm4TlvDq8ikWAM',
-  '21m00Tcm4TlvDq8ikWAM',
-);
-```
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**projectId:** `string`— The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
-
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**projectSnapshotId:** `string`— The ID of the Studio project snapshot.
-
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `SnapshotsClient.RequestOptions`
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-</dd>
-</dl>
-</details>
-
 ## Chapters
+
+<details><summary><code>client.studio.projects.chapters.<a href="/src/api/resources/studio/resources/projects/resources/chapters/client/Client.ts">convert</a>(projectId, chapterId) -> ElevenLabs.ConvertChapterResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Starts conversion of a specific chapter.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.studio.projects.chapters.convert('21m00Tcm4TlvDq8ikWAM', '21m00Tcm4TlvDq8ikWAM');
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**projectId:** `string`— The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**chapterId:** `string`— The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ChaptersClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
 
 <details><summary><code>client.studio.projects.chapters.<a href="/src/api/resources/studio/resources/projects/resources/chapters/client/Client.ts">list</a>(projectId) -> ElevenLabs.GetChaptersResponse</code></summary>
 <dl>
@@ -26952,77 +26739,6 @@ await client.studio.projects.chapters.delete('21m00Tcm4TlvDq8ikWAM', '21m00Tcm4T
 </dl>
 </details>
 
-<details><summary><code>client.studio.projects.chapters.<a href="/src/api/resources/studio/resources/projects/resources/chapters/client/Client.ts">convert</a>(projectId, chapterId) -> ElevenLabs.ConvertChapterResponseModel</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Starts conversion of a specific chapter.
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.studio.projects.chapters.convert('21m00Tcm4TlvDq8ikWAM', '21m00Tcm4TlvDq8ikWAM');
-```
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**projectId:** `string`— The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
-
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**chapterId:** `string`— The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
-
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ChaptersClient.RequestOptions`
-
-</dd>
-</dl>
-</dd>
-</dl>
-
-</dd>
-</dl>
-</details>
-
 ## Snapshots
 
 <details><summary><code>client.studio.projects.chapters.snapshots.<a href="/src/api/resources/studio/resources/projects/resources/chapters/resources/snapshots/client/Client.ts">list</a>(projectId, chapterId) -> ElevenLabs.ChapterSnapshotsResponse</code></summary>
@@ -27255,6 +26971,295 @@ await client.studio.projects.chapters.snapshots.stream(
 <dd>
 
 **request:** `ElevenLabs.BodyStreamChapterAudioV1StudioProjectsProjectIdChaptersChapterIdSnapshotsChapterSnapshotIdStreamPost`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `SnapshotsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+## Snapshots
+
+<details><summary><code>client.studio.projects.snapshots.<a href="/src/api/resources/studio/resources/projects/resources/snapshots/client/Client.ts">list</a>(projectId) -> ElevenLabs.ProjectSnapshotsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieves a list of snapshots for a Studio project.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.studio.projects.snapshots.list('21m00Tcm4TlvDq8ikWAM');
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**projectId:** `string`— The ID of the Studio project.
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `SnapshotsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.studio.projects.snapshots.<a href="/src/api/resources/studio/resources/projects/resources/snapshots/client/Client.ts">get</a>(projectId, projectSnapshotId) -> ElevenLabs.ProjectSnapshotExtendedResponseModel</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the project snapshot.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.studio.projects.snapshots.get('21m00Tcm4TlvDq8ikWAM', '21m00Tcm4TlvDq8ikWAM');
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**projectId:** `string`— The ID of the Studio project.
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**projectSnapshotId:** `string`— The ID of the Studio project snapshot.
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `SnapshotsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.studio.projects.snapshots.<a href="/src/api/resources/studio/resources/projects/resources/snapshots/client/Client.ts">stream</a>(projectId, projectSnapshotId, { ...params }) -> string</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Stream the audio from a Studio project snapshot.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.studio.projects.snapshots.stream('21m00Tcm4TlvDq8ikWAM', '21m00Tcm4TlvDq8ikWAM');
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**projectId:** `string`— The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**projectSnapshotId:** `string`— The ID of the Studio project snapshot.
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.BodyStreamStudioProjectAudioV1StudioProjectsProjectIdSnapshotsProjectSnapshotIdStreamPost`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `SnapshotsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.studio.projects.snapshots.<a href="/src/api/resources/studio/resources/projects/resources/snapshots/client/Client.ts">streamArchive</a>(projectId, projectSnapshotId) -> ArrayBuffer | Uint8Array | Buffer | Blob</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns a compressed archive of the Studio project's audio.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.studio.projects.snapshots.streamArchive(
+  '21m00Tcm4TlvDq8ikWAM',
+  '21m00Tcm4TlvDq8ikWAM',
+);
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**projectId:** `string`— The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**projectSnapshotId:** `string`— The ID of the Studio project snapshot.
 
 </dd>
 </dl>
@@ -28189,6 +28194,197 @@ await client.audioNative.updateContentFromUrl({
 </dl>
 </details>
 
+## Lipsync
+
+<details><summary><code>client.lipsync.<a href="/src/api/resources/lipsync/client/Client.ts">create</a>({ ...params }) -> ElevenLabs.LipsyncResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a lipsync job, which re-renders the speakers' lip movements in a video to match an audio track: the video's own audio, or separately supplied audio (`audio_file` or `audio_url`) that replaces it. Returns as soon as the job exists, before the media has been fetched. The job starts `processing`; fetch it until it is `completed`, when `outputs.synced_video` holds the lipsynced video, or `failed`. The video can be at most 60 minutes long. The lipsynced video keeps the source's resolution, up to 4K. Videos above 1080p can be at most 15 minutes long. A workspace can have at most 2 jobs processing at once, or 5 on an enterprise plan.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.lipsync.create();
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.BodyCreateLipsyncJobV1LipsyncPost`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LipsyncClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lipsync.<a href="/src/api/resources/lipsync/client/Client.ts">get</a>(lipsyncId) -> ElevenLabs.LipsyncResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a lipsync job's status. Once it is `completed`, `outputs.synced_video` holds a signed download URL for the lipsynced video; if it `failed`, `error` says why.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.lipsync.get('lipsync_id');
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**lipsyncId:** `string`— Identifier of the lipsync job to fetch.
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LipsyncClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lipsync.<a href="/src/api/resources/lipsync/client/Client.ts">delete</a>(lipsyncId) -> void</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a lipsync job and all of its media, including the lipsynced video. The job can no longer be fetched.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.lipsync.delete('lipsync_id');
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**lipsyncId:** `string`— Identifier of the lipsync job to delete.
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LipsyncClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
 ## SpeechToText
 
 <details><summary><code>client.speechToText.<a href="/src/api/resources/speechToText/client/Client.ts">convert</a>({ ...params }) -> ElevenLabs.ConvertSpeechToTextResponse</code></summary>
@@ -28769,8 +28965,8 @@ Add a behavioral rule to the named receptionist.
 ```typescript
 await client.reception.receptionists.rules.create('agent_4801jx8k3m5n7p9q2r4s6t8v0w2y', {
   xiWorkspaceId: 'xi-workspace-id',
-  title: 'nostrud minim ',
-  description: 'nostrud',
+  title: 'commodo dolore',
+  description: 'irure',
 });
 ```
 
@@ -28847,8 +29043,8 @@ await client.reception.receptionists.rules.update(
   'rule_4801jx8k3m5n7p9q2r4s6t8v0w2y',
   {
     xiWorkspaceId: 'xi-workspace-id',
-    title: 'veniam n',
-    description: 'sit nulla ',
+    title: 'eu consectet',
+    description: 'in esse la',
   },
 );
 ```
@@ -29091,8 +29287,8 @@ Add a procedure (SOP) to the named receptionist.
 ```typescript
 await client.reception.receptionists.procedures.create('agent_4801jx8k3m5n7p9q2r4s6t8v0w2y', {
   xiWorkspaceId: 'xi-workspace-id',
-  name: 'eueiusmod exe',
-  trigger: 'Duis et',
+  name: 'tempor es',
+  trigger: 'velit Lorem m',
   body: "1. Ask for the caller's name and order number.\n2. Look up the order and read back its status.",
 });
 ```
@@ -29170,8 +29366,8 @@ await client.reception.receptionists.procedures.update(
   'agtprc_4801jx8k3m5n7p9q2r4s6t8v0w2y',
   {
     xiWorkspaceId: 'xi-workspace-id',
-    name: 'Excep',
-    trigger: 'magna occaecat ',
+    name: 'suntnon ',
+    trigger: 'sinteu',
     body: "1. Ask for the caller's name and order number.\n2. Look up the order and read back its status.",
   },
 );
@@ -29342,10 +29538,10 @@ Add a phone forwarding rule to the named receptionist.
 ```typescript
 await client.reception.receptionists.transferRules.create('agent_4801jx8k3m5n7p9q2r4s6t8v0w2y', {
   xiWorkspaceId: 'xi-workspace-id',
-  label: 'laboris pariat',
-  phoneNumber: 'ipsum nisi m',
-  condition: 'nisi cupidatat ',
-  postDialDigits: '3',
+  label: 'sed amet',
+  phoneNumber: 'aliquip',
+  condition: 'dolor eiusmod',
+  postDialDigits: 'w*72',
 });
 ```
 
@@ -29422,10 +29618,10 @@ await client.reception.receptionists.transferRules.update(
   'transferrule_4801jx8k3m5n7p9q2r4s6t8v0w2y',
   {
     xiWorkspaceId: 'xi-workspace-id',
-    label: 'nostrud',
-    phoneNumber: 'proident',
-    condition: 'dolor qu',
-    postDialDigits: '*',
+    label: 'idid mollit',
+    phoneNumber: 'non vol',
+    condition: 'sint t',
+    postDialDigits: '09275W46',
   },
 );
 ```
@@ -30356,7 +30552,7 @@ Create a bookable asset, such as a room or a piece of equipment.
 ```typescript
 await client.reception.assets.create({
   xiWorkspaceId: 'xi-workspace-id',
-  name: 'tempo',
+  name: 'ipsum d',
   availableHours: {
     timezone: 'timezone',
   },
@@ -30721,8 +30917,8 @@ Create a workspace for one of your customers, optionally with a tier, a phone nu
 ```typescript
 await client.reception.workspaces.create({
   businessName: 'business_name',
-  businessCountry: 'nulla irure p',
-  language: 'irure Lorem re',
+  businessCountry: 'labor',
+  language: 'voluptate in',
   members: [
     {
       email: 'sam@example.com',
@@ -30992,7 +31188,7 @@ Usage per channel over the window for each workspace attributed to the caller's 
 
 ```typescript
 await client.reception.workspaces.usage.list({
-  startUnix: 3,
+  startUnix: 5,
   endUnix: 8,
   cursor: 'cursor',
   pageSize: 50,
@@ -31060,8 +31256,8 @@ Usage per channel for one workspace over the window
 
 ```typescript
 await client.reception.workspaces.usage.get('3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93', {
-  startUnix: 10,
-  endUnix: 2,
+  startUnix: 1,
+  endUnix: 7,
 });
 ```
 
@@ -31136,8 +31332,8 @@ Closed billing periods for each workspace attributed to the caller's reseller: t
 
 ```typescript
 await client.reception.workspaces.billingPeriods.list({
-  periods: 7,
-  endedAfterUnix: 10,
+  periods: 12,
+  endedAfterUnix: 3,
   cursor: 'cursor',
   pageSize: 50,
 });
@@ -31204,8 +31400,8 @@ Closed billing periods for one workspace
 
 ```typescript
 await client.reception.workspaces.billingPeriods.get('3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93', {
-  periods: 11,
-  endedAfterUnix: 123,
+  periods: 9,
+  endedAfterUnix: 5,
 });
 ```
 
@@ -31708,33 +31904,33 @@ await client.reception.services.create({
   intakeQuestions: [
     {
       id: 'intakeq_4801jx8k3m5n7p9q2r4s6t8v0w2y',
-      label: 'volup',
+      label: 'laborum ',
     },
   ],
-  name: 'cupidatat',
+  name: 'in ut con',
   variants: [
     {
       id: 'variant_4801jx8k3m5n7p9q2r4s6t8v0w2y',
       durationMinutes: 60,
-      price: 6.67,
+      price: 0.34,
     },
   ],
   bufferMinutes: 15,
   addOns: [
     {
       id: 'addon_4801jx8k3m5n7p9q2r4s6t8v0w2y',
-      name: 'labor',
+      name: 'nulla amet moll',
       addDurationMinutes: 10,
       addPrice: 5,
     },
   ],
-  maxParticipants: 8,
+  maxParticipants: 112,
   advanceBookingMinutes: 10080,
   travelMinutes: 15,
   promotions: [
     {
       id: 'promo_4801jx8k3m5n7p9q2r4s6t8v0w2y',
-      name: 'cupidat',
+      name: 'officia',
       variantId: 'variant_id',
       addOnId: 'add_on_id',
       promotionalPrice: 35,
@@ -31883,32 +32079,32 @@ await client.reception.services.update('service_4801jx8k3m5n7p9q2r4s6t8v0w2y', {
   intakeQuestions: [
     {
       id: 'intakeq_4801jx8k3m5n7p9q2r4s6t8v0w2y',
-      label: 'volup',
+      label: 'laborum ',
     },
   ],
   variants: [
     {
       id: 'variant_4801jx8k3m5n7p9q2r4s6t8v0w2y',
       durationMinutes: 60,
-      price: 6.67,
+      price: 0.34,
     },
   ],
   bufferMinutes: 15,
   addOns: [
     {
       id: 'addon_4801jx8k3m5n7p9q2r4s6t8v0w2y',
-      name: 'labor',
+      name: 'nulla amet moll',
       addDurationMinutes: 10,
       addPrice: 5,
     },
   ],
-  maxParticipants: 140,
+  maxParticipants: 33,
   advanceBookingMinutes: 10080,
   travelMinutes: 15,
   promotions: [
     {
       id: 'promo_4801jx8k3m5n7p9q2r4s6t8v0w2y',
-      name: 'cupidat',
+      name: 'officia',
       variantId: 'variant_id',
       addOnId: 'add_on_id',
       promotionalPrice: 35,
@@ -31916,8 +32112,8 @@ await client.reception.services.update('service_4801jx8k3m5n7p9q2r4s6t8v0w2y', {
       endDate: '2026-12-31',
     },
   ],
-  durationMinutes: 19069,
-  price: 2.72,
+  durationMinutes: 352,
+  price: 5.22,
 });
 ```
 
@@ -32068,32 +32264,32 @@ await client.reception.services.confirmUpdate('service_4801jx8k3m5n7p9q2r4s6t8v0
   intakeQuestions: [
     {
       id: 'intakeq_4801jx8k3m5n7p9q2r4s6t8v0w2y',
-      label: 'volup',
+      label: 'laborum ',
     },
   ],
   variants: [
     {
       id: 'variant_4801jx8k3m5n7p9q2r4s6t8v0w2y',
       durationMinutes: 60,
-      price: 6.67,
+      price: 0.34,
     },
   ],
   bufferMinutes: 15,
   addOns: [
     {
       id: 'addon_4801jx8k3m5n7p9q2r4s6t8v0w2y',
-      name: 'labor',
+      name: 'nulla amet moll',
       addDurationMinutes: 10,
       addPrice: 5,
     },
   ],
-  maxParticipants: 170,
+  maxParticipants: 103,
   advanceBookingMinutes: 10080,
   travelMinutes: 15,
   promotions: [
     {
       id: 'promo_4801jx8k3m5n7p9q2r4s6t8v0w2y',
-      name: 'cupidat',
+      name: 'officia',
       variantId: 'variant_id',
       addOnId: 'add_on_id',
       promotionalPrice: 35,
@@ -32101,8 +32297,8 @@ await client.reception.services.confirmUpdate('service_4801jx8k3m5n7p9q2r4s6t8v0
       endDate: '2026-12-31',
     },
   ],
-  durationMinutes: 1194,
-  price: 5.45,
+  durationMinutes: 10094,
+  price: 8.56,
 });
 ```
 
@@ -32248,11 +32444,11 @@ await client.reception.products.create({
   intakeQuestions: [
     {
       id: 'intakeq_4801jx8k3m5n7p9q2r4s6t8v0w2y',
-      label: 'volup',
+      label: 'laborum ',
     },
   ],
-  name: 'laboris ni',
-  price: 0.05,
+  name: 'laboris tempo',
+  price: 0.21,
 });
 ```
 
@@ -32394,10 +32590,10 @@ await client.reception.products.update('product_4801jx8k3m5n7p9q2r4s6t8v0w2y', {
   intakeQuestions: [
     {
       id: 'intakeq_4801jx8k3m5n7p9q2r4s6t8v0w2y',
-      label: 'volup',
+      label: 'laborum ',
     },
   ],
-  price: 8.48,
+  price: 4.28,
 });
 ```
 
@@ -32764,7 +32960,7 @@ Create a new staff member
 ```typescript
 await client.reception.staff.create({
   xiWorkspaceId: 'xi-workspace-id',
-  name: 'do occaecat ',
+  name: 'ullamco',
   email: 'jane@example.com',
   photoUrl: 'https://male-coal.com/',
   locationId: 'location_id',
@@ -33130,8 +33326,8 @@ await client.reception.pronunciationRules.set({
   xiWorkspaceId: 'xi-workspace-id',
   rules: [
     {
-      word: 'Excepteur molli',
-      pronunciation: 'estipsum pa',
+      word: 'voluptate',
+      pronunciation: 'officia dolor ',
     },
   ],
 });
@@ -33201,8 +33397,8 @@ Get all holidays/time-off entries for the current workspace with optional filter
 ```typescript
 await client.reception.holidays.list({
   xiWorkspaceId: 'xi-workspace-id',
-  startUnix: 3,
-  endUnix: 5,
+  startUnix: 5,
+  endUnix: 123,
   timeOffType: 'staff',
   resourceId: 'resource_id',
   locationId: 'location_id',
@@ -33285,7 +33481,7 @@ await client.reception.holidays.create({
   overrideHours: [
     {
       startHour: 9,
-      startMinute: 5,
+      startMinute: 9,
       endHour: 17,
       endMinute: 30,
     },
@@ -33446,7 +33642,7 @@ await client.reception.holidays.update('holiday_4801jx8k3m5n7p9q2r4s6t8v0w2y', {
   overrideHours: [
     {
       startHour: 9,
-      startMinute: 5,
+      startMinute: 9,
       endHour: 17,
       endMinute: 30,
     },
@@ -33667,7 +33863,7 @@ Add a new business location.
 ```typescript
 await client.reception.locations.create({
   xiWorkspaceId: 'xi-workspace-id',
-  name: 'non vol',
+  name: 'utveniam',
   operatingHours: {
     timezone: 'timezone',
   },
@@ -35799,7 +35995,7 @@ Create a new API key for a service account
 await client.serviceAccounts.apiKeys.create('service_account_user_id', {
   name: 'name',
   permissions: ['text_to_speech'],
-  expiresAtUnix: 5,
+  expiresAtUnix: 10,
 });
 ```
 
@@ -35873,7 +36069,7 @@ Update an existing API key for a service account
 ```typescript
 await client.serviceAccounts.apiKeys.update('service_account_user_id', 'api_key_id', {
   name: 'name',
-  expiresAtUnix: 1,
+  expiresAtUnix: 2,
 });
 ```
 
@@ -36165,8 +36361,8 @@ Returns the audit log for the workspace. Requires enterprise tier and the audit_
 await client.workspace.auditLogs.list({
   limit: 50,
   cursor: 'cursor',
-  timeFromUnixMs: 123,
-  timeToUnixMs: 3,
+  timeFromUnixMs: 2,
+  timeToUnixMs: 5,
   actorUid: 'actor_uid',
   className: 'Account Change',
   activityName: 'Account Security Change',
@@ -36616,7 +36812,7 @@ Sets the monthly credit usage limit of a billing group, or removes it with `unli
 
 ```typescript
 await client.workspace.groups.updateUsageLimit('group_id', {
-  usageLimit: 4,
+  usageLimit: 1,
 });
 ```
 
@@ -37023,7 +37219,7 @@ Sets or clears the monthly credit usage limit of a workspace member or service a
 
 ```typescript
 await client.workspace.members.updateUsageLimit('user_id', {
-  usageLimit: 1,
+  usageLimit: 4,
 });
 ```
 
@@ -37168,7 +37364,7 @@ Sends email invitations to join your workspace to the provided emails. Requires 
 await client.workspace.invites.createBatch({
   emails: ['emails'],
   seatType: 'workspace_admin',
-  usageLimit: 7,
+  usageLimit: 5,
 });
 ```
 
@@ -37522,8 +37718,8 @@ Returns credit usage broken down by product type over time, for workspaces bille
 
 ```typescript
 await client.workspace.usage.getUsageByProductOverTime({
-  startTime: 8949002146461708,
-  endTime: 6563419964841903,
+  startTime: 7135120630309565,
+  endTime: 7909518003380051,
 });
 ```
 
@@ -37588,9 +37784,9 @@ Returns the base cost of the workspace's usage over time, bucketed by UTC day. T
 
 ```typescript
 await client.workspace.usage.getUsage({
-  startTime: 7562550795547923,
-  endTime: 4281044085790858,
-  intervalSeconds: 6913838777932800,
+  startTime: 2542997222446639,
+  endTime: 4085940600462206,
+  intervalSeconds: 6226829631792000,
 });
 ```
 
@@ -38140,7 +38336,7 @@ Generate a time limited single-use token with embedded authentication for fronte
 
 ```typescript
 await client.tokens.singleUse.create('realtime_scribe', {
-  maxSessionDurationSeconds: 9,
+  maxSessionDurationSeconds: 6,
 });
 ```
 
@@ -38694,7 +38890,7 @@ await client.customerSupport.slaPolicies.create({
   targets: [
     {
       metric: 'first_response',
-      durationSecs: 4,
+      durationSecs: 3,
     },
   ],
 });
@@ -39877,7 +40073,7 @@ Replace an environment variable's values. Use null to remove its value for an en
 ```typescript
 await client.environmentVariables.update('env_var_id', {
   values: {
-    values: 'magna sit',
+    values: 'sit sed non al',
   },
 });
 ```
@@ -40809,7 +41005,7 @@ Create a new music finetune
 
 ```typescript
 await client.music.finetunes.create({
-  name: 'Excepteur laborum laboris dolor non',
+  name: 'in pariatur dolore exercitation cupidatat',
   primaryGenre: 'primary_genre',
 });
 ```
@@ -41075,7 +41271,7 @@ Lists Productions orders in the workspace. Supports filtering by status and date
 ```typescript
 await client.productions.orders.list({
   pageSize: 20,
-  offset: 6,
+  offset: 123,
   status: ['open'],
   startDate: new Date('2023-07-20T21:03:51.582Z'),
   endDate: new Date('2023-07-20T21:03:51.582Z'),
@@ -41205,7 +41401,7 @@ Retrieves full details for a Productions order. Quote and pricing information ma
 <dd>
 
 ```typescript
-await client.productions.orders.get('prodorder_y4z82n6ytjig82mvelhzk7fj17');
+await client.productions.orders.get('prodorder_93pceng4xt3egvw2g8mbcluxwm');
 ```
 
 </dd>
@@ -41268,7 +41464,7 @@ Updates an open order.
 <dd>
 
 ```typescript
-await client.productions.orders.update('prodorder_9h420zonqxj8zubn7rexrwpqq6', {
+await client.productions.orders.update('prodorder_u8iq1qrkhhppc0ii46w5xgt15r', {
   request: {
     name: 'name',
   },
@@ -41343,7 +41539,7 @@ Submits an open order for processing. The order must have at least one item. Onc
 <dd>
 
 ```typescript
-await client.productions.orders.submit('prodorder_mo0vsbg1vjxeuemfwcv9ue6tl9');
+await client.productions.orders.submit('prodorder_xm2fjvtwum2jtbeomizc046oyt');
 ```
 
 </dd>
@@ -41408,7 +41604,7 @@ Registers a media file with an order, either by uploading it directly or by prov
 <dd>
 
 ```typescript
-await client.productions.orders.media.register('prodorder_vf21lwlhim1dh7g4qha3j4sfqy', {
+await client.productions.orders.media.register('prodorder_u6zu0qechp7q8apf4tz9uai2rd', {
   declaredLanguage: 'declared_language',
 });
 ```
@@ -41482,8 +41678,8 @@ Retrieves metadata and a time-limited download URL for a previously uploaded med
 
 ```typescript
 await client.productions.orders.media.get(
-  'prodorder_xkxpu9nsh2o0ihren6kh2cozml',
-  'prodmedia_7zbrytxvspw0zaouovm1tk2ia6',
+  'prodorder_jxeuemfwcv9ue6tl9bo97m1huh',
+  'prodmedia_fmv7mx174ittp321rpaf06haiu',
 );
 ```
 
@@ -41557,10 +41753,10 @@ Adds or updates an order item on an open order. Returns the item ID and the quot
 <dd>
 
 ```typescript
-await client.productions.orders.items.upsert('prodorder_ozfltew590ksm7mw9axjnzx94t', {
+await client.productions.orders.items.upsert('prodorder_3akekfliya7i8264ur21d241nr', {
   request: {
     item: {
-      mediaId: 'prodmedia_1dtw8bnuc48f630g94hprtlwln',
+      mediaId: 'prodmedia_h8jlaex67t608gjcf96ednllfu',
       sourceLanguage: 'source_language',
       destinationLanguages: ['destination_languages'],
       includeCaptions: true,
@@ -41639,8 +41835,8 @@ Removes an order item from an open order.
 
 ```typescript
 await client.productions.orders.items.remove(
-  'prodorder_6w5xgt15ruu6zu0qechp7q8apf',
-  'proditem_tz9uai2rdk14zoq9yw4t989jc7',
+  'prodorder_1rne5xqxtz9t1774do761uszhg',
+  'proditem_fak3ibmtm2sb4zovd1p6y32ubd',
 );
 ```
 
@@ -41714,7 +41910,7 @@ Retrieves the delivered files for a completed order. Returns an empty list if th
 <dd>
 
 ```typescript
-await client.productions.orders.deliverables.list('prodorder_af06haiuchf2q7kjg3drgwktxz');
+await client.productions.orders.deliverables.list('prodorder_7wsgb3uo5rsr2349lybbnxainm');
 ```
 
 </dd>

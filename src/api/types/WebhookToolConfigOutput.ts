@@ -5,6 +5,7 @@ import { DynamicVariableAssignment, dynamicVariableAssignment } from './DynamicV
 import { ToolCallSoundType, toolCallSoundType } from './ToolCallSoundType';
 import { ToolCallSoundBehavior, toolCallSoundBehavior } from './ToolCallSoundBehavior';
 import { ToolErrorHandlingMode, toolErrorHandlingMode } from './ToolErrorHandlingMode';
+import { LargeResultHandling, largeResultHandling } from './LargeResultHandling';
 import { DynamicVariablesConfig, dynamicVariablesConfig } from './DynamicVariablesConfig';
 import { ToolExecutionMode, toolExecutionMode } from './ToolExecutionMode';
 import {
@@ -35,6 +36,8 @@ export interface WebhookToolConfigOutput {
   toolCallSoundBehavior?: ToolCallSoundBehavior;
   /** Controls how tool errors are processed before being shared with the agent. */
   toolErrorHandlingMode?: ToolErrorHandlingMode;
+  /** How the agent receives a result too large to keep in the conversation. With enabled true, the agent sees a preview of a large result and reads the parts it needs; webhook and API integration tools then accept responses up to 2 MiB when the conversation has read_tool_result. With enabled false, the agent always gets the whole result, and webhook and API integration responses over 256 KiB fail. When omitted or null, a new tool gets enabled true and an update keeps the stored value. A tool returned with null behaves as enabled false. */
+  largeResultHandling?: LargeResultHandling;
   dynamicVariables?: DynamicVariablesConfig;
   executionMode?: ToolExecutionMode;
   apiSchema: WebhookToolApiSchemaConfigOutput;
@@ -85,6 +88,10 @@ export const webhookToolConfigOutput: core.serialization.Schema<any, WebhookTool
     toolErrorHandlingMode: core.serialization.property(
       'tool_error_handling_mode',
       core.serialization.lazy(() => toolErrorHandlingMode).optional(),
+    ),
+    largeResultHandling: core.serialization.property(
+      'large_result_handling',
+      core.serialization.lazy(() => largeResultHandling).optional(),
     ),
     dynamicVariables: core.serialization.property(
       'dynamic_variables',

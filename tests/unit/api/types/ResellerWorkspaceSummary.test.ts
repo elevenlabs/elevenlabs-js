@@ -16,6 +16,7 @@ describe('ResellerWorkspaceSummary', () => {
     const value = {
       workspaceId: 'test-value',
       businessName: 'test-value',
+      metadata: { key: 'test-value' },
       billingTier: 'test-value',
       receptionistCount: 1,
       callsLast30Days: 1,
@@ -34,161 +35,6 @@ describe('ResellerWorkspaceSummary', () => {
       hasPaymentIssue: true,
       ownerEmail: 'test-value',
       onboardingCompletedAtUnix: 1,
-      metadata: { key: 'test-value' },
-    } as never;
-    const wire = resellerWorkspaceSummaryRequest.jsonOrThrow(value);
-    const roundTripped = resellerWorkspaceSummaryResponse.parseOrThrow(wire);
-    expect(roundTripped).toEqual(value);
-  });
-  it('round-trips omit subscription', () => {
-    const value = {
-      workspaceId: 'test-value',
-      businessName: 'test-value',
-      billingTier: 'test-value',
-      receptionistCount: 1,
-      callsLast30Days: 1,
-      createdAtUnix: 1,
-      chargeCustomer: true,
-      canDelete: true,
-      hasPaymentIssue: true,
-      ownerEmail: 'test-value',
-      onboardingCompletedAtUnix: 1,
-      metadata: { key: 'test-value' },
-    } as never;
-    const wire = resellerWorkspaceSummaryRequest.jsonOrThrow(value);
-    const roundTripped = resellerWorkspaceSummaryResponse.parseOrThrow(wire);
-    expect(roundTripped).toEqual(value);
-  });
-  it('round-trips omit chargeCustomer', () => {
-    const value = {
-      workspaceId: 'test-value',
-      businessName: 'test-value',
-      billingTier: 'test-value',
-      receptionistCount: 1,
-      callsLast30Days: 1,
-      createdAtUnix: 1,
-      subscription: {
-        tierId: 'test-value',
-        subscriptionPriceUsd: 1,
-        billingPeriod: 'monthly_period',
-        billingPeriodEndUnix: 1,
-        cancelAtUnix: 1,
-        pendingDowngradeTier: 'test-value',
-        pendingDowngradeAtUnix: 1,
-      },
-      canDelete: true,
-      hasPaymentIssue: true,
-      ownerEmail: 'test-value',
-      onboardingCompletedAtUnix: 1,
-      metadata: { key: 'test-value' },
-    } as never;
-    const wire = resellerWorkspaceSummaryRequest.jsonOrThrow(value);
-    const roundTripped = resellerWorkspaceSummaryResponse.parseOrThrow(wire);
-    expect(roundTripped).toEqual(value);
-  });
-  it('round-trips omit canDelete', () => {
-    const value = {
-      workspaceId: 'test-value',
-      businessName: 'test-value',
-      billingTier: 'test-value',
-      receptionistCount: 1,
-      callsLast30Days: 1,
-      createdAtUnix: 1,
-      subscription: {
-        tierId: 'test-value',
-        subscriptionPriceUsd: 1,
-        billingPeriod: 'monthly_period',
-        billingPeriodEndUnix: 1,
-        cancelAtUnix: 1,
-        pendingDowngradeTier: 'test-value',
-        pendingDowngradeAtUnix: 1,
-      },
-      chargeCustomer: true,
-      hasPaymentIssue: true,
-      ownerEmail: 'test-value',
-      onboardingCompletedAtUnix: 1,
-      metadata: { key: 'test-value' },
-    } as never;
-    const wire = resellerWorkspaceSummaryRequest.jsonOrThrow(value);
-    const roundTripped = resellerWorkspaceSummaryResponse.parseOrThrow(wire);
-    expect(roundTripped).toEqual(value);
-  });
-  it('round-trips omit hasPaymentIssue', () => {
-    const value = {
-      workspaceId: 'test-value',
-      businessName: 'test-value',
-      billingTier: 'test-value',
-      receptionistCount: 1,
-      callsLast30Days: 1,
-      createdAtUnix: 1,
-      subscription: {
-        tierId: 'test-value',
-        subscriptionPriceUsd: 1,
-        billingPeriod: 'monthly_period',
-        billingPeriodEndUnix: 1,
-        cancelAtUnix: 1,
-        pendingDowngradeTier: 'test-value',
-        pendingDowngradeAtUnix: 1,
-      },
-      chargeCustomer: true,
-      canDelete: true,
-      ownerEmail: 'test-value',
-      onboardingCompletedAtUnix: 1,
-      metadata: { key: 'test-value' },
-    } as never;
-    const wire = resellerWorkspaceSummaryRequest.jsonOrThrow(value);
-    const roundTripped = resellerWorkspaceSummaryResponse.parseOrThrow(wire);
-    expect(roundTripped).toEqual(value);
-  });
-  it('round-trips omit ownerEmail', () => {
-    const value = {
-      workspaceId: 'test-value',
-      businessName: 'test-value',
-      billingTier: 'test-value',
-      receptionistCount: 1,
-      callsLast30Days: 1,
-      createdAtUnix: 1,
-      subscription: {
-        tierId: 'test-value',
-        subscriptionPriceUsd: 1,
-        billingPeriod: 'monthly_period',
-        billingPeriodEndUnix: 1,
-        cancelAtUnix: 1,
-        pendingDowngradeTier: 'test-value',
-        pendingDowngradeAtUnix: 1,
-      },
-      chargeCustomer: true,
-      canDelete: true,
-      hasPaymentIssue: true,
-      onboardingCompletedAtUnix: 1,
-      metadata: { key: 'test-value' },
-    } as never;
-    const wire = resellerWorkspaceSummaryRequest.jsonOrThrow(value);
-    const roundTripped = resellerWorkspaceSummaryResponse.parseOrThrow(wire);
-    expect(roundTripped).toEqual(value);
-  });
-  it('round-trips omit onboardingCompletedAtUnix', () => {
-    const value = {
-      workspaceId: 'test-value',
-      businessName: 'test-value',
-      billingTier: 'test-value',
-      receptionistCount: 1,
-      callsLast30Days: 1,
-      createdAtUnix: 1,
-      subscription: {
-        tierId: 'test-value',
-        subscriptionPriceUsd: 1,
-        billingPeriod: 'monthly_period',
-        billingPeriodEndUnix: 1,
-        cancelAtUnix: 1,
-        pendingDowngradeTier: 'test-value',
-        pendingDowngradeAtUnix: 1,
-      },
-      chargeCustomer: true,
-      canDelete: true,
-      hasPaymentIssue: true,
-      ownerEmail: 'test-value',
-      metadata: { key: 'test-value' },
     } as never;
     const wire = resellerWorkspaceSummaryRequest.jsonOrThrow(value);
     const roundTripped = resellerWorkspaceSummaryResponse.parseOrThrow(wire);
@@ -221,10 +67,165 @@ describe('ResellerWorkspaceSummary', () => {
     const roundTripped = resellerWorkspaceSummaryResponse.parseOrThrow(wire);
     expect(roundTripped).toEqual(value);
   });
+  it('round-trips omit subscription', () => {
+    const value = {
+      workspaceId: 'test-value',
+      businessName: 'test-value',
+      metadata: { key: 'test-value' },
+      billingTier: 'test-value',
+      receptionistCount: 1,
+      callsLast30Days: 1,
+      createdAtUnix: 1,
+      chargeCustomer: true,
+      canDelete: true,
+      hasPaymentIssue: true,
+      ownerEmail: 'test-value',
+      onboardingCompletedAtUnix: 1,
+    } as never;
+    const wire = resellerWorkspaceSummaryRequest.jsonOrThrow(value);
+    const roundTripped = resellerWorkspaceSummaryResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit chargeCustomer', () => {
+    const value = {
+      workspaceId: 'test-value',
+      businessName: 'test-value',
+      metadata: { key: 'test-value' },
+      billingTier: 'test-value',
+      receptionistCount: 1,
+      callsLast30Days: 1,
+      createdAtUnix: 1,
+      subscription: {
+        tierId: 'test-value',
+        subscriptionPriceUsd: 1,
+        billingPeriod: 'monthly_period',
+        billingPeriodEndUnix: 1,
+        cancelAtUnix: 1,
+        pendingDowngradeTier: 'test-value',
+        pendingDowngradeAtUnix: 1,
+      },
+      canDelete: true,
+      hasPaymentIssue: true,
+      ownerEmail: 'test-value',
+      onboardingCompletedAtUnix: 1,
+    } as never;
+    const wire = resellerWorkspaceSummaryRequest.jsonOrThrow(value);
+    const roundTripped = resellerWorkspaceSummaryResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit canDelete', () => {
+    const value = {
+      workspaceId: 'test-value',
+      businessName: 'test-value',
+      metadata: { key: 'test-value' },
+      billingTier: 'test-value',
+      receptionistCount: 1,
+      callsLast30Days: 1,
+      createdAtUnix: 1,
+      subscription: {
+        tierId: 'test-value',
+        subscriptionPriceUsd: 1,
+        billingPeriod: 'monthly_period',
+        billingPeriodEndUnix: 1,
+        cancelAtUnix: 1,
+        pendingDowngradeTier: 'test-value',
+        pendingDowngradeAtUnix: 1,
+      },
+      chargeCustomer: true,
+      hasPaymentIssue: true,
+      ownerEmail: 'test-value',
+      onboardingCompletedAtUnix: 1,
+    } as never;
+    const wire = resellerWorkspaceSummaryRequest.jsonOrThrow(value);
+    const roundTripped = resellerWorkspaceSummaryResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit hasPaymentIssue', () => {
+    const value = {
+      workspaceId: 'test-value',
+      businessName: 'test-value',
+      metadata: { key: 'test-value' },
+      billingTier: 'test-value',
+      receptionistCount: 1,
+      callsLast30Days: 1,
+      createdAtUnix: 1,
+      subscription: {
+        tierId: 'test-value',
+        subscriptionPriceUsd: 1,
+        billingPeriod: 'monthly_period',
+        billingPeriodEndUnix: 1,
+        cancelAtUnix: 1,
+        pendingDowngradeTier: 'test-value',
+        pendingDowngradeAtUnix: 1,
+      },
+      chargeCustomer: true,
+      canDelete: true,
+      ownerEmail: 'test-value',
+      onboardingCompletedAtUnix: 1,
+    } as never;
+    const wire = resellerWorkspaceSummaryRequest.jsonOrThrow(value);
+    const roundTripped = resellerWorkspaceSummaryResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit ownerEmail', () => {
+    const value = {
+      workspaceId: 'test-value',
+      businessName: 'test-value',
+      metadata: { key: 'test-value' },
+      billingTier: 'test-value',
+      receptionistCount: 1,
+      callsLast30Days: 1,
+      createdAtUnix: 1,
+      subscription: {
+        tierId: 'test-value',
+        subscriptionPriceUsd: 1,
+        billingPeriod: 'monthly_period',
+        billingPeriodEndUnix: 1,
+        cancelAtUnix: 1,
+        pendingDowngradeTier: 'test-value',
+        pendingDowngradeAtUnix: 1,
+      },
+      chargeCustomer: true,
+      canDelete: true,
+      hasPaymentIssue: true,
+      onboardingCompletedAtUnix: 1,
+    } as never;
+    const wire = resellerWorkspaceSummaryRequest.jsonOrThrow(value);
+    const roundTripped = resellerWorkspaceSummaryResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit onboardingCompletedAtUnix', () => {
+    const value = {
+      workspaceId: 'test-value',
+      businessName: 'test-value',
+      metadata: { key: 'test-value' },
+      billingTier: 'test-value',
+      receptionistCount: 1,
+      callsLast30Days: 1,
+      createdAtUnix: 1,
+      subscription: {
+        tierId: 'test-value',
+        subscriptionPriceUsd: 1,
+        billingPeriod: 'monthly_period',
+        billingPeriodEndUnix: 1,
+        cancelAtUnix: 1,
+        pendingDowngradeTier: 'test-value',
+        pendingDowngradeAtUnix: 1,
+      },
+      chargeCustomer: true,
+      canDelete: true,
+      hasPaymentIssue: true,
+      ownerEmail: 'test-value',
+    } as never;
+    const wire = resellerWorkspaceSummaryRequest.jsonOrThrow(value);
+    const roundTripped = resellerWorkspaceSummaryResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
   it('rejects a non-string workspaceId', () => {
     const value = {
       workspaceId: 42,
       businessName: 'test-value',
+      metadata: { key: 'test-value' },
       billingTier: 'test-value',
       receptionistCount: 1,
       callsLast30Days: 1,
@@ -243,7 +244,6 @@ describe('ResellerWorkspaceSummary', () => {
       hasPaymentIssue: true,
       ownerEmail: 'test-value',
       onboardingCompletedAtUnix: 1,
-      metadata: { key: 'test-value' },
     } as unknown;
     expect(() => resellerWorkspaceSummaryRequest.jsonOrThrow(value)).toThrow();
   });

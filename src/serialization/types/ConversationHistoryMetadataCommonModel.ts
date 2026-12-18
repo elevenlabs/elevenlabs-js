@@ -7,6 +7,7 @@ import {
 import type { AgentDefinitionSource } from './AgentDefinitionSource';
 import type { AsyncConversationMetadata } from './AsyncConversationMetadata';
 import type { AuthorizationMethod } from './AuthorizationMethod';
+import type { BatchCallingCampaignInformation } from './BatchCallingCampaignInformation';
 import type { ConversationChargingCommonModel } from './ConversationChargingCommonModel';
 import type { ConversationDeletionSettings } from './ConversationDeletionSettings';
 import type { ConversationHistoryBatchCallModel } from './ConversationHistoryBatchCallModel';
@@ -40,6 +41,7 @@ export declare namespace ConversationHistoryMetadataCommonModel {
     charging?: ConversationChargingCommonModel.Raw | null;
     phone_call?: ConversationHistoryMetadataCommonModelPhoneCall.Raw | null;
     batch_call?: ConversationHistoryBatchCallModel.Raw | null;
+    campaign?: BatchCallingCampaignInformation.Raw | null;
     termination_reason?: string | null;
     error?: ConversationHistoryErrorCommonModel.Raw | null;
     warnings?: string[] | null;

@@ -1,6 +1,11 @@
 import * as core from '../../core';
 import { UnitTestToolCallParameter, unitTestToolCallParameter } from './UnitTestToolCallParameter';
 
+/**
+ * For the escalate system tool in a simulation, `is_error` picks the outcome
+(false: handed over, true: failed) and `mock_result` is ignored. An exact
+condition on `escalation_rule` limits the mock to that rule.
+ */
 export interface ToolResponseMockConfigOutput {
   /** If the list is empty, the mock will always activate. */
   parameterConditions?: UnitTestToolCallParameter[];

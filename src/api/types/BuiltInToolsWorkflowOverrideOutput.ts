@@ -16,7 +16,7 @@ export interface BuiltInToolsWorkflowOverrideOutput {
   skipTurn?: SystemToolConfigOutput;
   /** The play DTMF tool */
   playKeypadTouchTone?: SystemToolConfigOutput;
-  /** The voicemail detection tool */
+  /** The voicemail detection tool ends the call when voicemail is detected. It can leave a spoken message before hanging up, run a saved tool after the call ends, or do both. */
   voicemailDetection?: SystemToolConfigOutput;
 }
 /**

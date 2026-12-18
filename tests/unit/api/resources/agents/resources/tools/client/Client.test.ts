@@ -116,7 +116,11 @@ describe('ToolsClient', () => {
     });
     Object.assign(service, { client: { callWithRawResponse } });
 
-    await service.getDependentAgents('test-value', { cursor: 'test-value', pageSize: 1 });
+    await service.getDependentAgents('test-value', {
+      cursor: 'test-value',
+      pageSize: 1,
+      includeBranches: true,
+    });
 
     expect(callWithRawResponse).toHaveBeenCalledTimes(1);
     const request = callWithRawResponse.mock.calls[0][0];
@@ -125,5 +129,6 @@ describe('ToolsClient', () => {
     expect(request.pathParams.get('tool_id')?.value).toEqual('test-value');
     expect(request.queryParams.get('cursor')?.value).toEqual('test-value');
     expect(request.queryParams.get('page_size')?.value).toEqual(1);
+    expect(request.queryParams.get('include_branches')?.value).toEqual(true);
   });
 });

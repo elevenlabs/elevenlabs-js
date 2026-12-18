@@ -16,7 +16,7 @@ export const TicketEventRequesterAuthorResponse: core.serialization.Schema<
 
 export declare namespace TicketEventRequesterAuthorResponse {
   export interface Raw {
-    id: string;
+    id: string | null;
     first_name: string | null;
     last_name: string | null;
     full_name: string | null;

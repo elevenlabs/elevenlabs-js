@@ -294,7 +294,9 @@ describe('TranscriptClient (wire)', () => {
     );
 
     const service = new TranscriptClient({ baseUrl } as BaseClientOptions);
-    const result = await service.regenerate('test-value', 'test-value', {});
+    const result = await service.regenerate('test-value', 'test-value', {
+      segmentIds: ['test-value'],
+    });
 
     expect(capturedRequests).toHaveLength(1);
     const { url, init } = capturedRequests[0];
@@ -303,7 +305,7 @@ describe('TranscriptClient (wire)', () => {
     expect(init.method).toBe('POST');
     expect(parsedUrl.pathname).toContain('test-value');
     expect(parsedUrl.pathname).toContain('test-value');
-    expect(JSON.parse(init.body as string)).toEqual({});
+    expect(JSON.parse(init.body as string)).toEqual({ segment_ids: ['test-value'] });
     expect(result).toEqual({
       regeneratedSegmentIds: ['test-value'],
       regeneratedSeconds: 1,
@@ -328,10 +330,12 @@ describe('TranscriptClient (wire)', () => {
 
     const service = new TranscriptClient({ baseUrl } as BaseClientOptions);
 
-    await expect(service.regenerate('test-value', 'test-value', {})).rejects.toBeInstanceOf(
-      UnprocessableEntityError,
-    );
-    await expect(service.regenerate('test-value', 'test-value', {})).rejects.toMatchObject({
+    await expect(
+      service.regenerate('test-value', 'test-value', { segmentIds: ['test-value'] }),
+    ).rejects.toBeInstanceOf(UnprocessableEntityError);
+    await expect(
+      service.regenerate('test-value', 'test-value', { segmentIds: ['test-value'] }),
+    ).rejects.toMatchObject({
       body: { detail: [{ loc: ['test-value'], msg: 'test-value', type: 'test-value' }] },
     });
   });

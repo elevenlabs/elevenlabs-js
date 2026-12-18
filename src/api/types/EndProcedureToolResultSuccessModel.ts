@@ -3,11 +3,16 @@ import {
   EndProcedureToolResultSuccessModelStatus,
   endProcedureToolResultSuccessModelStatus,
 } from './EndProcedureToolResultSuccessModelStatus';
+import {
+  EndProcedureCompletionBehavior,
+  endProcedureCompletionBehavior,
+} from './EndProcedureCompletionBehavior';
 
 export interface EndProcedureToolResultSuccessModel {
   status?: EndProcedureToolResultSuccessModelStatus;
   procedureId: string;
   procedureName: string;
+  completionBehavior?: EndProcedureCompletionBehavior;
   message?: string;
 }
 /**
@@ -21,6 +26,10 @@ export const endProcedureToolResultSuccessModel: core.serialization.Schema<
   status: core.serialization.lazy(() => endProcedureToolResultSuccessModelStatus).optional(),
   procedureId: core.serialization.property('procedure_id', core.serialization.string()),
   procedureName: core.serialization.property('procedure_name', core.serialization.string()),
+  completionBehavior: core.serialization.property(
+    'completion_behavior',
+    core.serialization.lazy(() => endProcedureCompletionBehavior).optional(),
+  ),
   message: core.serialization.string().optional(),
 });
 export const endProcedureToolResultSuccessModelResponse = endProcedureToolResultSuccessModel;

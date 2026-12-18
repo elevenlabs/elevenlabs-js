@@ -19,7 +19,7 @@ import {
 } from '../../../../../types/TicketSubscriberRequest';
 
 export interface CreateTicketRequest {
-  requester: CreateTicketRequestRequester;
+  requester?: CreateTicketRequestRequester;
   author: CreateTicketRequestAuthor;
   subject: string;
   description?: string;
@@ -36,7 +36,7 @@ export interface CreateTicketRequest {
  */
 export const createTicketRequest: core.serialization.Schema<any, CreateTicketRequest> =
   core.serialization.object({
-    requester: core.serialization.lazy(() => createTicketRequestRequester),
+    requester: core.serialization.lazy(() => createTicketRequestRequester).optional(),
     author: core.serialization.lazy(() => createTicketRequestAuthor),
     subject: core.serialization.string(),
     description: core.serialization.string().optional(),

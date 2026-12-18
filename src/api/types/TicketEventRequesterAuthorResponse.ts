@@ -5,7 +5,7 @@ import {
 } from './TicketEventRequesterAuthorResponseType';
 
 export interface TicketEventRequesterAuthorResponse {
-  id: string;
+  id?: string;
   firstName?: string;
   lastName?: string;
   fullName?: string;
@@ -20,7 +20,7 @@ export const ticketEventRequesterAuthorResponse: core.serialization.Schema<
   any,
   TicketEventRequesterAuthorResponse
 > = core.serialization.object({
-  id: core.serialization.string(),
+  id: core.serialization.string().optional(),
   firstName: core.serialization.property('first_name', core.serialization.string().optional()),
   lastName: core.serialization.property('last_name', core.serialization.string().optional()),
   fullName: core.serialization.property('full_name', core.serialization.string().optional()),

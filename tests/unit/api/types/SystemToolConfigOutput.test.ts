@@ -34,6 +34,11 @@ describe('SystemToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       params: { systemToolType: 'end_call' },
     } as never;
     const wire = systemToolConfigOutputRequest.jsonOrThrow(value);
@@ -61,6 +66,11 @@ describe('SystemToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       params: { systemToolType: 'end_call' },
     } as never;
     const wire = systemToolConfigOutputRequest.jsonOrThrow(value);
@@ -88,6 +98,11 @@ describe('SystemToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       params: { systemToolType: 'end_call' },
     } as never;
     const wire = systemToolConfigOutputRequest.jsonOrThrow(value);
@@ -115,6 +130,11 @@ describe('SystemToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       params: { systemToolType: 'end_call' },
     } as never;
     const wire = systemToolConfigOutputRequest.jsonOrThrow(value);
@@ -142,6 +162,11 @@ describe('SystemToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       params: { systemToolType: 'end_call' },
     } as never;
     const wire = systemToolConfigOutputRequest.jsonOrThrow(value);
@@ -169,6 +194,11 @@ describe('SystemToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       params: { systemToolType: 'end_call' },
     } as never;
     const wire = systemToolConfigOutputRequest.jsonOrThrow(value);
@@ -196,6 +226,11 @@ describe('SystemToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       params: { systemToolType: 'end_call' },
     } as never;
     const wire = systemToolConfigOutputRequest.jsonOrThrow(value);
@@ -223,6 +258,11 @@ describe('SystemToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       params: { systemToolType: 'end_call' },
     } as never;
     const wire = systemToolConfigOutputRequest.jsonOrThrow(value);
@@ -242,6 +282,11 @@ describe('SystemToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       params: { systemToolType: 'end_call' },
     } as never;
     const wire = systemToolConfigOutputRequest.jsonOrThrow(value);
@@ -269,6 +314,11 @@ describe('SystemToolConfigOutput', () => {
       ],
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       params: { systemToolType: 'end_call' },
     } as never;
     const wire = systemToolConfigOutputRequest.jsonOrThrow(value);
@@ -296,6 +346,11 @@ describe('SystemToolConfigOutput', () => {
       ],
       toolCallSound: 'typing',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       params: { systemToolType: 'end_call' },
     } as never;
     const wire = systemToolConfigOutputRequest.jsonOrThrow(value);
@@ -323,6 +378,39 @@ describe('SystemToolConfigOutput', () => {
       ],
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
+      params: { systemToolType: 'end_call' },
+    } as never;
+    const wire = systemToolConfigOutputRequest.jsonOrThrow(value);
+    const roundTripped = systemToolConfigOutputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit largeResultHandling', () => {
+    const value = {
+      type: 'system',
+      name: 'test-value',
+      description: 'test-value',
+      responseTimeoutSecs: 1,
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      toolErrorHandlingMode: 'auto',
       params: { systemToolType: 'end_call' },
     } as never;
     const wire = systemToolConfigOutputRequest.jsonOrThrow(value);
@@ -351,6 +439,11 @@ describe('SystemToolConfigOutput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       toolErrorHandlingMode: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       params: { systemToolType: 'end_call' },
     } as unknown;
     expect(() => systemToolConfigOutputRequest.jsonOrThrow(value)).toThrow();

@@ -57,5 +57,17 @@ export declare namespace ReceptionAgentInfoResponseCurrency {
     | 'NGN'
     | 'KES'
     | 'PKR'
-    | 'GEL';
+    | 'GEL'
+    | 'UYU'
+    | 'CRC'
+    | 'GTQ'
+    | 'BOB'
+    | 'PYG'
+    | 'MAD'
+    | 'JOD'
+    | 'BHD'
+    | 'OMR'
+    | 'ZMW'
+    | 'MKD'
+    | 'NPR';
 }

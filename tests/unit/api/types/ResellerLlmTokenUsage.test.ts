@@ -13,13 +13,17 @@ import {
 // own fields. Invalid cases assert the request schema rejects a wrong-typed required property.
 describe('ResellerLlmTokenUsage', () => {
   it('round-trips fully populated', () => {
-    const value = { chargeType: 'llm_input_tokens', quantity: 1 } as never;
+    const value = { chargeType: 'llm_input_tokens', model: 'gpt-4o-mini', quantity: 1 } as never;
     const wire = resellerLlmTokenUsageRequest.jsonOrThrow(value);
     const roundTripped = resellerLlmTokenUsageResponse.parseOrThrow(wire);
     expect(roundTripped).toEqual(value);
   });
   it('rejects a non-numeric quantity', () => {
-    const value = { chargeType: 'llm_input_tokens', quantity: 'not-a-number' } as unknown;
+    const value = {
+      chargeType: 'llm_input_tokens',
+      model: 'gpt-4o-mini',
+      quantity: 'not-a-number',
+    } as unknown;
     expect(() => resellerLlmTokenUsageRequest.jsonOrThrow(value)).toThrow();
   });
 });

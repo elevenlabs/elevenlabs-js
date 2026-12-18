@@ -29,6 +29,11 @@ export const bodyVideoToMusicV1MusicVideoToMusicPost = core.serialization.object
     'use_audio_as_reference',
     core.serialization.boolean().optional(),
   ),
+  finetuneId: core.serialization.property('finetune_id', core.serialization.string().optional()),
+  finetuneStrength: core.serialization.property(
+    'finetune_strength',
+    core.serialization.number().optional(),
+  ),
   signWithC2Pa: core.serialization.property(
     'sign_with_c2pa',
     core.serialization.boolean().optional(),

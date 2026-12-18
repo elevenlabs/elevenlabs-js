@@ -15,13 +15,22 @@ describe('EndProcedureToolConfig', () => {
   it('round-trips fully populated', () => {
     const value = {
       procedures: { key: { procedureId: 'test-value', versionId: 'test-value' } },
+      completionBehavior: 'continue',
     } as never;
     const wire = endProcedureToolConfigRequest.jsonOrThrow(value);
     const roundTripped = endProcedureToolConfigResponse.parseOrThrow(wire);
     expect(roundTripped).toEqual(value);
   });
   it('round-trips omit procedures', () => {
-    const value = {} as never;
+    const value = { completionBehavior: 'continue' } as never;
+    const wire = endProcedureToolConfigRequest.jsonOrThrow(value);
+    const roundTripped = endProcedureToolConfigResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit completionBehavior', () => {
+    const value = {
+      procedures: { key: { procedureId: 'test-value', versionId: 'test-value' } },
+    } as never;
     const wire = endProcedureToolConfigRequest.jsonOrThrow(value);
     const roundTripped = endProcedureToolConfigResponse.parseOrThrow(wire);
     expect(roundTripped).toEqual(value);

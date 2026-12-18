@@ -775,6 +775,7 @@ describe('ToolsClient (wire)', () => {
     const result = await service.getDependentAgents('test-value', {
       cursor: 'test-value',
       pageSize: 1,
+      includeBranches: true,
     });
 
     expect(capturedRequests).toHaveLength(1);
@@ -785,6 +786,7 @@ describe('ToolsClient (wire)', () => {
     expect(parsedUrl.pathname).toContain('test-value');
     expect(parsedUrl.searchParams.get('cursor')).toBe('test-value');
     expect(parsedUrl.searchParams.get('page_size')).toBe('1');
+    expect(parsedUrl.searchParams.get('include_branches')).toBe('true');
     expect(result).toEqual({
       agents: [
         {
@@ -827,10 +829,18 @@ describe('ToolsClient (wire)', () => {
     const service = new ToolsClient({ baseUrl } as BaseClientOptions);
 
     await expect(
-      service.getDependentAgents('test-value', { cursor: 'test-value', pageSize: 1 }),
+      service.getDependentAgents('test-value', {
+        cursor: 'test-value',
+        pageSize: 1,
+        includeBranches: true,
+      }),
     ).rejects.toBeInstanceOf(UnprocessableEntityError);
     await expect(
-      service.getDependentAgents('test-value', { cursor: 'test-value', pageSize: 1 }),
+      service.getDependentAgents('test-value', {
+        cursor: 'test-value',
+        pageSize: 1,
+        includeBranches: true,
+      }),
     ).rejects.toMatchObject({
       body: { detail: [{ loc: ['test-value'], msg: 'test-value', type: 'test-value' }] },
     });

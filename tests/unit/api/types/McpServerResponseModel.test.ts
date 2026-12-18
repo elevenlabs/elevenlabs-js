@@ -33,6 +33,11 @@ describe('McpServerResponseModel', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         executionMode: 'immediate',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         responseTimeoutSecs: 5,
         toolConfigOverrides: [
           {
@@ -89,6 +94,11 @@ describe('McpServerResponseModel', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         executionMode: 'immediate',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         responseTimeoutSecs: 5,
         toolConfigOverrides: [
           {
@@ -137,6 +147,11 @@ describe('McpServerResponseModel', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         executionMode: 'immediate',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         responseTimeoutSecs: 5,
         toolConfigOverrides: [
           {
@@ -183,6 +198,11 @@ describe('McpServerResponseModel', () => {
         toolCallSound: 'typing',
         toolCallSoundBehavior: 'auto',
         executionMode: 'immediate',
+        largeResultHandling: {
+          enabled: true,
+          maxTextResultLength: 262144,
+          maxVoiceResultLength: 262144,
+        },
         responseTimeoutSecs: 5,
         toolConfigOverrides: [
           {

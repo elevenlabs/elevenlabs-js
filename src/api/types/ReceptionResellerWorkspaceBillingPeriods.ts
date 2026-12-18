@@ -7,6 +7,8 @@ import {
 export interface ReceptionResellerWorkspaceBillingPeriods {
   workspaceId: string;
   businessName: string;
+  /** Your own key-value pairs for the workspace. */
+  metadata?: Record<string, string>;
   /** Closed periods, newest first. */
   periods: ReceptionResellerBillingPeriod[];
 }
@@ -20,6 +22,9 @@ export const receptionResellerWorkspaceBillingPeriods: core.serialization.Schema
 > = core.serialization.object({
   workspaceId: core.serialization.property('workspace_id', core.serialization.string()),
   businessName: core.serialization.property('business_name', core.serialization.string()),
+  metadata: core.serialization
+    .record(core.serialization.string(), core.serialization.string())
+    .optional(),
   periods: core.serialization.list(core.serialization.lazy(() => receptionResellerBillingPeriod)),
 });
 export const receptionResellerWorkspaceBillingPeriodsResponse =

@@ -7,6 +7,7 @@ import {
 import type { TicketEventAiAgentAuthorResponse as _TicketEventAiAgentAuthorResponse } from './TicketEventAiAgentAuthorResponse';
 import type { TicketEventHumanAgentAuthorResponse as _TicketEventHumanAgentAuthorResponse } from './TicketEventHumanAgentAuthorResponse';
 import type { TicketEventRequesterAuthorResponse as _TicketEventRequesterAuthorResponse } from './TicketEventRequesterAuthorResponse';
+import type { TicketEventThirdPartyAuthorResponse as _TicketEventThirdPartyAuthorResponse } from './TicketEventThirdPartyAuthorResponse';
 
 export const TicketSubscribersChangedEventResponseAuthor: core.serialization.Schema<
   TicketSubscribersChangedEventResponseAuthor.Raw,
@@ -16,11 +17,15 @@ export const TicketSubscribersChangedEventResponseAuthor: core.serialization.Sch
 export declare namespace TicketSubscribersChangedEventResponseAuthor {
   export type Raw =
     | TicketSubscribersChangedEventResponseAuthor.Requester
+    | TicketSubscribersChangedEventResponseAuthor.ThirdParty
     | TicketSubscribersChangedEventResponseAuthor.AiAgent
     | TicketSubscribersChangedEventResponseAuthor.HumanAgent;
 
   export interface Requester extends _TicketEventRequesterAuthorResponse.Raw {
     type: 'requester';
+  }
+  export interface ThirdParty extends _TicketEventThirdPartyAuthorResponse.Raw {
+    type: 'third_party';
   }
   export interface AiAgent extends _TicketEventAiAgentAuthorResponse.Raw {
     type: 'ai_agent';

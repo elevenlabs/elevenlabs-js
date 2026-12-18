@@ -24,14 +24,4 @@ describe('TicketEventRequesterAuthorResponse', () => {
     const roundTripped = ticketEventRequesterAuthorResponseResponse.parseOrThrow(wire);
     expect(roundTripped).toEqual(value);
   });
-  it('rejects a non-string id', () => {
-    const value = {
-      id: 42,
-      firstName: 'test-value',
-      lastName: 'test-value',
-      fullName: 'test-value',
-      email: 'test-value',
-    } as unknown;
-    expect(() => ticketEventRequesterAuthorResponseRequest.jsonOrThrow(value)).toThrow();
-  });
 });

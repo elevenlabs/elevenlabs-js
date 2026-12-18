@@ -22,6 +22,11 @@ describe('McpToolConfigOverrideInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -56,6 +61,11 @@ describe('McpToolConfigOverrideInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -90,6 +100,11 @@ describe('McpToolConfigOverrideInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -124,6 +139,11 @@ describe('McpToolConfigOverrideInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -158,6 +178,11 @@ describe('McpToolConfigOverrideInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -192,6 +217,11 @@ describe('McpToolConfigOverrideInput', () => {
       interruptionMode: 'allow',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -226,6 +256,11 @@ describe('McpToolConfigOverrideInput', () => {
       interruptionMode: 'allow',
       toolCallSound: 'typing',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -260,6 +295,46 @@ describe('McpToolConfigOverrideInput', () => {
       interruptionMode: 'allow',
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
+      responseTimeoutSecs: 5,
+      assignments: [
+        {
+          source: 'response',
+          dynamicVariable: 'test-value',
+          valuePath: 'test-value',
+          sanitize: true,
+          preserveNativeType: true,
+        },
+      ],
+      inputOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
+      responseMocks: [
+        {
+          parameterConditions: [
+            { eval: { type: 'llm', description: 'test-value' }, path: 'test-value' },
+          ],
+          mockResult: 'test-value',
+          isError: true,
+        },
+      ],
+    } as never;
+    const wire = mcpToolConfigOverrideInputRequest.jsonOrThrow(value);
+    const roundTripped = mcpToolConfigOverrideInputResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit largeResultHandling', () => {
+    const value = {
+      toolName: 'test-value',
+      forcePreToolSpeech: true,
+      preToolSpeech: 'auto',
+      disableInterruptions: true,
+      interruptionMode: 'allow',
+      toolCallSound: 'typing',
+      toolCallSoundBehavior: 'auto',
+      executionMode: 'immediate',
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -295,6 +370,11 @@ describe('McpToolConfigOverrideInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       assignments: [
         {
           source: 'response',
@@ -329,6 +409,11 @@ describe('McpToolConfigOverrideInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       inputOverrides: { key: { constantValue: 'test-value', source: 'constant' } },
       responseMocks: [
@@ -355,6 +440,11 @@ describe('McpToolConfigOverrideInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -389,6 +479,11 @@ describe('McpToolConfigOverrideInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {
@@ -415,6 +510,11 @@ describe('McpToolConfigOverrideInput', () => {
       toolCallSound: 'typing',
       toolCallSoundBehavior: 'auto',
       executionMode: 'immediate',
+      largeResultHandling: {
+        enabled: true,
+        maxTextResultLength: 262144,
+        maxVoiceResultLength: 262144,
+      },
       responseTimeoutSecs: 5,
       assignments: [
         {

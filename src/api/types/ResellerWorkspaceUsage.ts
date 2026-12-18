@@ -8,6 +8,8 @@ export interface ResellerWorkspaceUsage {
   llmTokens: ResellerLlmTokenUsage[];
   workspaceId: string;
   businessName: string;
+  /** Your own key-value pairs for the workspace. */
+  metadata?: Record<string, string>;
   /** Numbers assigned to the business's receptionists now. */
   phoneNumbers: string[];
   /** The business's totals split by receptionist. */
@@ -26,6 +28,9 @@ export const resellerWorkspaceUsage: core.serialization.Schema<any, ResellerWork
     ),
     workspaceId: core.serialization.property('workspace_id', core.serialization.string()),
     businessName: core.serialization.property('business_name', core.serialization.string()),
+    metadata: core.serialization
+      .record(core.serialization.string(), core.serialization.string())
+      .optional(),
     phoneNumbers: core.serialization.property(
       'phone_numbers',
       core.serialization.list(core.serialization.string()),
