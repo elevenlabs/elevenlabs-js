@@ -1,1 +1,3 @@
-export * from "./BodyShareWorkspaceResourceV1WorkspaceResourcesResourceIdSharePostRole.js";
+export * from './BodyShareWorkspaceResourceV1WorkspaceResourcesResourceIdSharePost';
+export * from './BodyShareWorkspaceResourceV1WorkspaceResourcesResourceIdSharePostRole';
+export * from './BodyUnshareWorkspaceResourceV1WorkspaceResourcesResourceIdUnsharePost';

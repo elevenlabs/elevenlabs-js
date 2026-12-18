@@ -1,1 +1,3 @@
-export * from "./client/index.js";
+export * from './types/AssignConversationTagsRequestModel';
+export * from './types/CreateConversationTagRequestModel';
+export * from './types/PatchConversationTagRequestModel';

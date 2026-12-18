@@ -1,0 +1,4 @@
+import { ConversationAgentResponseAgentResponseEventAttachmentsItem } from './ConversationAgentResponseAgentResponseEventAttachmentsItem';
+
+export type ConversationAgentResponseAgentResponseEventAttachments =
+  ConversationAgentResponseAgentResponseEventAttachmentsItem[];

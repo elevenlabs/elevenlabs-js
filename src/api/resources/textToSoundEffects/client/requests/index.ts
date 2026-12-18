@@ -1,1 +1,1 @@
-export type { CreateSoundEffectRequest } from "./CreateSoundEffectRequest.js";
+export type { CreateSoundEffectRequest } from './CreateSoundEffectRequest';

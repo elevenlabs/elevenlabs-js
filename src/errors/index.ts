@@ -1,2 +1,1 @@
-export { ElevenLabsError } from "./ElevenLabsError.js";
-export { ElevenLabsTimeoutError } from "./ElevenLabsTimeoutError.js";
+export { ElevenLabsError, ElevenLabsTimeoutError } from '../http/errors';

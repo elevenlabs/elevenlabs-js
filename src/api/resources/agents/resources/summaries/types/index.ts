@@ -1,1 +1,1 @@
-export * from "./GetSummariesResponseValue.js";
+export type { GetSummariesResponseValue } from './GetSummariesResponseValue';

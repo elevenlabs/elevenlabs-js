@@ -1,1 +1,1 @@
-export {};
+export { LanguagesClient } from './Client';

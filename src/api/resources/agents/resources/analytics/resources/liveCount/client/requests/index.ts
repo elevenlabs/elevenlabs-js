@@ -1,1 +1,1 @@
-export type { GetLiveCountRequest } from "./GetLiveCountRequest.js";
+export type { GetLiveCountRequest } from './GetLiveCountRequest';

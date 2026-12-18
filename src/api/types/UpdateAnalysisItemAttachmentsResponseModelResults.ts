@@ -1,0 +1,4 @@
+import { UpdateAnalysisItemAttachmentsResponseModelResultsItem } from './UpdateAnalysisItemAttachmentsResponseModelResultsItem';
+
+export type UpdateAnalysisItemAttachmentsResponseModelResults =
+  UpdateAnalysisItemAttachmentsResponseModelResultsItem[];

@@ -1,1 +1,1 @@
-export * from "./ListImageRequestStatus.js";
+export { ListImageRequestStatus } from './ListImageRequestStatus';

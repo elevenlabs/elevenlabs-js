@@ -1,1 +1,1 @@
-export * from "./ws.js";
+export * from './ws';

@@ -1,0 +1,49 @@
+import type * as ElevenLabs from '../../api';
+import * as core from '../../core';
+import { conversationInitiationClientDataSourceInfoSource } from '../../api/types/ConversationInitiationClientDataSourceInfoSource';
+
+export const ConversationInitiationClientDataSourceInfoSource: core.serialization.Schema<
+  ConversationInitiationClientDataSourceInfoSource.Raw,
+  ElevenLabs.ConversationInitiationClientDataSourceInfoSource
+> = conversationInitiationClientDataSourceInfoSource;
+
+export declare namespace ConversationInitiationClientDataSourceInfoSource {
+  export type Raw =
+    | 'unknown'
+    | 'android_sdk'
+    | 'node_js_sdk'
+    | 'react_native_sdk'
+    | 'react_sdk'
+    | 'js_sdk'
+    | 'python_sdk'
+    | 'dotnet_sdk'
+    | 'go_sdk'
+    | 'java_sdk'
+    | 'php_sdk'
+    | 'ruby_sdk'
+    | 'rust_sdk'
+    | 'widget'
+    | 'sip_trunk'
+    | 'twilio'
+    | 'exotel'
+    | 'genesys'
+    | 'avaya'
+    | 'audiocodes'
+    | 'swift_sdk'
+    | 'whatsapp'
+    | 'twilio_sms'
+    | 'flutter_sdk'
+    | 'unity_sdk'
+    | 'zendesk_integration'
+    | 'slack_integration'
+    | 'telegram_integration'
+    | 'intercom_integration'
+    | 'freshdesk_integration'
+    | 'plain_integration'
+    | 'salesforce_integration'
+    | 'template_preview'
+    | 'genesys_bot_connector'
+    | 'subagent_tool'
+    | 'agent_messages_api'
+    | 'websocket_api';
+}

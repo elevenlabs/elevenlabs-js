@@ -1,1 +1,1 @@
-export {};
+export { AudioClient } from './Client';

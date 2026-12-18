@@ -1,1 +1,1 @@
-export type { ListVideoRequest } from "./ListVideoRequest.js";
+export type { ListVideoRequest } from './ListVideoRequest';

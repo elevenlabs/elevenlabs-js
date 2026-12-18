@@ -1,1 +1,1 @@
-export { TextToDialogueMultiContextSocketResponse } from "./TextToDialogueMultiContextSocketResponse.js";
+export * from './TextToDialogueMultiContextSocketResponse';

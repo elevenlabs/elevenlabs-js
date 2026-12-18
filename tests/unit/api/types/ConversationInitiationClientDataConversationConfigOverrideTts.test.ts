@@ -1,0 +1,330 @@
+import { describe, it, expect } from '@jest/globals';
+import {
+  conversationInitiationClientDataConversationConfigOverrideTts,
+  conversationInitiationClientDataConversationConfigOverrideTtsRequest,
+  conversationInitiationClientDataConversationConfigOverrideTtsResponse,
+} from '../../../../src/api/types/ConversationInitiationClientDataConversationConfigOverrideTts';
+
+// Round-trip cases assert toEqual (not toStrictEqual): the generated request/response transforms
+// always emit every declared key, so an omitted optional comes back as an explicit `undefined`.
+// Union-branch cases assert acceptance only. Discriminable unions emit z.discriminatedUnion under
+// fernMode and round-trip exactly; every other union stays a flat z.union, which is
+// first-match-wins — a later branch can validate against an earlier member and lose that member's
+// own fields. Invalid cases assert the request schema rejects a wrong-typed required property.
+describe('ConversationInitiationClientDataConversationConfigOverrideTts', () => {
+  it('round-trips fully populated', () => {
+    const value = {
+      modelId: 'eleven_turbo_v2',
+      voiceId: 'test-value',
+      supportedVoices: [
+        {
+          label: 'test-value',
+          voiceId: 'test-value',
+          description: 'test-value',
+          language: 'test-value',
+          modelFamily: 'turbo',
+          optimizeStreamingLatency: 0,
+          stability: 0,
+          speed: 0.7,
+          similarityBoost: 0,
+          cloneStrength: 0,
+          gainDb: -12,
+        },
+      ],
+      stability: 1,
+      speed: 1,
+      similarityBoost: 1,
+      cloneStrength: 1,
+      gainDb: 1,
+      pronunciationDictionaryLocators: [
+        { pronunciationDictionaryId: 'test-value', versionId: 'test-value' },
+      ],
+    } as never;
+    const wire =
+      conversationInitiationClientDataConversationConfigOverrideTtsRequest.jsonOrThrow(value);
+    const roundTripped =
+      conversationInitiationClientDataConversationConfigOverrideTtsResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit modelId', () => {
+    const value = {
+      voiceId: 'test-value',
+      supportedVoices: [
+        {
+          label: 'test-value',
+          voiceId: 'test-value',
+          description: 'test-value',
+          language: 'test-value',
+          modelFamily: 'turbo',
+          optimizeStreamingLatency: 0,
+          stability: 0,
+          speed: 0.7,
+          similarityBoost: 0,
+          cloneStrength: 0,
+          gainDb: -12,
+        },
+      ],
+      stability: 1,
+      speed: 1,
+      similarityBoost: 1,
+      cloneStrength: 1,
+      gainDb: 1,
+      pronunciationDictionaryLocators: [
+        { pronunciationDictionaryId: 'test-value', versionId: 'test-value' },
+      ],
+    } as never;
+    const wire =
+      conversationInitiationClientDataConversationConfigOverrideTtsRequest.jsonOrThrow(value);
+    const roundTripped =
+      conversationInitiationClientDataConversationConfigOverrideTtsResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit voiceId', () => {
+    const value = {
+      modelId: 'eleven_turbo_v2',
+      supportedVoices: [
+        {
+          label: 'test-value',
+          voiceId: 'test-value',
+          description: 'test-value',
+          language: 'test-value',
+          modelFamily: 'turbo',
+          optimizeStreamingLatency: 0,
+          stability: 0,
+          speed: 0.7,
+          similarityBoost: 0,
+          cloneStrength: 0,
+          gainDb: -12,
+        },
+      ],
+      stability: 1,
+      speed: 1,
+      similarityBoost: 1,
+      cloneStrength: 1,
+      gainDb: 1,
+      pronunciationDictionaryLocators: [
+        { pronunciationDictionaryId: 'test-value', versionId: 'test-value' },
+      ],
+    } as never;
+    const wire =
+      conversationInitiationClientDataConversationConfigOverrideTtsRequest.jsonOrThrow(value);
+    const roundTripped =
+      conversationInitiationClientDataConversationConfigOverrideTtsResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit supportedVoices', () => {
+    const value = {
+      modelId: 'eleven_turbo_v2',
+      voiceId: 'test-value',
+      stability: 1,
+      speed: 1,
+      similarityBoost: 1,
+      cloneStrength: 1,
+      gainDb: 1,
+      pronunciationDictionaryLocators: [
+        { pronunciationDictionaryId: 'test-value', versionId: 'test-value' },
+      ],
+    } as never;
+    const wire =
+      conversationInitiationClientDataConversationConfigOverrideTtsRequest.jsonOrThrow(value);
+    const roundTripped =
+      conversationInitiationClientDataConversationConfigOverrideTtsResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit stability', () => {
+    const value = {
+      modelId: 'eleven_turbo_v2',
+      voiceId: 'test-value',
+      supportedVoices: [
+        {
+          label: 'test-value',
+          voiceId: 'test-value',
+          description: 'test-value',
+          language: 'test-value',
+          modelFamily: 'turbo',
+          optimizeStreamingLatency: 0,
+          stability: 0,
+          speed: 0.7,
+          similarityBoost: 0,
+          cloneStrength: 0,
+          gainDb: -12,
+        },
+      ],
+      speed: 1,
+      similarityBoost: 1,
+      cloneStrength: 1,
+      gainDb: 1,
+      pronunciationDictionaryLocators: [
+        { pronunciationDictionaryId: 'test-value', versionId: 'test-value' },
+      ],
+    } as never;
+    const wire =
+      conversationInitiationClientDataConversationConfigOverrideTtsRequest.jsonOrThrow(value);
+    const roundTripped =
+      conversationInitiationClientDataConversationConfigOverrideTtsResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit speed', () => {
+    const value = {
+      modelId: 'eleven_turbo_v2',
+      voiceId: 'test-value',
+      supportedVoices: [
+        {
+          label: 'test-value',
+          voiceId: 'test-value',
+          description: 'test-value',
+          language: 'test-value',
+          modelFamily: 'turbo',
+          optimizeStreamingLatency: 0,
+          stability: 0,
+          speed: 0.7,
+          similarityBoost: 0,
+          cloneStrength: 0,
+          gainDb: -12,
+        },
+      ],
+      stability: 1,
+      similarityBoost: 1,
+      cloneStrength: 1,
+      gainDb: 1,
+      pronunciationDictionaryLocators: [
+        { pronunciationDictionaryId: 'test-value', versionId: 'test-value' },
+      ],
+    } as never;
+    const wire =
+      conversationInitiationClientDataConversationConfigOverrideTtsRequest.jsonOrThrow(value);
+    const roundTripped =
+      conversationInitiationClientDataConversationConfigOverrideTtsResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit similarityBoost', () => {
+    const value = {
+      modelId: 'eleven_turbo_v2',
+      voiceId: 'test-value',
+      supportedVoices: [
+        {
+          label: 'test-value',
+          voiceId: 'test-value',
+          description: 'test-value',
+          language: 'test-value',
+          modelFamily: 'turbo',
+          optimizeStreamingLatency: 0,
+          stability: 0,
+          speed: 0.7,
+          similarityBoost: 0,
+          cloneStrength: 0,
+          gainDb: -12,
+        },
+      ],
+      stability: 1,
+      speed: 1,
+      cloneStrength: 1,
+      gainDb: 1,
+      pronunciationDictionaryLocators: [
+        { pronunciationDictionaryId: 'test-value', versionId: 'test-value' },
+      ],
+    } as never;
+    const wire =
+      conversationInitiationClientDataConversationConfigOverrideTtsRequest.jsonOrThrow(value);
+    const roundTripped =
+      conversationInitiationClientDataConversationConfigOverrideTtsResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit cloneStrength', () => {
+    const value = {
+      modelId: 'eleven_turbo_v2',
+      voiceId: 'test-value',
+      supportedVoices: [
+        {
+          label: 'test-value',
+          voiceId: 'test-value',
+          description: 'test-value',
+          language: 'test-value',
+          modelFamily: 'turbo',
+          optimizeStreamingLatency: 0,
+          stability: 0,
+          speed: 0.7,
+          similarityBoost: 0,
+          cloneStrength: 0,
+          gainDb: -12,
+        },
+      ],
+      stability: 1,
+      speed: 1,
+      similarityBoost: 1,
+      gainDb: 1,
+      pronunciationDictionaryLocators: [
+        { pronunciationDictionaryId: 'test-value', versionId: 'test-value' },
+      ],
+    } as never;
+    const wire =
+      conversationInitiationClientDataConversationConfigOverrideTtsRequest.jsonOrThrow(value);
+    const roundTripped =
+      conversationInitiationClientDataConversationConfigOverrideTtsResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit gainDb', () => {
+    const value = {
+      modelId: 'eleven_turbo_v2',
+      voiceId: 'test-value',
+      supportedVoices: [
+        {
+          label: 'test-value',
+          voiceId: 'test-value',
+          description: 'test-value',
+          language: 'test-value',
+          modelFamily: 'turbo',
+          optimizeStreamingLatency: 0,
+          stability: 0,
+          speed: 0.7,
+          similarityBoost: 0,
+          cloneStrength: 0,
+          gainDb: -12,
+        },
+      ],
+      stability: 1,
+      speed: 1,
+      similarityBoost: 1,
+      cloneStrength: 1,
+      pronunciationDictionaryLocators: [
+        { pronunciationDictionaryId: 'test-value', versionId: 'test-value' },
+      ],
+    } as never;
+    const wire =
+      conversationInitiationClientDataConversationConfigOverrideTtsRequest.jsonOrThrow(value);
+    const roundTripped =
+      conversationInitiationClientDataConversationConfigOverrideTtsResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit pronunciationDictionaryLocators', () => {
+    const value = {
+      modelId: 'eleven_turbo_v2',
+      voiceId: 'test-value',
+      supportedVoices: [
+        {
+          label: 'test-value',
+          voiceId: 'test-value',
+          description: 'test-value',
+          language: 'test-value',
+          modelFamily: 'turbo',
+          optimizeStreamingLatency: 0,
+          stability: 0,
+          speed: 0.7,
+          similarityBoost: 0,
+          cloneStrength: 0,
+          gainDb: -12,
+        },
+      ],
+      stability: 1,
+      speed: 1,
+      similarityBoost: 1,
+      cloneStrength: 1,
+      gainDb: 1,
+    } as never;
+    const wire =
+      conversationInitiationClientDataConversationConfigOverrideTtsRequest.jsonOrThrow(value);
+    const roundTripped =
+      conversationInitiationClientDataConversationConfigOverrideTtsResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+});

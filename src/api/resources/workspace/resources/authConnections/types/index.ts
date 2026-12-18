@@ -1,4 +1,4 @@
-export * from "./CreateAuthConnectionsRequestBody.js";
-export * from "./CreateAuthConnectionsResponse.js";
-export * from "./UpdateAuthConnectionsRequestBody.js";
-export * from "./UpdateAuthConnectionsResponse.js";
+export type { CreateAuthConnectionsResponse } from './CreateAuthConnectionsResponse';
+export type { CreateAuthConnectionsRequestBody } from './CreateAuthConnectionsRequestBody';
+export type { UpdateAuthConnectionsResponse } from './UpdateAuthConnectionsResponse';
+export type { UpdateAuthConnectionsRequestBody } from './UpdateAuthConnectionsRequestBody';

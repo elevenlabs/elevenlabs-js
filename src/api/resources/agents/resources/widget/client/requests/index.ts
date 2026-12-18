@@ -1,1 +1,1 @@
-export type { GetWidgetRequest } from "./GetWidgetRequest.js";
+export type { GetWidgetRequest } from './GetWidgetRequest';

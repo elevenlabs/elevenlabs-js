@@ -1,0 +1,4 @@
+import { TextToDialogueClientMessagePronunciationDictionaryLocatorsItem } from './TextToDialogueClientMessagePronunciationDictionaryLocatorsItem';
+
+export type TextToDialogueClientMessagePronunciationDictionaryLocators =
+  TextToDialogueClientMessagePronunciationDictionaryLocatorsItem[];

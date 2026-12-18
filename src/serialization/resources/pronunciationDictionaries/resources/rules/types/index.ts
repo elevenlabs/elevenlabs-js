@@ -1,2 +1,5 @@
-export * from "./BodySetRulesOnThePronunciationDictionaryV1PronunciationDictionariesPronunciationDictionaryIdSetRulesPostRulesItem.js";
-export * from "./PronunciationDictionaryRule.js";
+export * from './BodySetRulesOnThePronunciationDictionaryV1PronunciationDictionariesPronunciationDictionaryIdSetRulesPost';
+export * from './BodySetRulesOnThePronunciationDictionaryV1PronunciationDictionariesPronunciationDictionaryIdSetRulesPostRulesItem';
+export * from './PronunciationDictionary';
+export * from './PronunciationDictionaryRule';
+export * from './RemovePronunciationDictionaryRulesRequest';

@@ -1,2 +1,2 @@
-export type { McpToolConfigOverrideCreateRequestModel } from "./McpToolConfigOverrideCreateRequestModel.js";
-export type { McpToolConfigOverrideUpdateRequestModel } from "./McpToolConfigOverrideUpdateRequestModel.js";
+export type { McpToolConfigOverrideCreateRequestModel } from './McpToolConfigOverrideCreateRequestModel';
+export type { McpToolConfigOverrideUpdateRequestModel } from './McpToolConfigOverrideUpdateRequestModel';

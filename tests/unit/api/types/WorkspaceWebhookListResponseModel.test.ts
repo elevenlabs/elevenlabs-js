@@ -1,0 +1,37 @@
+import { describe, it, expect } from '@jest/globals';
+import {
+  workspaceWebhookListResponseModel,
+  workspaceWebhookListResponseModelRequest,
+  workspaceWebhookListResponseModelResponse,
+} from '../../../../src/api/types/WorkspaceWebhookListResponseModel';
+
+// Round-trip cases assert toEqual (not toStrictEqual): the generated request/response transforms
+// always emit every declared key, so an omitted optional comes back as an explicit `undefined`.
+// Union-branch cases assert acceptance only. Discriminable unions emit z.discriminatedUnion under
+// fernMode and round-trip exactly; every other union stays a flat z.union, which is
+// first-match-wins — a later branch can validate against an earlier member and lose that member's
+// own fields. Invalid cases assert the request schema rejects a wrong-typed required property.
+describe('WorkspaceWebhookListResponseModel', () => {
+  it('round-trips fully populated', () => {
+    const value = {
+      webhooks: [
+        {
+          name: 'test-value',
+          webhookId: 'test-value',
+          webhookUrl: 'test-value',
+          isDisabled: true,
+          isAutoDisabled: true,
+          createdAtUnix: 1,
+          authType: 'hmac',
+          usage: [{ usageType: 'ConvAI Agent Settings' }],
+          events: ['voice_library_removal_notice'],
+          mostRecentFailureErrorCode: 1,
+          mostRecentFailureTimestamp: 1,
+        },
+      ],
+    } as never;
+    const wire = workspaceWebhookListResponseModelRequest.jsonOrThrow(value);
+    const roundTripped = workspaceWebhookListResponseModelResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+});

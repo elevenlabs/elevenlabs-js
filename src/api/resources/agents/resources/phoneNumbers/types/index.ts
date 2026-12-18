@@ -1,4 +1,5 @@
-export * from "./CreatePhoneNumbersRequestBody.js";
-export * from "./GetPhoneNumbersResponse.js";
-export * from "./ListPhoneNumbersResponseItem.js";
-export * from "./UpdatePhoneNumbersResponse.js";
+export type { ListPhoneNumbersResponseItem } from './ListPhoneNumbersResponseItem';
+export type { CreatePhoneNumbersRequestBody } from './CreatePhoneNumbersRequestBody';
+export type { GetPhoneNumbersResponse } from './GetPhoneNumbersResponse';
+export type { UpdatePhoneNumbersResponse } from './UpdatePhoneNumbersResponse';
+export type { UpdatePhoneNumberRequest } from './UpdatePhoneNumberRequest';

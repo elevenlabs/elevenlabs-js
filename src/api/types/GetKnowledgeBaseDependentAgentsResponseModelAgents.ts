@@ -1,0 +1,4 @@
+import { GetKnowledgeBaseDependentAgentsResponseModelAgentsItem } from './GetKnowledgeBaseDependentAgentsResponseModelAgentsItem';
+
+export type GetKnowledgeBaseDependentAgentsResponseModelAgents =
+  GetKnowledgeBaseDependentAgentsResponseModelAgentsItem[];

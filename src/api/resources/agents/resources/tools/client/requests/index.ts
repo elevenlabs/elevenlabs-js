@@ -1,4 +1,4 @@
-export type { DeleteToolsRequest } from "./DeleteToolsRequest.js";
-export type { GetDependentAgentsToolsRequest } from "./GetDependentAgentsToolsRequest.js";
-export type { GetToolsRequest } from "./GetToolsRequest.js";
-export type { ListToolsRequest } from "./ListToolsRequest.js";
+export type { ListToolsRequest } from './ListToolsRequest';
+export type { GetToolsRequest } from './GetToolsRequest';
+export type { DeleteToolsRequest } from './DeleteToolsRequest';
+export type { GetDependentAgentsToolsRequest } from './GetDependentAgentsToolsRequest';

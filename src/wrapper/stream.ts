@@ -1,5 +1,5 @@
 import { ElevenLabsError } from "../errors/ElevenLabsError";
-import { isNode, toAsyncIterable } from "./utils";
+import { isNode, pipeAudio, toAsyncIterable } from "./utils";
 
 export async function stream(audio: ReadableStream<Uint8Array>): Promise<void> {
     if (!isNode()) {
@@ -9,15 +9,10 @@ export async function stream(audio: ReadableStream<Uint8Array>): Promise<void> {
     }
 
     const { spawn } = await import("node:child_process");
-    const { Readable } = await import("node:stream");
 
     const mpv = spawn("mpv", ["--no-cache", "--no-terminal", "--", "fd://0"], {
         stdio: ["pipe", "ignore", "pipe"],
     });
-
-    // Writes fail with EPIPE once mpv is gone; the outcome is reported by the "error" and "close" handlers below.
-    mpv.stdin.on("error", () => {});
-    Readable.from(toAsyncIterable(audio)).pipe(mpv.stdin);
 
     const errorChunks: Buffer[] = [];
     mpv.stderr.on("data", (chunk) => {
@@ -50,6 +45,10 @@ export async function stream(audio: ReadableStream<Uint8Array>): Promise<void> {
                 return;
             }
             reject(new ElevenLabsError({ message: `Failed to start mpv: ${err.message}` }));
+        });
+        pipeAudio(toAsyncIterable(audio), mpv.stdin).catch((error) => {
+            mpv.kill();
+            reject(error);
         });
     });
 }

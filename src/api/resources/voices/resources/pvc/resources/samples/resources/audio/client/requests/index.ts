@@ -1,1 +1,1 @@
-export type { GetAudioRequest } from "./GetAudioRequest.js";
+export type { GetAudioRequest } from './GetAudioRequest';

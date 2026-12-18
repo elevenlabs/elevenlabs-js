@@ -1,3 +1,12 @@
-export * from "./BulkDeleteDocumentsResponseValue.js";
-export * from "./GetDocumentsResponse.js";
-export * from "./UpdateDocumentsResponse.js";
+export type { BodyCreateUrlDocumentV1ConvaiKnowledgeBaseUrlPost } from './BodyCreateUrlDocumentV1ConvaiKnowledgeBaseUrlPost';
+export type { BodyCreateFileDocumentV1ConvaiKnowledgeBaseFilePost } from './BodyCreateFileDocumentV1ConvaiKnowledgeBaseFilePost';
+export type { BodyCreateTextDocumentV1ConvaiKnowledgeBaseTextPost } from './BodyCreateTextDocumentV1ConvaiKnowledgeBaseTextPost';
+export type { BodyCreateFolderV1ConvaiKnowledgeBaseFolderPost } from './BodyCreateFolderV1ConvaiKnowledgeBaseFolderPost';
+export type { GetDocumentsResponse } from './GetDocumentsResponse';
+export type { UpdateDocumentsResponse } from './UpdateDocumentsResponse';
+export type { BodyUpdateDocumentV1ConvaiKnowledgeBaseDocumentationIdPatch } from './BodyUpdateDocumentV1ConvaiKnowledgeBaseDocumentationIdPatch';
+export type { UpdateDocumentChunkingOverrideRequestModel } from './UpdateDocumentChunkingOverrideRequestModel';
+export type { BodyMoveEntityToFolderV1ConvaiKnowledgeBaseDocumentIdMovePost } from './BodyMoveEntityToFolderV1ConvaiKnowledgeBaseDocumentIdMovePost';
+export type { BodyBulkMoveEntitiesToFolderV1ConvaiKnowledgeBaseBulkMovePost } from './BodyBulkMoveEntitiesToFolderV1ConvaiKnowledgeBaseBulkMovePost';
+export type { BulkDeleteDocumentsResponseValue } from './BulkDeleteDocumentsResponseValue';
+export type { BodyBulkDeleteKnowledgeBaseDocumentsV1ConvaiKnowledgeBaseBulkDeletePost } from './BodyBulkDeleteKnowledgeBaseDocumentsV1ConvaiKnowledgeBaseBulkDeletePost';

@@ -1,1 +1,1 @@
-export type { DisableApiKeysRequest } from "./DisableApiKeysRequest.js";
+export type { DisableApiKeysRequest } from './DisableApiKeysRequest';

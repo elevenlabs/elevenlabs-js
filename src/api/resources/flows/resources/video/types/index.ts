@@ -1,1 +1,1 @@
-export * from "./ListVideoRequestStatus.js";
+export { ListVideoRequestStatus } from './ListVideoRequestStatus';

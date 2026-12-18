@@ -1,0 +1,37 @@
+import { describe, it, expect } from '@jest/globals';
+import {
+  dubbingCommittedTranscript,
+  dubbingCommittedTranscriptRequest,
+  dubbingCommittedTranscriptResponse,
+} from '../../../../src/api/types/DubbingCommittedTranscript';
+
+// Round-trip cases assert toEqual (not toStrictEqual): the generated request/response transforms
+// always emit every declared key, so an omitted optional comes back as an explicit `undefined`.
+// Union-branch cases assert acceptance only. Discriminable unions emit z.discriminatedUnion under
+// fernMode and round-trip exactly; every other union stays a flat z.union, which is
+// first-match-wins — a later branch can validate against an earlier member and lose that member's
+// own fields. Invalid cases assert the request schema rejects a wrong-typed required property.
+describe('DubbingCommittedTranscript', () => {
+  it('round-trips fully populated', () => {
+    const value = {
+      text: 'test-value',
+      segmentId: 'test-value',
+      startS: 0,
+      endS: 0,
+      speakerId: 'test-value',
+    } as never;
+    const wire = dubbingCommittedTranscriptRequest.jsonOrThrow(value);
+    const roundTripped = dubbingCommittedTranscriptResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('rejects a non-string text', () => {
+    const value = {
+      text: 42,
+      segmentId: 'test-value',
+      startS: 0,
+      endS: 0,
+      speakerId: 'test-value',
+    } as unknown;
+    expect(() => dubbingCommittedTranscriptRequest.jsonOrThrow(value)).toThrow();
+  });
+});

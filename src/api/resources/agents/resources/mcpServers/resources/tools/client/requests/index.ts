@@ -1,1 +1,1 @@
-export type { ListToolsRequest } from "./ListToolsRequest.js";
+export type { ListToolsRequest } from './ListToolsRequest';

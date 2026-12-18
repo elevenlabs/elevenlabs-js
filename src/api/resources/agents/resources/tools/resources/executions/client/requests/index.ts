@@ -1,1 +1,1 @@
-export type { GetExecutionsRequest } from "./GetExecutionsRequest.js";
+export type { GetExecutionsRequest } from './GetExecutionsRequest';

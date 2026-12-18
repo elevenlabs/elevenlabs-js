@@ -1,1 +1,1 @@
-export type { ListImageRequest } from "./ListImageRequest.js";
+export type { ListImageRequest } from './ListImageRequest';
