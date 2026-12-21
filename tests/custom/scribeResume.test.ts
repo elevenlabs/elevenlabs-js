@@ -1168,7 +1168,7 @@ describe("RealtimeConnection session resume", () => {
             beforeDrop: [committed(0, "hello"), ...taggedFollowUps("hello", 0), committed(1, "hello")],
             repeated: committed(0, "hello"),
             afterResume: [...taggedFollowUps("hello", 1), ...taggedFollowUps("hello", 0)],
-            expected: [...taggedFollowUps("hello", 0), ...taggedFollowUps("hello", 1)],
+            expected: [...taggedFollowUps("hello", 0), ...taggedFollowUps("hello", 1), ...taggedFollowUps("hello", 0)],
         },
         {
             id: "identical text, repeat first",
@@ -1176,6 +1176,13 @@ describe("RealtimeConnection session resume", () => {
             repeated: committed(0, "hello"),
             afterResume: [...taggedFollowUps("hello", 0), ...taggedFollowUps("hello", 1)],
             expected: [...taggedFollowUps("hello", 0), ...taggedFollowUps("hello", 1)],
+        },
+        {
+            id: "repeat without follow-ups expires",
+            beforeDrop: [committed(0, "Yes."), ...followUps("Yes.")],
+            repeated: committed(0, "Yes."),
+            afterResume: [committed(1, "No."), ...followUps("No."), committed(2, "Yes."), ...followUps("Yes.")],
+            expected: [...followUps("Yes."), ...followUps("No."), ...followUps("Yes.")],
         },
     ])("drops only exact copies of follow-ups after a commit sent again: $id", async ({
         beforeDrop,
@@ -1200,6 +1207,28 @@ describe("RealtimeConnection session resume", () => {
         }
 
         expect(received).toEqual(expected);
+    });
+
+    it("keeps follow-ups identical to a commit the resume reported as last, when it was already received", async () => {
+        const t = setup();
+        const received: unknown[] = [];
+        for (const event of FOLLOW_UP_EVENTS) {
+            t.connection.on(event, (data) => received.push(data));
+        }
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "hello"));
+        for (const message of followUps("hello")) {
+            t.first.deliver(message);
+        }
+        t.first.drop();
+        const second = await t.nextSocket();
+        second.deliver(resumed(1.0, "token-2", { segment_index: 0, text: "hello" }));
+        second.deliver(committed(1, "hello"));
+        for (const message of followUps("hello")) {
+            second.deliver(message);
+        }
+
+        expect(received).toEqual([...followUps("hello"), ...followUps("hello")]);
     });
 
     it("treats a follow-up with its keys in another order as the same copy", async () => {

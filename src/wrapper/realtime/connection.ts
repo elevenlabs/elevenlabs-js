@@ -590,8 +590,8 @@ interface ResumeState {
     lastSegmentIndex: number;
     /** `${segment_index}:${message_type}` of the diarized transcripts already delivered. */
     delivered: Set<string>;
-    /** Text of the latest committed_transcripts dropped as repeats, with the follow-up types dropped for each. */
-    repeatedCommits: Array<{ text: string; dropped: Set<string> }>;
+    /** Text of the latest committed_transcripts dropped as repeats, with the follow-up types settled for each. */
+    repeatedCommits: Array<{ text: string; settled: Set<string> }>;
     /** {@link canonicalJson} of the latest follow-ups delivered. */
     deliveredFollowUps: string[];
     /** Until a commit goes out after a resume, the server counts audio toward it from the resume position. */
@@ -929,7 +929,7 @@ export class RealtimeConnection {
                     return true;
                 }
                 if (index <= resume.lastSegmentIndex) {
-                    pushBounded(resume.repeatedCommits, { text: data.text, dropped: new Set() }, 32);
+                    pushBounded(resume.repeatedCommits, { text: data.text, settled: new Set() }, 32);
                     return false;
                 }
                 resume.lastSegmentIndex = index;
@@ -950,20 +950,24 @@ export class RealtimeConnection {
     }
 
     /**
-     * Follow-ups of a commit carry no segment_index and can arrive after later commits, and
-     * two commits can share their text, so only an exact copy of a follow-up already delivered
-     * counts as a repeat: at most one of each type for every commit the server sent again.
+     * Follow-ups of a commit carry no segment_index, can arrive after later commits, and two
+     * commits can share their text. For each commit the server sent again, the first follow-up
+     * of each type after it settles that type: dropped when it is an exact copy of one already
+     * delivered, delivered otherwise. A repeat can then get through, but a follow-up is never
+     * lost to a repeated commit whose follow-ups were not sent again.
      */
     private isNewFollowUp(resume: ResumeState, message: { message_type: string; text: string }): boolean {
         const key = canonicalJson(message);
-        if (resume.deliveredFollowUps.includes(key)) {
-            const repeat = resume.repeatedCommits.find(
-                (commit) => commit.text === message.text && !commit.dropped.has(message.message_type),
-            );
+        const pending = resume.repeatedCommits.filter((commit) => !commit.settled.has(message.message_type));
+        if (pending.length > 0) {
+            const repeat = resume.deliveredFollowUps.includes(key)
+                ? pending.find((commit) => commit.text === message.text)
+                : undefined;
             if (repeat) {
-                repeat.dropped.add(message.message_type);
+                repeat.settled.add(message.message_type);
                 return false;
             }
+            pending[0].settled.add(message.message_type);
         }
         pushBounded(resume.deliveredFollowUps, key, 256);
         return true;
