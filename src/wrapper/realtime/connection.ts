@@ -951,23 +951,20 @@ export class RealtimeConnection {
 
     /**
      * Follow-ups of a commit carry no segment_index, can arrive after later commits, and two
-     * commits can share their text. For each commit the server sent again, the first follow-up
-     * of each type after it settles that type: dropped when it is an exact copy of one already
-     * delivered, delivered otherwise. A repeat can then get through, but a follow-up is never
-     * lost to a repeated commit whose follow-ups were not sent again.
+     * commits can share their text. The first follow-up of each type after commits the server
+     * sent again settles that type for all of them: dropped when it is an exact copy of one
+     * already delivered and one of them has its text, delivered otherwise. A repeat can then
+     * get through, but a follow-up is never lost to a repeated commit whose follow-ups were
+     * not sent again.
      */
     private isNewFollowUp(resume: ResumeState, message: { message_type: string; text: string }): boolean {
         const key = canonicalJson(message);
         const pending = resume.repeatedCommits.filter((commit) => !commit.settled.has(message.message_type));
-        if (pending.length > 0) {
-            const repeat = resume.deliveredFollowUps.includes(key)
-                ? pending.find((commit) => commit.text === message.text)
-                : undefined;
-            if (repeat) {
-                repeat.settled.add(message.message_type);
-                return false;
-            }
-            pending[0].settled.add(message.message_type);
+        for (const commit of pending) {
+            commit.settled.add(message.message_type);
+        }
+        if (resume.deliveredFollowUps.includes(key) && pending.some((commit) => commit.text === message.text)) {
+            return false;
         }
         pushBounded(resume.deliveredFollowUps, key, 256);
         return true;

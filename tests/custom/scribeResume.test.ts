@@ -1209,6 +1209,40 @@ describe("RealtimeConnection session resume", () => {
         expect(received).toEqual(expected);
     });
 
+    it("settles every waiting repeat with the first follow-up of each type", async () => {
+        const t = setup();
+        const received: unknown[] = [];
+        for (const event of FOLLOW_UP_EVENTS) {
+            t.connection.on(event, (data) => received.push(data));
+        }
+        streamThreeSegments(t);
+        for (const [index, text] of [
+            [0, "A"],
+            [1, "B"],
+        ] as const) {
+            t.first.deliver(committed(index, text));
+            for (const message of followUps(text)) {
+                t.first.deliver(message);
+            }
+        }
+        t.first.drop();
+        const second = await t.nextSocket();
+        second.deliver(resumed(0, "token-2", null));
+        second.deliver(committed(0, "A"));
+        second.deliver(committed(1, "B"));
+        for (const [index, text] of [
+            [2, "X"],
+            [3, "B"],
+        ] as const) {
+            second.deliver(committed(index, text));
+            for (const message of followUps(text)) {
+                second.deliver(message);
+            }
+        }
+
+        expect(received).toEqual([...followUps("A"), ...followUps("B"), ...followUps("X"), ...followUps("B")]);
+    });
+
     it("keeps follow-ups identical to a commit the resume reported as last, when it was already received", async () => {
         const t = setup();
         const received: unknown[] = [];
