@@ -35,6 +35,7 @@ export class ChaptersClient {
      *
      * @param {string} project_id - The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
      * @param {string} chapter_id - The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
+     * @param {ElevenLabs.studio.projects.ChaptersConvertRequest} request
      * @param {ChaptersClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ElevenLabs.UnprocessableEntityError}
@@ -42,21 +43,29 @@ export class ChaptersClient {
      * @throws {@link errors.ElevenLabsTimeoutError}
      *
      * @example
-     *     await client.studio.projects.chapters.convert("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4TlvDq8ikWAM")
+     *     await client.studio.projects.chapters.convert("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4TlvDq8ikWAM", {
+     *         regenerateOutdated: true
+     *     })
      */
     public convert(
         project_id: string,
         chapter_id: string,
+        request: ElevenLabs.studio.projects.ChaptersConvertRequest = {},
         requestOptions?: ChaptersClient.RequestOptions,
     ): core.HttpResponsePromise<ElevenLabs.ConvertChapterResponseModel> {
-        return core.HttpResponsePromise.fromPromise(this.__convert(project_id, chapter_id, requestOptions));
+        return core.HttpResponsePromise.fromPromise(this.__convert(project_id, chapter_id, request, requestOptions));
     }
 
     private async __convert(
         project_id: string,
         chapter_id: string,
+        request: ElevenLabs.studio.projects.ChaptersConvertRequest = {},
         requestOptions?: ChaptersClient.RequestOptions,
     ): Promise<core.WithRawResponse<ElevenLabs.ConvertChapterResponseModel>> {
+        const { regenerateOutdated } = request;
+        const _queryParams: Record<string, unknown> = {
+            regenerate_outdated: regenerateOutdated,
+        };
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -73,7 +82,11 @@ export class ChaptersClient {
             ),
             method: "POST",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

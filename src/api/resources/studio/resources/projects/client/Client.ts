@@ -619,6 +619,7 @@ export class ProjectsClient {
      * Starts conversion of a Studio project and all of its chapters.
      *
      * @param {string} project_id - The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
+     * @param {ElevenLabs.studio.ProjectsConvertRequest} request
      * @param {ProjectsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ElevenLabs.UnprocessableEntityError}
@@ -626,19 +627,27 @@ export class ProjectsClient {
      * @throws {@link errors.ElevenLabsTimeoutError}
      *
      * @example
-     *     await client.studio.projects.convert("21m00Tcm4TlvDq8ikWAM")
+     *     await client.studio.projects.convert("21m00Tcm4TlvDq8ikWAM", {
+     *         regenerateOutdated: true
+     *     })
      */
     public convert(
         project_id: string,
+        request: ElevenLabs.studio.ProjectsConvertRequest = {},
         requestOptions?: ProjectsClient.RequestOptions,
     ): core.HttpResponsePromise<ElevenLabs.ConvertProjectResponseModel> {
-        return core.HttpResponsePromise.fromPromise(this.__convert(project_id, requestOptions));
+        return core.HttpResponsePromise.fromPromise(this.__convert(project_id, request, requestOptions));
     }
 
     private async __convert(
         project_id: string,
+        request: ElevenLabs.studio.ProjectsConvertRequest = {},
         requestOptions?: ProjectsClient.RequestOptions,
     ): Promise<core.WithRawResponse<ElevenLabs.ConvertProjectResponseModel>> {
+        const { regenerateOutdated } = request;
+        const _queryParams: Record<string, unknown> = {
+            regenerate_outdated: regenerateOutdated,
+        };
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -655,7 +664,11 @@ export class ProjectsClient {
             ),
             method: "POST",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 240) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

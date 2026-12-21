@@ -6,6 +6,6 @@ export interface DataCollectionResultCommonModel {
     dataCollectionId: string;
     name?: string;
     value?: unknown;
-    jsonSchema?: ElevenLabs.LiteralJsonSchemaProperty;
+    jsonSchema?: ElevenLabs.DataCollectionJsonSchemaProperty;
     rationale: string;
 }

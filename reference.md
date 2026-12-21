@@ -2750,7 +2750,7 @@ await client.audioNative.updateContentFromUrl({
 </dl>
 </details>
 
-## Lipsync
+## lipsync
 <details><summary><code>client.lipsync.<a href="/src/api/resources/lipsync/client/Client.ts">create</a>({ ...params }) -> ElevenLabs.LipsyncResponse</code></summary>
 <dl>
 <dd>
@@ -2765,9 +2765,9 @@ await client.audioNative.updateContentFromUrl({
 
 Create a lipsync job, which re-renders the speakers' lip movements in a video to match an audio track: the video's own audio, or separately supplied audio (`audio_file` or `audio_url`) that replaces it.
 
-Returns as soon as the job exists, before the media has been fetched. The job starts `processing`; fetch it until it is `completed`, when `outputs.synced_video` holds the lipsynced video, or `failed`.
+Returns as soon as the job exists, before the media has been fetched. The job starts `preparing`, is `queued` until a lipsync worker picks it up, then `processing`; fetch it until it is `completed`, when `outputs.synced_video` holds the lipsynced video, `rejected` if the source can't be lipsynced, or `failed`.
 
-The video can be at most 60 minutes long. The lipsynced video keeps the source's resolution, up to 4K. Videos above 1080p can be at most 15 minutes long. A workspace can have at most 2 jobs processing at once, or 5 on an enterprise plan.
+The video can be at most 60 minutes long. The lipsynced video keeps the source's resolution, up to 4K. Videos above 1080p can be at most 15 minutes long. A workspace can have at most 2 jobs in progress at once, or 5 on an enterprise plan.
 </dd>
 </dl>
 </dd>
@@ -2830,7 +2830,7 @@ await client.lipsync.create({});
 <dl>
 <dd>
 
-Get a lipsync job's status. Once it is `completed`, `outputs.synced_video` holds a signed download URL for the lipsynced video; if it `failed`, `error` says why.
+Get a lipsync job's status. Once it is `completed`, `outputs.synced_video` holds a signed download URL for the lipsynced video; if it `failed` or was `rejected`, `error` says why.
 </dd>
 </dl>
 </dd>
@@ -9431,7 +9431,7 @@ await client.conversationalAi.issues.delete("issue_id");
 <dl>
 <dd>
 
-Update an agent issue's title, comment, status, priority, and/or assignee. Requires viewer access to the issue's agent.
+Update an agent issue's title, comment, status, priority, labels, and/or assignee. Requires viewer access to the issue's agent.
 </dd>
 </dl>
 </dd>
@@ -10213,7 +10213,7 @@ await client.conversationalAi.triageTickets.delete("agentqa_ticket_id");
 <dl>
 <dd>
 
-Update an agent issue's title, comment, status, priority, and/or assignee. Requires viewer access to the issue's agent.
+Update an agent issue's title, comment, status, priority, labels, and/or assignee. Requires viewer access to the issue's agent.
 </dd>
 </dl>
 </dd>
@@ -14809,7 +14809,7 @@ await client.conversationalAi.agentsUsers.findByIdentity({
 </details>
 
 ## ConversationalAi Realtime
-<details><summary><code>client.conversationalAi.realtime.<a href="/src/api/resources/conversationalAi/resources/realtime/client/Client.ts">listConversationGroups</a>({ ...params }) -> ElevenLabs.RealtimeConversationGroupsResponseModel</code></summary>
+<details><summary><code>client.conversationalAi.realtime.<a href="/src/api/resources/conversationalAi/resources/realtime/client/Client.ts">listConversationGroups</a>({ ...params }) -> ElevenLabs.ConversationGroupsResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -14876,7 +14876,7 @@ await client.conversationalAi.realtime.listConversationGroups({
 </dl>
 </details>
 
-<details><summary><code>client.conversationalAi.realtime.<a href="/src/api/resources/conversationalAi/resources/realtime/client/Client.ts">createConversationGroup</a>({ ...params }) -> ElevenLabs.RealtimeConversationGroupResponseModel</code></summary>
+<details><summary><code>client.conversationalAi.realtime.<a href="/src/api/resources/conversationalAi/resources/realtime/client/Client.ts">createConversationGroup</a>({ ...params }) -> ElevenLabs.ConversationGroupResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -14921,7 +14921,7 @@ await client.conversationalAi.realtime.createConversationGroup({
 <dl>
 <dd>
 
-**request:** `ElevenLabs.conversationalAi.CreateRealtimeConversationGroupRequestModel` 
+**request:** `ElevenLabs.conversationalAi.CreateConversationGroupRequestModel` 
     
 </dd>
 </dl>
@@ -14941,7 +14941,7 @@ await client.conversationalAi.realtime.createConversationGroup({
 </dl>
 </details>
 
-<details><summary><code>client.conversationalAi.realtime.<a href="/src/api/resources/conversationalAi/resources/realtime/client/Client.ts">getConversationGroup</a>(conversation_group_id) -> ElevenLabs.RealtimeConversationGroupResponseModel</code></summary>
+<details><summary><code>client.conversationalAi.realtime.<a href="/src/api/resources/conversationalAi/resources/realtime/client/Client.ts">getConversationGroup</a>(conversation_group_id) -> ElevenLabs.ConversationGroupResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -15067,7 +15067,7 @@ await client.conversationalAi.realtime.deleteConversationGroup("conversation_gro
 </dl>
 </details>
 
-<details><summary><code>client.conversationalAi.realtime.<a href="/src/api/resources/conversationalAi/resources/realtime/client/Client.ts">updateConversationGroup</a>(conversation_group_id, { ...params }) -> ElevenLabs.RealtimeConversationGroupResponseModel</code></summary>
+<details><summary><code>client.conversationalAi.realtime.<a href="/src/api/resources/conversationalAi/resources/realtime/client/Client.ts">updateConversationGroup</a>(conversation_group_id, { ...params }) -> ElevenLabs.ConversationGroupResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -15118,7 +15118,7 @@ await client.conversationalAi.realtime.updateConversationGroup("conversation_gro
 <dl>
 <dd>
 
-**request:** `ElevenLabs.conversationalAi.UpdateRealtimeConversationGroupRequestModel` 
+**request:** `ElevenLabs.conversationalAi.UpdateConversationGroupRequestModel` 
     
 </dd>
 </dl>
@@ -16499,6 +16499,88 @@ await client.conversationalAi.agents.branches.rebase("agent_3701k3ttaq12ewp8b7qv
 <dd>
 
 **request:** `ElevenLabs.conversationalAi.agents.BodyRebaseABranchOntoMainV1ConvaiAgentsAgentIdBranchesBranchIdRebasePost` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `BranchesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationalAi.agents.branches.<a href="/src/api/resources/conversationalAi/resources/agents/resources/branches/client/Client.ts">revert</a>(agent_id, branch_id, { ...params }) -> unknown</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Commit a new version on the branch with the content of an earlier version of the agent. The request fails with 409 if the branch tip is no longer `expected_tip_version_id`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationalAi.agents.branches.revert("agent_3701k3ttaq12ewp8b7qv5rfyszkz", "agtbrch_8901k4t9z5defmb8vh3e9361y7nj", {
+    versionId: "agtvrsn_0901k4aafjxxfxt93gd841r7tv5t",
+    expectedTipVersionId: "agtvrsn_0901k4aafjxxfxt93gd841r7tv5t"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_id:** `string` — The id of an agent. This is returned on agent creation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**branch_id:** `string` — Unique identifier for the branch.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.conversationalAi.agents.BodyRevertABranchToAVersionV1ConvaiAgentsAgentIdBranchesBranchIdRevertPost` 
     
 </dd>
 </dl>
@@ -34365,6 +34447,223 @@ await client.reception.bulkOperations.get("batch_id");
 </dl>
 </details>
 
+## Reception Conversations
+<details><summary><code>client.reception.conversations.<a href="/src/api/resources/reception/resources/conversations/client/Client.ts">list</a>({ ...params }) -> ElevenLabs.ReceptionConversationsPage</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Page through the workspace's receptionist conversations, newest first.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.conversations.list({
+    xiWorkspaceId: "xi-workspace-id",
+    agentId: "agent_id",
+    cursor: "cursor",
+    pageSize: 1,
+    callStartAfterUnix: 1,
+    callStartBeforeUnix: 1
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.ConversationsListRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.reception.conversations.<a href="/src/api/resources/reception/resources/conversations/client/Client.ts">get</a>(conversation_id, { ...params }) -> ElevenLabs.ReceptionConversationDetail</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Read one conversation with its transcript, and the messages and knowledge gaps it left.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.conversations.get("conversation_id", {
+    xiWorkspaceId: "xi-workspace-id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**conversation_id:** `string` — ID of the conversation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.ConversationsGetRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.reception.conversations.<a href="/src/api/resources/reception/resources/conversations/client/Client.ts">getRecording</a>(conversation_id, { ...params }) -> ReadableStream&lt;Uint8Array&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Stream the conversation's recording.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.conversations.getRecording("conversation_id", {
+    xiWorkspaceId: "xiWorkspaceId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**conversation_id:** `string` — ID of the conversation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.ConversationsGetRecordingRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Reception Products Stock
 <details><summary><code>client.reception.products.stock.<a href="/src/api/resources/reception/resources/products/resources/stock/client/Client.ts">set</a>(product_id, { ...params }) -> ElevenLabs.ReceptionProduct</code></summary>
 <dl>
@@ -35301,6 +35600,84 @@ await client.reception.receptionists.transferRules.delete("agent_4801jx8k3m5n7p9
 <dd>
 
 **requestOptions:** `TransferRulesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Reception Receptionists Conversations
+<details><summary><code>client.reception.receptionists.conversations.<a href="/src/api/resources/reception/resources/receptionists/resources/conversations/client/Client.ts">list</a>(agent_id, { ...params }) -> ElevenLabs.ReceptionConversationsPage</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Page through one receptionist's conversations, newest first.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.reception.receptionists.conversations.list("agent_4801jx8k3m5n7p9q2r4s6t8v0w2y", {
+    xiWorkspaceId: "xi-workspace-id",
+    cursor: "cursor",
+    pageSize: 1,
+    callStartAfterUnix: 1,
+    callStartBeforeUnix: 1
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_id:** `string` — ID of the receptionist. List them with `GET /v1/reception/customer-facing-agents`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.reception.receptionists.ConversationsListRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -37183,7 +37560,7 @@ await client.studio.projects.delete("21m00Tcm4TlvDq8ikWAM");
 </dl>
 </details>
 
-<details><summary><code>client.studio.projects.<a href="/src/api/resources/studio/resources/projects/client/Client.ts">convert</a>(project_id) -> ElevenLabs.ConvertProjectResponseModel</code></summary>
+<details><summary><code>client.studio.projects.<a href="/src/api/resources/studio/resources/projects/client/Client.ts">convert</a>(project_id, { ...params }) -> ElevenLabs.ConvertProjectResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -37210,7 +37587,9 @@ Starts conversion of a Studio project and all of its chapters.
 <dd>
 
 ```typescript
-await client.studio.projects.convert("21m00Tcm4TlvDq8ikWAM");
+await client.studio.projects.convert("21m00Tcm4TlvDq8ikWAM", {
+    regenerateOutdated: true
+});
 
 ```
 </dd>
@@ -37227,6 +37606,14 @@ await client.studio.projects.convert("21m00Tcm4TlvDq8ikWAM");
 <dd>
 
 **project_id:** `string` — The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.studio.ProjectsConvertRequest` 
     
 </dd>
 </dl>
@@ -37458,7 +37845,7 @@ await client.studio.projects.content.update("21m00Tcm4TlvDq8ikWAM", {});
 </details>
 
 ## Studio Projects Chapters
-<details><summary><code>client.studio.projects.chapters.<a href="/src/api/resources/studio/resources/projects/resources/chapters/client/Client.ts">convert</a>(project_id, chapter_id) -> ElevenLabs.ConvertChapterResponseModel</code></summary>
+<details><summary><code>client.studio.projects.chapters.<a href="/src/api/resources/studio/resources/projects/resources/chapters/client/Client.ts">convert</a>(project_id, chapter_id, { ...params }) -> ElevenLabs.ConvertChapterResponseModel</code></summary>
 <dl>
 <dd>
 
@@ -37485,7 +37872,9 @@ Starts conversion of a specific chapter.
 <dd>
 
 ```typescript
-await client.studio.projects.chapters.convert("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4TlvDq8ikWAM");
+await client.studio.projects.chapters.convert("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4TlvDq8ikWAM", {
+    regenerateOutdated: true
+});
 
 ```
 </dd>
@@ -37510,6 +37899,14 @@ await client.studio.projects.chapters.convert("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4
 <dd>
 
 **chapter_id:** `string` — The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ElevenLabs.studio.projects.ChaptersConvertRequest` 
     
 </dd>
 </dl>

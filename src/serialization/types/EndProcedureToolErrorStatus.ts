@@ -7,8 +7,8 @@ import type * as serializers from "../index";
 export const EndProcedureToolErrorStatus: core.serialization.Schema<
     serializers.EndProcedureToolErrorStatus.Raw,
     ElevenLabs.EndProcedureToolErrorStatus
-> = core.serialization.enum_(["not_found", "invalid_id"]);
+> = core.serialization.enum_(["not_found", "invalid_id", "not_active"]);
 
 export declare namespace EndProcedureToolErrorStatus {
-    export type Raw = "not_found" | "invalid_id";
+    export type Raw = "not_found" | "invalid_id" | "not_active";
 }

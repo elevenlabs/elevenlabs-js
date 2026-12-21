@@ -10,6 +10,7 @@ import { handleNonStatusCodeError } from "../../../../../../errors/handleNonStat
 import * as errors from "../../../../../../errors/index";
 import * as serializers from "../../../../../../serialization/index";
 import * as ElevenLabs from "../../../../../index";
+import { ConversationsClient } from "../resources/conversations/client/Client";
 import { ProceduresClient } from "../resources/procedures/client/Client";
 import { RulesClient } from "../resources/rules/client/Client";
 import { TransferRulesClient } from "../resources/transferRules/client/Client";
@@ -25,6 +26,7 @@ export class ReceptionistsClient {
     protected _rules: RulesClient | undefined;
     protected _procedures: ProceduresClient | undefined;
     protected _transferRules: TransferRulesClient | undefined;
+    protected _conversations: ConversationsClient | undefined;
 
     constructor(options: ReceptionistsClient.Options = {}) {
         this._options = normalizeClientOptions(options);
@@ -40,6 +42,10 @@ export class ReceptionistsClient {
 
     public get transferRules(): TransferRulesClient {
         return (this._transferRules ??= new TransferRulesClient(this._options));
+    }
+
+    public get conversations(): ConversationsClient {
+        return (this._conversations ??= new ConversationsClient(this._options));
     }
 
     /**

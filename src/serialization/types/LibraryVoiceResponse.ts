@@ -48,6 +48,10 @@ export const LibraryVoiceResponse: core.serialization.ObjectSchema<
     imageUrl: core.serialization.property("image_url", core.serialization.string().optional()),
     isAddedByUser: core.serialization.property("is_added_by_user", core.serialization.boolean().optional()),
     isBookmarked: core.serialization.property("is_bookmarked", core.serialization.boolean().optional()),
+    addBlockedReason: core.serialization.property(
+        "add_blocked_reason",
+        core.serialization.stringLiteral("custom_rates_disabled_by_workspace").optional(),
+    ),
 });
 
 export declare namespace LibraryVoiceResponse {
@@ -84,5 +88,6 @@ export declare namespace LibraryVoiceResponse {
         image_url?: string | null;
         is_added_by_user?: boolean | null;
         is_bookmarked?: boolean | null;
+        add_blocked_reason?: "custom_rates_disabled_by_workspace" | null;
     }
 }

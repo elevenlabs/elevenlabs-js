@@ -6294,4 +6294,37 @@ describe("BranchesClient", () => {
             key: "value",
         });
     });
+
+    test("revert", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ElevenLabsClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+        const rawRequestBody = {
+            version_id: "agtvrsn_0901k4aafjxxfxt93gd841r7tv5t",
+            expected_tip_version_id: "agtvrsn_0901k4aafjxxfxt93gd841r7tv5t",
+        };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post(
+                "/v1/convai/agents/agent_3701k3ttaq12ewp8b7qv5rfyszkz/branches/agtbrch_8901k4t9z5defmb8vh3e9361y7nj/revert",
+            )
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.conversationalAi.agents.branches.revert(
+            "agent_3701k3ttaq12ewp8b7qv5rfyszkz",
+            "agtbrch_8901k4t9z5defmb8vh3e9361y7nj",
+            {
+                versionId: "agtvrsn_0901k4aafjxxfxt93gd841r7tv5t",
+                expectedTipVersionId: "agtvrsn_0901k4aafjxxfxt93gd841r7tv5t",
+            },
+        );
+        expect(response).toEqual({
+            key: "value",
+        });
+    });
 });

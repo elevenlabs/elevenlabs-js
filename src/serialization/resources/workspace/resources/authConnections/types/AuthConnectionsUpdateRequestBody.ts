@@ -5,6 +5,7 @@ import * as core from "../../../../../../core";
 import type * as serializers from "../../../../../index";
 import { UpdateBasicAuthRequest } from "../../../../../types/UpdateBasicAuthRequest";
 import { UpdateBearerAuthRequest } from "../../../../../types/UpdateBearerAuthRequest";
+import { UpdateMtlsAuthRequest } from "../../../../../types/UpdateMtlsAuthRequest";
 import { UpdateOAuth2ClientCredsRequest } from "../../../../../types/UpdateOAuth2ClientCredsRequest";
 import { UpdateOAuth2JwtRequest } from "../../../../../types/UpdateOAuth2JwtRequest";
 
@@ -17,6 +18,7 @@ export const AuthConnectionsUpdateRequestBody: core.serialization.Schema<
         basic_auth: UpdateBasicAuthRequest,
         bearer_auth: UpdateBearerAuthRequest,
         oauth2_jwt: UpdateOAuth2JwtRequest,
+        mtls: UpdateMtlsAuthRequest,
     })
     .transform<ElevenLabs.workspace.AuthConnectionsUpdateRequestBody>({
         transform: (value) => value,
@@ -28,7 +30,8 @@ export declare namespace AuthConnectionsUpdateRequestBody {
         | AuthConnectionsUpdateRequestBody.Oauth2ClientCredentials
         | AuthConnectionsUpdateRequestBody.BasicAuth
         | AuthConnectionsUpdateRequestBody.BearerAuth
-        | AuthConnectionsUpdateRequestBody.Oauth2Jwt;
+        | AuthConnectionsUpdateRequestBody.Oauth2Jwt
+        | AuthConnectionsUpdateRequestBody.Mtls;
 
     export interface Oauth2ClientCredentials extends UpdateOAuth2ClientCredsRequest.Raw {
         auth_type: "oauth2_client_credentials";
@@ -44,5 +47,9 @@ export declare namespace AuthConnectionsUpdateRequestBody {
 
     export interface Oauth2Jwt extends UpdateOAuth2JwtRequest.Raw {
         auth_type: "oauth2_jwt";
+    }
+
+    export interface Mtls extends UpdateMtlsAuthRequest.Raw {
+        auth_type: "mtls";
     }
 }

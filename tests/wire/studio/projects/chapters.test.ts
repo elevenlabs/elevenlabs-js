@@ -18,7 +18,9 @@ describe("ChaptersClient", () => {
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.studio.projects.chapters.convert("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4TlvDq8ikWAM");
+        const response = await client.studio.projects.chapters.convert("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4TlvDq8ikWAM", {
+            regenerateOutdated: true,
+        });
         expect(response).toEqual({
             status: "ok",
         });

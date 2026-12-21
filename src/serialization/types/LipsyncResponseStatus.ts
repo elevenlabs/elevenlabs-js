@@ -7,8 +7,8 @@ import type * as serializers from "../index";
 export const LipsyncResponseStatus: core.serialization.Schema<
     serializers.LipsyncResponseStatus.Raw,
     ElevenLabs.LipsyncResponseStatus
-> = core.serialization.enum_(["preparing", "queued", "processing", "completed", "failed"]);
+> = core.serialization.enum_(["preparing", "queued", "processing", "completed", "failed", "rejected"]);
 
 export declare namespace LipsyncResponseStatus {
-    export type Raw = "preparing" | "queued" | "processing" | "completed" | "failed";
+    export type Raw = "preparing" | "queued" | "processing" | "completed" | "failed" | "rejected";
 }

@@ -15,6 +15,7 @@ export const PatchAgentIssueRequestModel: core.serialization.ObjectSchema<
     status: AgentIssueStatus.optional(),
     assigneeUserId: core.serialization.property("assignee_user_id", core.serialization.string().optional()),
     priority: AgentIssuePriority.optional(),
+    labels: core.serialization.list(core.serialization.string()).optional(),
 });
 
 export declare namespace PatchAgentIssueRequestModel {
@@ -24,5 +25,6 @@ export declare namespace PatchAgentIssueRequestModel {
         status?: AgentIssueStatus.Raw | null;
         assignee_user_id?: string | null;
         priority?: AgentIssuePriority.Raw | null;
+        labels?: string[] | null;
     }
 }
