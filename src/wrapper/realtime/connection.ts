@@ -553,12 +553,12 @@ export interface RealtimeEventMap {
     [RealtimeEvents.INSUFFICIENT_AUDIO_ACTIVITY]: InsufficientAudioActivityErrorMessage;
 }
 
-/** The HTTP status a server refused the websocket handshake with, as ws reports it. */
 /** Whether the socket carries the session, resending or live. */
 function connected(resume: ResumeState): boolean {
     return resume.phase === "live" || resume.phase === "replaying";
 }
 
+/** The HTTP status a server refused the websocket handshake with, as ws reports it. */
 function handshakeStatus(error: Error | undefined): number | undefined {
     const match = error?.message.match(/^Unexpected server response: (\d{3})$/);
     return match ? Number(match[1]) : undefined;
@@ -572,10 +572,14 @@ interface ResumeState {
     /** Set while the server holds the session for a reconnect. */
     session?: { id: string; token: string };
     lastSegmentIndex: number;
-    /** segment_index of the latest committed_transcript, which the messages after it belong to. */
-    commitIndex?: number;
-    /** `${segment_index}:${message_type}` of the per-commit messages already delivered. */
+    /** `${segment_index}:${message_type}` of the diarized transcripts already delivered. */
     delivered: Set<string>;
+    /** Text of the latest committed_transcripts dropped as repeats, with the follow-up types dropped for each since. */
+    repeatedCommits: Array<{ text: string; dropped: Set<string> }>;
+    /** `${message_type}:${text}` of the latest follow-ups delivered. */
+    deliveredFollowUps: string[];
+    /** Until a commit goes out after a resume, the server counts audio toward it from the resume position. */
+    firstCommitGuard?: ReplayCommitFilter;
     /** Where audio first went unsent because the socket was already going away. */
     heldFrom?: number;
     /** Close once the session continues and held audio has been sent. */
@@ -658,6 +662,8 @@ export class RealtimeConnection {
             buffer: new SentAudioBuffer(options.bytesPerSample, options.maxBufferedSeconds),
             lastSegmentIndex: -1,
             delivered: new Set(),
+            repeatedCommits: [],
+            deliveredFollowUps: [],
             phase: "live",
             attempt: 0,
             droppedAt: 0,
@@ -903,11 +909,14 @@ export class RealtimeConnection {
                 return true;
             case "committed_transcript": {
                 const index = data.segment_index;
-                resume.commitIndex = typeof index === "number" ? index : undefined;
                 if (typeof index !== "number") {
                     return true;
                 }
                 if (index <= resume.lastSegmentIndex) {
+                    resume.repeatedCommits.push({ text: data.text, dropped: new Set() });
+                    if (resume.repeatedCommits.length > 32) {
+                        resume.repeatedCommits.shift();
+                    }
                     return false;
                 }
                 resume.lastSegmentIndex = index;
@@ -921,10 +930,35 @@ export class RealtimeConnection {
             case "committed_transcript_entities":
             case "edited_transcript":
             case "redacted_transcript":
-                return resume.commitIndex === undefined || this.firstDelivery(resume, resume.commitIndex, data.message_type);
+                return this.isNewFollowUp(resume, data.message_type, data.text);
             default:
                 return true;
         }
+    }
+
+    /**
+     * Follow-ups of a commit carry no segment_index and can arrive after later commits, so a
+     * repeat is told by its text: delivered before, for a commit the server sent again.
+     */
+    private isNewFollowUp(resume: ResumeState, messageType: string, text: unknown): boolean {
+        if (typeof text !== "string") {
+            return true;
+        }
+        const key = `${messageType}:${text}`;
+        if (resume.deliveredFollowUps.includes(key)) {
+            const repeat = resume.repeatedCommits.find(
+                (commit) => commit.text === text && !commit.dropped.has(messageType),
+            );
+            if (repeat) {
+                repeat.dropped.add(messageType);
+                return false;
+            }
+        }
+        resume.deliveredFollowUps.push(key);
+        if (resume.deliveredFollowUps.length > 256) {
+            resume.deliveredFollowUps.shift();
+        }
+        return true;
     }
 
     private firstDelivery(resume: ResumeState, segmentIndex: number, messageType: string): boolean {
@@ -945,8 +979,9 @@ export class RealtimeConnection {
     private adoptSession(data: SessionStartedMessage, resume: ResumeState): void {
         resume.session = data.resume_token ? { id: data.session_id, token: data.resume_token } : undefined;
         resume.lastSegmentIndex = -1;
-        resume.commitIndex = undefined;
         resume.delivered.clear();
+        resume.repeatedCommits.length = 0;
+        resume.deliveredFollowUps.length = 0;
         if (!data.resume_token) {
             resume.buffer = null;
         }
@@ -981,7 +1016,6 @@ export class RealtimeConnection {
             return;
         }
         resume.lastSegmentIndex = last.segment_index;
-        resume.commitIndex = last.segment_index;
         const committed: CommittedTranscriptMessage = {
             message_type: "committed_transcript",
             text: last.text,
@@ -1038,6 +1072,7 @@ export class RealtimeConnection {
         resume.replayedTo = position;
         const bytesPerSample = resume.options.bytesPerSample;
         const filter = new ReplayCommitFilter(bytesPerSample, this.currentSampleRate);
+        resume.firstCommitGuard = filter;
         let chunks = buffer.replayFrom(position);
         let sent = { position: buffer.position, commits: buffer.commits };
         const step = (): void => {
@@ -1071,6 +1106,9 @@ export class RealtimeConnection {
                     previous_text: chunk.previousText,
                 };
                 websocket.send(JSON.stringify(message));
+                if (chunk.commit) {
+                    resume.firstCommitGuard = undefined;
+                }
                 const seconds = chunk.audio.length / (bytesPerSample * chunk.sampleRate);
                 buffer.sentBetween(resume.replayedTo, resume.replayedTo + seconds);
                 resume.replayedTo += seconds;
@@ -1321,26 +1359,28 @@ export class RealtimeConnection {
      * ```
      */
     public send(data: { audioBase64: string; commit?: boolean; sampleRate?: number; previousText?: string }): void {
-        if (
-            this.resume?.buffer &&
-            this.bufferForResume(
-                Buffer.from(data.audioBase64, "base64"),
-                data.sampleRate ?? this.currentSampleRate,
-                data.commit ?? false,
-                data.previousText,
-            )
-        ) {
+        const sampleRate = data.sampleRate ?? this.currentSampleRate;
+        let commit = data.commit ?? false;
+        const audio = this.resume?.buffer ? Buffer.from(data.audioBase64, "base64") : undefined;
+        if (audio && this.bufferForResume(audio, sampleRate, commit, data.previousText)) {
             return;
         }
         if (!this.websocket || this.websocket.readyState !== WebSocket.OPEN) {
             throw new Error("WebSocket is not connected");
         }
+        if (audio) {
+            const guarded = this.guardFirstCommit(audio, sampleRate, commit);
+            if (guarded === undefined) {
+                return;
+            }
+            commit = guarded;
+        }
 
         const message: InputAudioChunk = {
             message_type: "input_audio_chunk",
             audio_base_64: data.audioBase64,
-            commit: data.commit ?? false,
-            sample_rate: data.sampleRate ?? this.currentSampleRate,
+            commit,
+            sample_rate: sampleRate,
             previous_text: data.previousText,
         };
 
@@ -1369,11 +1409,15 @@ export class RealtimeConnection {
      * ```
      */
     public commit(): void {
-        if (this.bufferForResume(Buffer.alloc(0), this.currentSampleRate, true)) {
+        const noAudio = Buffer.alloc(0);
+        if (this.bufferForResume(noAudio, this.currentSampleRate, true)) {
             return;
         }
         if (!this.websocket || this.websocket.readyState !== WebSocket.OPEN) {
             throw new Error("WebSocket is not connected");
+        }
+        if (this.guardFirstCommit(noAudio, this.currentSampleRate, true) === undefined) {
+            return;
         }
 
         const message: InputAudioChunk = {
@@ -1474,6 +1518,25 @@ export class RealtimeConnection {
             buffer.appendCommit();
         }
         return true;
+    }
+
+    /**
+     * The server ends the session on a commit of under 0.3 s of audio, counted on a resumed or
+     * reset session from where it continued until a commit goes out there, so a shorter one is
+     * held back and its audio counts toward the next. Returns whether to commit, or undefined
+     * when nothing is left to send.
+     */
+    private guardFirstCommit(audio: Buffer, sampleRate: number, commit: boolean): boolean | undefined {
+        const resume = this.resume;
+        const guard = resume?.session && resume.firstCommitGuard;
+        if (!resume || !guard) {
+            return commit;
+        }
+        const kept = guard.pass({ audio, sampleRate, commit });
+        if (kept?.commit) {
+            resume.firstCommitGuard = undefined;
+        }
+        return kept?.commit;
     }
 
     private cleanup(): void {

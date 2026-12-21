@@ -244,6 +244,31 @@ function streamThreeSegments(t: ReturnType<typeof setup>): void {
     }
 }
 
+const FOLLOW_UP_EVENTS = [
+    RealtimeEvents.COMMITTED_TRANSCRIPT_WITH_TIMESTAMPS,
+    RealtimeEvents.COMMITTED_TRANSCRIPT_ENTITIES,
+    RealtimeEvents.EDITED_TRANSCRIPT,
+    RealtimeEvents.REDACTED_TRANSCRIPT,
+];
+
+/** The messages the server sends some time after a commit, which carry its text but no segment_index. */
+const followUps = (text: string) => [
+    { message_type: "committed_transcript_with_timestamps", text, words: [] },
+    { message_type: "committed_transcript_entities", text, entities: [] },
+    { message_type: "edited_transcript", text, edited_text: text.toUpperCase() },
+    { message_type: "redacted_transcript", text, redacted_text: text },
+];
+
+function watchFollowUps(t: ReturnType<typeof setup>): Array<[string, string]> {
+    const seen: Array<[string, string]> = [];
+    for (const event of FOLLOW_UP_EVENTS) {
+        t.connection.on(event, (data) => seen.push([event, (data as { text: string }).text]));
+    }
+    return seen;
+}
+
+const eachFollowUp = (text: string) => FOLLOW_UP_EVENTS.map((event) => [event, text]);
+
 describe("RealtimeConnection session resume", () => {
     it("resumes a dropped session and resends audio from where the server continues", async () => {
         const t = setup();
@@ -1099,6 +1124,125 @@ describe("RealtimeConnection session resume", () => {
         t.first.drop(1008, "rate_limited");
         expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
         expect(mockSockets).toHaveLength(1);
+    });
+
+    it("delivers every follow-up when they arrive after the next commit", () => {
+        const t = setup();
+        const seen = watchFollowUps(t);
+        t.first.deliver(started("s1", "token-1"));
+        t.first.deliver(committed(0, "zero"));
+        t.first.deliver(committed(1, "one"));
+        for (const message of [...followUps("zero"), ...followUps("one")]) {
+            t.first.deliver(message);
+        }
+
+        expect(seen).toEqual([...eachFollowUp("zero"), ...eachFollowUp("one")]);
+    });
+
+    it("drops the follow-ups of a commit the server sends again after a resume", async () => {
+        const t = setup();
+        const seen = watchFollowUps(t);
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "zero"));
+        for (const message of followUps("zero")) {
+            t.first.deliver(message);
+        }
+        t.first.drop();
+        const second = await t.nextSocket();
+        second.deliver(resumed(0, "token-2", null));
+
+        second.deliver(committed(0, "zero"));
+        second.deliver(committed(1, "one"));
+        for (const message of [...followUps("zero"), ...followUps("one")]) {
+            second.deliver(message);
+        }
+
+        expect(t.commits().map((c) => c.segment_index)).toEqual([0, 1]);
+        expect(seen).toEqual([...eachFollowUp("zero"), ...eachFollowUp("one")]);
+    });
+
+    it("delivers the follow-ups of a commit sent again when the first ones never arrived", async () => {
+        const t = setup();
+        const seen = watchFollowUps(t);
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "zero"));
+        t.first.drop();
+        const second = await t.nextSocket();
+        second.deliver(resumed(0, "token-2", null));
+
+        second.deliver(committed(0, "zero"));
+        for (const message of followUps("zero")) {
+            second.deliver(message);
+        }
+
+        expect(seen).toEqual(eachFollowUp("zero"));
+    });
+
+    it("drops one repeat of each follow-up when segments share their text and one is sent again", async () => {
+        const t = setup();
+        const seen = watchFollowUps(t);
+        streamThreeSegments(t);
+        for (const index of [0, 1]) {
+            t.first.deliver(committed(index, "same"));
+            for (const message of followUps("same")) {
+                t.first.deliver(message);
+            }
+        }
+        t.first.drop();
+        const second = await t.nextSocket();
+        second.deliver(resumed(1.0, "token-2", { segment_index: 0, text: "same" }));
+
+        for (const index of [1, 2]) {
+            second.deliver(committed(index, "same"));
+            for (const message of followUps("same")) {
+                second.deliver(message);
+            }
+        }
+
+        expect(t.commits().map((c) => c.segment_index)).toEqual([0, 1, 2]);
+        expect(seen).toEqual([...eachFollowUp("same"), ...eachFollowUp("same"), ...eachFollowUp("same")]);
+    });
+
+    it("holds back a live commit too short for the resumed session until enough audio follows", async () => {
+        const t = setup();
+        t.first.deliver(started("s1", "token-1"));
+        t.connection.send({ audioBase64: pcm(0, 1) });
+        t.connection.commit();
+        t.first.deliver(committed(0, "zero"));
+        t.connection.send({ audioBase64: pcm(RATE, 0.5) });
+        t.first.drop();
+        const second = await t.nextSocket();
+        second.deliver(resumed(1.4, "token-2", { segment_index: 0, text: "zero" }));
+        expect(t.audioSent(second).map((m) => m.commit)).toEqual([false]);
+
+        t.connection.commit();
+        t.connection.send({ audioBase64: pcm(1.5 * RATE, 0.1), commit: true });
+        t.connection.commit();
+        expect(t.audioSent(second).map((m) => m.commit)).toEqual([false, false]);
+
+        t.connection.send({ audioBase64: pcm(1.6 * RATE, 0.15), commit: true });
+        t.connection.send({ audioBase64: pcm(1.75 * RATE, 0.1) });
+        t.connection.commit();
+        expect(t.audioSent(second).map((m) => m.commit)).toEqual([false, false, true, false, true]);
+        expect(samplesOf(t.audioSent(second)).length).toBe(0.45 * RATE * 2);
+        expect(t.of(RealtimeEvents.CLOSE)).toEqual([]);
+    });
+
+    it("sends a short live commit as before on a new session that cannot be resumed", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.drop();
+        const second = await t.nextSocket();
+        second.deliver(started("s2"));
+        const carried = t.audioSent(second).length;
+
+        t.connection.commit();
+        expect(
+            t
+                .audioSent(second)
+                .slice(carried)
+                .map((m) => m.commit),
+        ).toEqual([true]);
     });
 });
 
