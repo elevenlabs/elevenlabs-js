@@ -41,6 +41,9 @@ const REPLAY_CHUNK_SECONDS = 2;
 
 const COMMIT_TOLERANCE_SECONDS = 0.005;
 
+/** `sentAt` of audio held to be sent: newer than any commit, so no commit forgets it. */
+export const UNSENT: number = Number.POSITIVE_INFINITY;
+
 /** The server ends a session on a commit with less uncommitted audio than this. */
 export const MIN_COMMIT_AUDIO_SECONDS = 0.3;
 
@@ -138,12 +141,25 @@ export class SentAudioBuffer {
         this.dropBefore(position);
     }
 
-    /** Records that the audio after `position` was sent again at `now`. */
-    public resentFrom(position: number, now: number = Date.now()): void {
+    /** Records that the audio after `position` is to be sent again, so it is kept until it has been. */
+    public unsentFrom(position: number): void {
         for (const entry of this.entries) {
             if (entry.kind === "audio" && entry.end > position) {
-                entry.sentAt = now;
+                entry.sentAt = UNSENT;
             }
+        }
+    }
+
+    /** Records that the audio between `from` and `to` was sent at `now`. */
+    public sentBetween(from: number, to: number, now: number = Date.now()): void {
+        for (const entry of this.entries) {
+            if (entry.kind !== "audio" || entry.end <= from) {
+                continue;
+            }
+            if (entry.start >= to) {
+                break;
+            }
+            entry.sentAt = now;
         }
     }
 

@@ -992,6 +992,36 @@ describe("RealtimeConnection session resume", () => {
         expect(t.audioSent(fourth)).toEqual([]);
     });
 
+    it("keeps audio a long replay has not resent yet when a commit arrives during it", async () => {
+        let now = 0;
+        const clock = jest.spyOn(Date, "now").mockImplementation(() => now);
+        try {
+            const t = setup({ timing: { replaySpeed: 1 } });
+            t.first.deliver(started("s1", "token-1"));
+            for (let second = 0; second < 70; second++) {
+                now = second * 1000;
+                t.connection.send({ audioBase64: pcm(second * RATE, 1) });
+            }
+            t.first.drop();
+
+            const second = await t.nextSocket();
+            now = 70_000;
+            second.deliver(resumed(0, "token-2", null));
+            expect(t.audioSent(second)).toHaveLength(1);
+            now = 200_000;
+            second.deliver(committed(0, "zero"));
+            second.drop();
+
+            const third = await t.nextSocket();
+            third.deliver(resumed(2, "token-3", null));
+            expect(t.reconnectHeaders).toHaveLength(2);
+            expect(t.of(RealtimeEvents.SESSION_STATE_RESET)).toEqual([]);
+            expect(samplesOf(t.audioSent(third)).readInt16LE(0)).toBe((2 * RATE) % 32768);
+        } finally {
+            clock.mockRestore();
+        }
+    });
+
     it("renews the resume window when a commit arrives during a replay", async () => {
         let now = 0;
         const clock = jest.spyOn(Date, "now").mockImplementation(() => now);
@@ -1117,14 +1147,20 @@ describe("SentAudioBuffer", () => {
         expect(buffer.replayFrom(position).map((c) => c.commit)).toEqual([false]);
     });
 
-    it("counts resent audio as sent when it was resent", () => {
+    it("keeps audio to resend until it has been resent, and counts it as sent from then", () => {
         const buffer = new SentAudioBuffer(2);
         for (let i = 0; i < 120; i++) {
             buffer.appendAudio(second(), RATE, 0);
         }
-        buffer.resentFrom(30, 100_000);
-        buffer.forgetCommitted(120_000);
+        buffer.unsentFrom(30);
+        buffer.forgetCommitted(500_000);
         expect(buffer.start).toBe(30);
+
+        buffer.sentBetween(30, 40, 100_000);
+        buffer.forgetCommitted(500_000);
+        expect(buffer.start).toBe(40);
+        buffer.forgetCommitted(120_000);
+        expect(buffer.start).toBe(40);
     });
 });
 

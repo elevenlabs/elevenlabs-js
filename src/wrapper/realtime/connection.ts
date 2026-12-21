@@ -7,6 +7,7 @@ import {
     RESUMABLE_CLOSE_CODES,
     ReplayCommitFilter,
     SentAudioBuffer,
+    UNSENT,
     reconnectDelayMs,
     type SessionResumeOptions,
     type SessionResumeTiming,
@@ -967,7 +968,7 @@ export class RealtimeConnection {
         }
         resume.session = { id: data.session_id, token: data.resume_token };
         buffer.dropBefore(position);
-        buffer.resentFrom(position);
+        buffer.unsentFrom(position);
         resume.heldFrom = undefined;
         this.replay(websocket, resume, buffer, position);
 
@@ -1012,7 +1013,7 @@ export class RealtimeConnection {
         for (const chunk of carried) {
             const kept = filter.pass(chunk);
             if (kept) {
-                buffer.appendAudio(kept.audio, kept.sampleRate, Date.now(), kept.previousText);
+                buffer.appendAudio(kept.audio, kept.sampleRate, UNSENT, kept.previousText);
                 if (kept.commit) {
                     buffer.appendCommit();
                 }
@@ -1071,6 +1072,7 @@ export class RealtimeConnection {
                 };
                 websocket.send(JSON.stringify(message));
                 const seconds = chunk.audio.length / (bytesPerSample * chunk.sampleRate);
+                buffer.sentBetween(resume.replayedTo, resume.replayedTo + seconds);
                 resume.replayedTo += seconds;
                 const delayMs = (seconds * 1000) / resume.timing.replaySpeed;
                 if (delayMs > 0) {
@@ -1467,7 +1469,7 @@ export class RealtimeConnection {
         if (live && resume.heldFrom === undefined) {
             resume.heldFrom = buffer.position;
         }
-        buffer.appendAudio(audio, sampleRate, Date.now(), previousText);
+        buffer.appendAudio(audio, sampleRate, UNSENT, previousText);
         if (commit) {
             buffer.appendCommit();
         }
