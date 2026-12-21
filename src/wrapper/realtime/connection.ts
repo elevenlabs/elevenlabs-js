@@ -809,7 +809,8 @@ export class RealtimeConnection {
             }
             const data = JSON.parse(event.toString()) as WebSocketMessage;
             // Fatal errors are followed by the close; any other message means the session went on.
-            errored = "error" in data;
+            // input_error often leaves the session running, and when it does not, the close carries a reason.
+            errored = "error" in data && data.message_type !== "input_error";
             if (this.closedByClient) {
                 if (resume.phase === "live" && this.onResumableMessage(websocket, data, resume)) {
                     this.dispatch(data);

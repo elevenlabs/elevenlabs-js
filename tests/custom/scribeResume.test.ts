@@ -618,6 +618,28 @@ describe("RealtimeConnection session resume", () => {
         expect(t.reconnectHeaders).toHaveLength(1);
     });
 
+    it("reconnects when the last message before the drop was an input_error", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "zero"));
+        t.first.deliver({ message_type: "input_error", error: "Invalid message" });
+        t.first.drop();
+
+        await t.nextSocket();
+        expect(t.reconnectHeaders).toHaveLength(1);
+    });
+
+    it("does not resume after a fatal server error, even without a close reason", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.deliver({ message_type: "transcriber_error", error: "Transcriber failed" });
+        t.first.drop();
+
+        await until(() => t.of(RealtimeEvents.CLOSE).length > 0);
+        expect(t.of(RealtimeEvents.RECONNECTING)).toHaveLength(0);
+        expect(mockSockets).toHaveLength(1);
+    });
+
     it("leaves out a carried commit too short for the new session to accept", async () => {
         const t = setup();
         t.first.deliver(started("s1", "token-1"));
