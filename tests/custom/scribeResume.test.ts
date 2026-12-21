@@ -832,6 +832,20 @@ describe("RealtimeConnection session resume", () => {
         expect(t.audioSent(third).every((m) => m.previous_text === undefined)).toBe(true);
     });
 
+    it("sends previous text again when it came with an empty first chunk", async () => {
+        const t = setup();
+        t.first.deliver(started("s1", "token-1"));
+        t.connection.send({ audioBase64: "", previousText: "earlier context" });
+        t.connection.send({ audioBase64: pcm(0, 0.5) });
+        t.first.drop();
+
+        const second = await t.nextSocket();
+        second.deliver(resumed(0, "token-2", null));
+        const replay = t.audioSent(second);
+        expect(replay[0].previous_text).toBe("earlier context");
+        expect(replay.slice(1).every((m) => m.previous_text === undefined)).toBe(true);
+    });
+
     it("closes after the held audio and commit go out when asked to close while reconnecting", async () => {
         const t = setup();
         streamThreeSegments(t);

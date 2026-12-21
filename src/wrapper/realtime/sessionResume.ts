@@ -89,11 +89,11 @@ export class SentAudioBuffer {
     }
 
     public appendAudio(audio: Buffer, sampleRate: number, sentAt: number = Date.now(), previousText?: string): void {
-        if (audio.length === 0) {
-            return;
-        }
         if (this.total === 0 && previousText !== undefined) {
             this.previousText = previousText;
+        }
+        if (audio.length === 0) {
+            return;
         }
         const end = this.total + audio.length / (this.bytesPerSample * sampleRate);
         this.entries.push({ kind: "audio", start: this.total, end, audio, sampleRate, sentAt });
