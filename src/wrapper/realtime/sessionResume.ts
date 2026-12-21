@@ -216,6 +216,18 @@ export class SentAudioBuffer {
             }
         }
         flush(false);
+        if (
+            position <= COMMIT_TOLERANCE_SECONDS &&
+            this.previousText !== undefined &&
+            !chunks.some((chunk) => chunk.previousText !== undefined)
+        ) {
+            chunks.unshift({
+                audio: Buffer.alloc(0),
+                sampleRate: chunks[0]?.sampleRate ?? 0,
+                commit: false,
+                previousText: this.previousText,
+            });
+        }
         return chunks;
     }
 }

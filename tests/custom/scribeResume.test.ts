@@ -846,6 +846,38 @@ describe("RealtimeConnection session resume", () => {
         expect(replay.slice(1).every((m) => m.previous_text === undefined)).toBe(true);
     });
 
+    it("sends previous text again when no audio followed it before the drop", async () => {
+        const t = setup();
+        t.first.deliver(started("s1", "token-1"));
+        t.connection.send({ audioBase64: "", previousText: "earlier context" });
+        t.first.drop();
+
+        const second = await t.nextSocket();
+        second.deliver(resumed(0, "token-2", null));
+        expect(t.audioSent(second)).toEqual([
+            expect.objectContaining({ audio_base_64: "", commit: false, previous_text: "earlier context" }),
+        ]);
+
+        t.connection.send({ audioBase64: pcm(0, 0.5) });
+        expect(
+            t
+                .audioSent(second)
+                .slice(1)
+                .every((m) => m.previous_text === undefined),
+        ).toBe(true);
+    });
+
+    it("carries previous text into a reset session when no audio followed it before the drop", async () => {
+        const t = setup();
+        t.first.deliver(started("s1", "token-1"));
+        t.connection.send({ audioBase64: "", previousText: "earlier context" });
+        t.first.drop();
+
+        const second = await t.nextSocket();
+        second.deliver(started("s2", "token-2"));
+        expect(t.audioSent(second).map((m) => m.previous_text)).toEqual(["earlier context"]);
+    });
+
     it("closes after the held audio and commit go out when asked to close while reconnecting", async () => {
         const t = setup();
         streamThreeSegments(t);
