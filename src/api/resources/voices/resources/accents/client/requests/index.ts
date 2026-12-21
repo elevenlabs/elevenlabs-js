@@ -1,1 +1,1 @@
-export type { GetAccentsRequest } from "./GetAccentsRequest.js";
+export type { GetAccentsRequest } from './GetAccentsRequest';

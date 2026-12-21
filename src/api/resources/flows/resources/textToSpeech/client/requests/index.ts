@@ -1,1 +1,1 @@
-export type { ListTextToSpeechRequest } from "./ListTextToSpeechRequest.js";
+export type { ListTextToSpeechRequest } from './ListTextToSpeechRequest';

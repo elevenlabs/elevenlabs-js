@@ -1,1 +1,1 @@
-export {};
+export { TranscriptsClient } from './Client';

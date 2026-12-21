@@ -1,1 +1,2 @@
-export * from "./GetOrCreateRagIndexesKnowledgeBaseResponseValue.js";
+export * from './BodyComputeRagIndexesInBatchV1ConvaiKnowledgeBaseRagIndexPost';
+export * from './GetOrCreateRagIndexesKnowledgeBaseResponseValue';

@@ -1,0 +1,11 @@
+export * from './resources/image/types';
+export * from './resources/image/client/requests';
+export * from './resources/templates/client/requests';
+export * from './resources/textToSpeech/types';
+export * from './resources/textToSpeech/client/requests';
+export * from './resources/video/types';
+export * from './resources/video/client/requests';
+export * as image from './resources/image/api';
+export * as templates from './resources/templates/api';
+export * as textToSpeech from './resources/textToSpeech/api';
+export * as video from './resources/video/api';

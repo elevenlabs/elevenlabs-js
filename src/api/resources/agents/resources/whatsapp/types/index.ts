@@ -1,1 +1,3 @@
-export * from "./BodySendAnOutboundMessageViaWhatsAppV1ConvaiWhatsappOutboundMessagePostTemplateParamsItem.js";
+export type { BodyMakeAnOutboundCallViaWhatsAppV1ConvaiWhatsappOutboundCallPost } from './BodyMakeAnOutboundCallViaWhatsAppV1ConvaiWhatsappOutboundCallPost';
+export type { BodySendAnOutboundMessageViaWhatsAppV1ConvaiWhatsappOutboundMessagePost } from './BodySendAnOutboundMessageViaWhatsAppV1ConvaiWhatsappOutboundMessagePost';
+export type { BodySendAnOutboundMessageViaWhatsAppV1ConvaiWhatsappOutboundMessagePostTemplateParamsItem } from './BodySendAnOutboundMessageViaWhatsAppV1ConvaiWhatsappOutboundMessagePostTemplateParamsItem';

@@ -1,1 +1,1 @@
-export {};
+export { WorkspacesClient } from './Client';

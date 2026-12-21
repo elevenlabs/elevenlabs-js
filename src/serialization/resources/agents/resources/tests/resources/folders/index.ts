@@ -1,1 +1,2 @@
-export * from "./client/index.js";
+export * from './types/BodyCreateAgentTestFolderV1ConvaiAgentTestingFoldersPost';
+export * from './types/BodyUpdateAgentTestFolderV1ConvaiAgentTestingFoldersFolderIdPatch';

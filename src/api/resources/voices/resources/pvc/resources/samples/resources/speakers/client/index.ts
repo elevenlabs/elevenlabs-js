@@ -1,1 +1,1 @@
-export {};
+export { SpeakersClient } from './Client';

@@ -1,4 +1,10 @@
-export * from "./ConvertSpeechToSpeechRequestOutputFormat.js";
-export * from "./SpeechToSpeechRequestFileFormat.js";
-export * from "./SpeechToSpeechStreamRequestFileFormat.js";
-export * from "./StreamSpeechToSpeechRequestOutputFormat.js";
+export { ConvertSpeechToSpeechRequestOutputFormat } from './ConvertSpeechToSpeechRequestOutputFormat';
+export type { BodyVoiceChangerV1VoiceChangerVoiceIdPost } from './BodyVoiceChangerV1VoiceChangerVoiceIdPost';
+export { SpeechToSpeechRequestFileFormat } from './SpeechToSpeechRequestFileFormat';
+export { SpeechToSpeechRequestVoiceChangerMode } from './SpeechToSpeechRequestVoiceChangerMode';
+export { SpeechToSpeechRequestTargetAccent } from './SpeechToSpeechRequestTargetAccent';
+export { StreamSpeechToSpeechRequestOutputFormat } from './StreamSpeechToSpeechRequestOutputFormat';
+export type { BodyVoiceChangerStreamingV1VoiceChangerVoiceIdStreamPost } from './BodyVoiceChangerStreamingV1VoiceChangerVoiceIdStreamPost';
+export { SpeechToSpeechStreamRequestFileFormat } from './SpeechToSpeechStreamRequestFileFormat';
+export { SpeechToSpeechStreamRequestVoiceChangerMode } from './SpeechToSpeechStreamRequestVoiceChangerMode';
+export { SpeechToSpeechStreamRequestTargetAccent } from './SpeechToSpeechStreamRequestTargetAccent';

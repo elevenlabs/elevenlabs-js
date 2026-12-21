@@ -1,8 +1,10 @@
 {
-    "extends": "../tsconfig.base.json",
+    "extends": "../tsconfig.cjs.json",
     "compilerOptions": {
         "outDir": null,
-        "rootDir": ".."
+        "rootDir": "..",
+        "resolveJsonModule": true,
+        "lib": ["es2022", "dom", "DOM.Iterable"]
     },
     "include": ["../src", "../tests"],
     "exclude": []

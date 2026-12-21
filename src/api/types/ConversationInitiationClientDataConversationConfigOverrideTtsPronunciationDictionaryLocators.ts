@@ -1,0 +1,7 @@
+import { ConversationInitiationClientDataConversationConfigOverrideTtsPronunciationDictionaryLocatorsItem } from './ConversationInitiationClientDataConversationConfigOverrideTtsPronunciationDictionaryLocatorsItem';
+
+/**
+ * The pronunciation dictionary locators
+ */
+export type ConversationInitiationClientDataConversationConfigOverrideTtsPronunciationDictionaryLocators =
+  ConversationInitiationClientDataConversationConfigOverrideTtsPronunciationDictionaryLocatorsItem[];

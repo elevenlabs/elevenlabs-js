@@ -1,0 +1,11 @@
+export type { CreateTicketRequest } from './CreateTicketRequest';
+export type { CreateTicketRequestRequester } from './CreateTicketRequestRequester';
+export type { CreateTicketRequestAuthor } from './CreateTicketRequestAuthor';
+export type { CreateTicketRequestAssignee } from './CreateTicketRequestAssignee';
+export type { CreateTicketRequestSecondaryAssignee } from './CreateTicketRequestSecondaryAssignee';
+export type { CreateTicketMessageRequest } from './CreateTicketMessageRequest';
+export type { CreateTicketMessageRequestAuthor } from './CreateTicketMessageRequestAuthor';
+export type { UpdateTicketRequest } from './UpdateTicketRequest';
+export type { UpdateTicketRequestArchived } from './UpdateTicketRequestArchived';
+export type { UpdateTicketRequestAssignee } from './UpdateTicketRequestAssignee';
+export type { UpdateTicketRequestSecondaryAssignee } from './UpdateTicketRequestSecondaryAssignee';

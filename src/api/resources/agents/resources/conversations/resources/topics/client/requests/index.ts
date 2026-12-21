@@ -1,1 +1,1 @@
-export type { GetTopicsRequest } from "./GetTopicsRequest.js";
+export type { GetTopicsRequest } from './GetTopicsRequest';

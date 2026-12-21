@@ -1,11 +1,14 @@
 import type { MusicClient as GeneratedMusic } from "../api/resources/music/client/Client";
 import { ElevenLabsClient as FernClient } from "../Client";
 import type * as core from "../core";
-import * as errors from "../errors";
+import { AgentsClient } from "./agents/agent/AgentsClient";
+import { Flows } from "./flows";
 import { Music } from "./music";
 import { SpeechEngineClientWrapper } from "./speech-engine";
 import { SpeechToText } from "./speechToText";
 import { WebhooksClient } from "./webhooks";
+import type { WorkloadIdentityCredentials } from "./wif/credentials";
+import { resolveAuth } from "./wif/setup";
 
 export declare namespace ElevenLabsClient {
     interface Options extends FernClient.Options {
@@ -14,6 +17,12 @@ export declare namespace ElevenLabsClient {
          * variable ELEVENLABS_API_KEY.
          */
         apiKey?: core.Supplier<string>;
+        /**
+         * Workload identity federation: authenticate with short-lived tokens exchanged from the
+         * workload's own ID token instead of an API key. Defaults to the config file named by
+         * ELEVENLABS_WIF_CONFIG when neither this, `apiKey` nor ELEVENLABS_API_KEY is set.
+         */
+        credentials?: WorkloadIdentityCredentials;
     }
 }
 
@@ -22,16 +31,11 @@ export class ElevenLabsClient extends FernClient {
     private _customMusic: Music | undefined;
     private _customSpeechToText: SpeechToText | undefined;
     private _customSpeechEngine: SpeechEngineClientWrapper | undefined;
+    private _customFlows: Flows | undefined;
+    private _customAgents: AgentsClient | undefined;
 
     constructor(options: ElevenLabsClient.Options = {}) {
-        const apiKey = options.apiKey ?? process.env.ELEVENLABS_API_KEY;
-        if (apiKey == null) {
-            throw new errors.ElevenLabsError({
-                message: "Please pass in your ElevenLabs API Key or export ELEVENLABS_API_KEY in your environment.",
-            });
-        }
-        options.apiKey = apiKey;
-        super(options);
+        super(resolveAuth(options));
     }
 
     public get webhooks(): WebhooksClient {
@@ -63,5 +67,20 @@ export class ElevenLabsClient extends FernClient {
             this._customSpeechEngine = new SpeechEngineClientWrapper(this._options);
         }
         return this._customSpeechEngine;
+    }
+
+    /** `client.agents`, with `push()` and `pull()` for agents written as code. */
+    public override get agents(): AgentsClient {
+        if (!this._customAgents) {
+            this._customAgents = new AgentsClient(this._options);
+        }
+        return this._customAgents;
+    }
+
+    public override get flows(): Flows {
+        if (!this._customFlows) {
+            this._customFlows = new Flows(this._options);
+        }
+        return this._customFlows;
     }
 }

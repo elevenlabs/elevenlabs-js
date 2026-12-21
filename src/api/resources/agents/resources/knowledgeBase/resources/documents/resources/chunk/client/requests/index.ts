@@ -1,1 +1,1 @@
-export type { GetChunkRequest } from "./GetChunkRequest.js";
+export type { GetChunkRequest } from './GetChunkRequest';

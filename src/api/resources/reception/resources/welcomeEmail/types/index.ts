@@ -1,0 +1,10 @@
+export { GetWelcomeEmailRequestLanguage } from './GetWelcomeEmailRequestLanguage';
+export { UpdateWelcomeEmailRequestLanguage } from './UpdateWelcomeEmailRequestLanguage';
+export type { ResellerWelcomeCopyRequestSubjectItem } from './ResellerWelcomeCopyRequestSubjectItem';
+export type { ResellerWelcomeCopyRequestHeadingItem } from './ResellerWelcomeCopyRequestHeadingItem';
+export type { ResellerWelcomeCopyRequestGreetingItem } from './ResellerWelcomeCopyRequestGreetingItem';
+export type { ResellerWelcomeCopyRequestIntroItem } from './ResellerWelcomeCopyRequestIntroItem';
+export type { ResellerWelcomeCopyRequestBodyItem } from './ResellerWelcomeCopyRequestBodyItem';
+export type { ResellerWelcomeCopyRequestCtaLabelItem } from './ResellerWelcomeCopyRequestCtaLabelItem';
+export type { ResellerWelcomeCopyRequestClosingItem } from './ResellerWelcomeCopyRequestClosingItem';
+export { ResetWelcomeEmailRequestLanguage } from './ResetWelcomeEmailRequestLanguage';

@@ -1,1 +1,1 @@
-export {};
+export { AnalyticsClient } from './Client';

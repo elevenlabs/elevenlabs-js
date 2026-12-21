@@ -1,1 +1,3 @@
-export * from "./resources/index.js";
+export * as settings from './resources/settings';
+export * from './resources/settings/types/PatchConvAiDashboardSettingsRequest';
+export * from './resources/settings/types/PatchConvAiDashboardSettingsRequestChartsItem';

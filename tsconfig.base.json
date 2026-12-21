@@ -1,17 +1,16 @@
 {
-    "compilerOptions": {
-        "extendedDiagnostics": true,
-        "strict": true,
-        "target": "ES6",
-        "moduleResolution": "node",
-        "esModuleInterop": true,
-        "skipLibCheck": true,
-        "declaration": true,
-        "outDir": "dist",
-        "rootDir": "src",
-        "isolatedModules": true,
-        "isolatedDeclarations": true
-    },
-    "include": ["src"],
-    "exclude": []
+  "compilerOptions": {
+    "strict": true,
+    "target": "es2018",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "declaration": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    "isolatedModules": true,
+    "lib": ["es2018", "dom", "DOM.Iterable"]
+  },
+  "include": ["src"],
+  "exclude": []
 }

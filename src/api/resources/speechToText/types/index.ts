@@ -1,8 +1,8 @@
-export * from "./ConvertSpeechToTextRequestEntityDetection.js";
-export * from "./ConvertSpeechToTextRequestEntityRedaction.js";
-export * from "./ConvertSpeechToTextRequestFileFormat.js";
-export * from "./ConvertSpeechToTextRequestMultichannelOutputStyle.js";
-export * from "./ConvertSpeechToTextRequestTimestampsGranularity.js";
-export * from "./ConvertSpeechToTextRequestWebhookMetadata.js";
-export * from "./ConvertSpeechToTextResponse.js";
-export * from "./ReceiveTranscription.js";
+export type { ConvertSpeechToTextResponse } from './ConvertSpeechToTextResponse';
+export { ConvertSpeechToTextRequestNumbersFormat } from './ConvertSpeechToTextRequestNumbersFormat';
+export { ConvertSpeechToTextRequestTimestampsGranularity } from './ConvertSpeechToTextRequestTimestampsGranularity';
+export { ConvertSpeechToTextRequestFileFormat } from './ConvertSpeechToTextRequestFileFormat';
+export { ConvertSpeechToTextRequestMultichannelOutputStyle } from './ConvertSpeechToTextRequestMultichannelOutputStyle';
+export type { ConvertSpeechToTextRequestWebhookMetadata } from './ConvertSpeechToTextRequestWebhookMetadata';
+export type { ConvertSpeechToTextRequestEntityDetection } from './ConvertSpeechToTextRequestEntityDetection';
+export type { ConvertSpeechToTextRequestEntityRedaction } from './ConvertSpeechToTextRequestEntityRedaction';

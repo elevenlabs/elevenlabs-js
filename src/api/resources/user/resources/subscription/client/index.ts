@@ -1,1 +1,1 @@
-export {};
+export { SubscriptionClient } from './Client';

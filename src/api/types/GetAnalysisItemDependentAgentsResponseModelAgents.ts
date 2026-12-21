@@ -1,0 +1,4 @@
+import { GetAnalysisItemDependentAgentsResponseModelAgentsItem } from './GetAnalysisItemDependentAgentsResponseModelAgentsItem';
+
+export type GetAnalysisItemDependentAgentsResponseModelAgents =
+  GetAnalysisItemDependentAgentsResponseModelAgentsItem[];

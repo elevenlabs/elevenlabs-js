@@ -1,0 +1,1 @@
+export { EntitiesClient } from './Client';

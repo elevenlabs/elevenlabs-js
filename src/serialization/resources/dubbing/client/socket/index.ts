@@ -1,1 +1,1 @@
-export { DubbingSocketResponse } from "./DubbingSocketResponse.js";
+export * from './DubbingSocketResponse';

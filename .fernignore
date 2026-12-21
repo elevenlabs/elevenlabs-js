@@ -17,3 +17,6 @@ src/index.ts
 .fern/replay.lock
 .fern/replay.yml
 .gitattributes
+docs/
+jest.custom.config.mjs
+tests/tsconfig.json

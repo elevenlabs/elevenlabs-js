@@ -1,1 +1,2 @@
-export * from "./client/index.js";
+export * from './types/BodyHandleAnOutboundCallViaTwilioV1ConvaiTwilioOutboundCallPost';
+export * from './types/BodyRegisterATwilioCallAndReturnTwiMlV1ConvaiTwilioRegisterCallPost';

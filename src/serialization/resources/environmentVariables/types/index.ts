@@ -1,3 +1,4 @@
-export * from "./CreateEnvironmentVariablesRequestBody.js";
-export * from "./ListEnvironmentVariablesRequestType.js";
-export * from "./UpdateEnvironmentVariableRequestValuesValue.js";
+export * from './CreateEnvironmentVariablesRequestBody';
+export * from './ListEnvironmentVariablesRequestType';
+export * from './UpdateEnvironmentVariableRequest';
+export * from './UpdateEnvironmentVariableRequestValuesValue';

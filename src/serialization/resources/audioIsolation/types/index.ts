@@ -1,2 +1,4 @@
-export * from "./AudioIsolationRequestFileFormat.js";
-export * from "./AudioIsolationStreamRequestFileFormat.js";
+export * from './AudioIsolationRequestFileFormat';
+export * from './AudioIsolationStreamRequestFileFormat';
+export * from './BodyAudioIsolationStreamV1AudioIsolationStreamPost';
+export * from './BodyAudioIsolationV1AudioIsolationPost';

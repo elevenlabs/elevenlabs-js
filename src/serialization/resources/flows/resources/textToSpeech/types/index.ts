@@ -1,1 +1,1 @@
-export * from "./ListTextToSpeechRequestStatus.js";
+export * from './ListTextToSpeechRequestStatus';

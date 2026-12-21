@@ -1,2 +1,5 @@
-export * from "./BodySetRulesOnThePronunciationDictionaryV1PronunciationDictionariesPronunciationDictionaryIdSetRulesPostRulesItem.js";
-export * from "./PronunciationDictionaryRule.js";
+export type { BodySetRulesOnThePronunciationDictionaryV1PronunciationDictionariesPronunciationDictionaryIdSetRulesPost } from './BodySetRulesOnThePronunciationDictionaryV1PronunciationDictionariesPronunciationDictionaryIdSetRulesPost';
+export type { BodySetRulesOnThePronunciationDictionaryV1PronunciationDictionariesPronunciationDictionaryIdSetRulesPostRulesItem } from './BodySetRulesOnThePronunciationDictionaryV1PronunciationDictionariesPronunciationDictionaryIdSetRulesPostRulesItem';
+export type { PronunciationDictionary } from './PronunciationDictionary';
+export type { PronunciationDictionaryRule } from './PronunciationDictionaryRule';
+export type { RemovePronunciationDictionaryRulesRequest } from './RemovePronunciationDictionaryRulesRequest';

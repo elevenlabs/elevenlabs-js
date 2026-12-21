@@ -1,2 +1,2 @@
-export * from "./TextSearchMessagesRequestExcludeStatusesItem.js";
-export * from "./TextSearchMessagesRequestSummaryMode.js";
+export { TextSearchMessagesRequestExcludeStatusesItem } from './TextSearchMessagesRequestExcludeStatusesItem';
+export { TextSearchMessagesRequestSummaryMode } from './TextSearchMessagesRequestSummaryMode';

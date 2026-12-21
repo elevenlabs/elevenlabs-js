@@ -1,1 +1,1 @@
-export {};
+export { ModelsClient } from './Client';

@@ -1,4 +1,7 @@
-export * from "./AddPronunciationDictionaryRequestWorkspaceAccess.js";
-export * from "./BodyAddAPronunciationDictionaryV1PronunciationDictionariesAddFromRulesPostRulesItem.js";
-export * from "./BodyAddAPronunciationDictionaryV1PronunciationDictionariesAddFromRulesPostWorkspaceAccess.js";
-export * from "./ListPronunciationDictionariesRequestSort.js";
+export type { BodyAddAPronunciationDictionaryV1PronunciationDictionariesAddFromFilePost } from './BodyAddAPronunciationDictionaryV1PronunciationDictionariesAddFromFilePost';
+export { AddPronunciationDictionaryRequestWorkspaceAccess } from './AddPronunciationDictionaryRequestWorkspaceAccess';
+export type { BodyAddAPronunciationDictionaryV1PronunciationDictionariesAddFromRulesPost } from './BodyAddAPronunciationDictionaryV1PronunciationDictionariesAddFromRulesPost';
+export type { BodyAddAPronunciationDictionaryV1PronunciationDictionariesAddFromRulesPostRulesItem } from './BodyAddAPronunciationDictionaryV1PronunciationDictionariesAddFromRulesPostRulesItem';
+export { BodyAddAPronunciationDictionaryV1PronunciationDictionariesAddFromRulesPostWorkspaceAccess } from './BodyAddAPronunciationDictionaryV1PronunciationDictionariesAddFromRulesPostWorkspaceAccess';
+export type { BodyUpdatePronunciationDictionaryV1PronunciationDictionariesPronunciationDictionaryIdPatch } from './BodyUpdatePronunciationDictionaryV1PronunciationDictionariesPronunciationDictionaryIdPatch';
+export { ListPronunciationDictionariesRequestSort } from './ListPronunciationDictionariesRequestSort';

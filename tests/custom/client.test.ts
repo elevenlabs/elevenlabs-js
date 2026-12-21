@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { Readable } from "node:stream";
 import { describe, it } from "@jest/globals";
-import { ElevenLabsClient, play } from "../../src";
+import { type ElevenLabs, ElevenLabsClient, play } from "../../src";
 
 const IN_GITHUB = process.env.GITHUB_ACTIONS !== undefined;
 const DEFAULT_VOICE = "eLDc7xhWxG2FElT3kUTj";
@@ -70,10 +70,10 @@ describe("ElevenLabs API Tests", () => {
             const audioFile = fs.readFileSync(DEFAULT_VOICE_FILE);
             const audioBlob = new Blob([audioFile], { type: "audio/mp3" });
 
-            const transcription = await client.speechToText.convert({
+            const transcription = (await client.speechToText.convert({
                 file: audioBlob,
                 modelId: "scribe_v2",
-            });
+            })) as ElevenLabs.ConvertSpeechToTextResponse;
             if ("text" in transcription) {
                 expect(typeof transcription.text).toBe("string");
                 expect(transcription.text.length).toBeGreaterThan(0);
