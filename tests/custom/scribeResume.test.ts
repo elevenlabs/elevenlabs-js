@@ -252,10 +252,10 @@ const FOLLOW_UP_EVENTS = [
 ];
 
 /** The messages the server sends some time after a commit, which carry its text but no segment_index. */
-const followUps = (text: string) => [
+const followUps = (text: string, label = "") => [
     { message_type: "committed_transcript_with_timestamps", text, words: [] },
     { message_type: "committed_transcript_entities", text, entities: [] },
-    { message_type: "edited_transcript", text, edited_text: text.toUpperCase() },
+    { message_type: "edited_transcript", text, edited_text: `${text.toUpperCase()}${label}` },
     { message_type: "redacted_transcript", text, redacted_text: text },
 ];
 
@@ -1201,6 +1201,30 @@ describe("RealtimeConnection session resume", () => {
 
         expect(t.commits().map((c) => c.segment_index)).toEqual([0, 1, 2]);
         expect(seen).toEqual([...eachFollowUp("same"), ...eachFollowUp("same"), ...eachFollowUp("same")]);
+    });
+
+    it("delivers a late follow-up of a segment that shares its text with a commit sent again", async () => {
+        const t = setup();
+        const seen = watchFollowUps(t);
+        const edits: string[] = [];
+        t.connection.on(RealtimeEvents.EDITED_TRANSCRIPT, (data) => edits.push(data.edited_text));
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "same"));
+        for (const message of followUps("same", " #0")) {
+            t.first.deliver(message);
+        }
+        t.first.deliver(committed(1, "same"));
+        t.first.drop();
+        const second = await t.nextSocket();
+        second.deliver(resumed(0, "token-2", null));
+
+        second.deliver(committed(0, "same"));
+        for (const message of [...followUps("same", " #1"), ...followUps("same", " #0")]) {
+            second.deliver(message);
+        }
+
+        expect(edits).toEqual(["SAME #0", "SAME #1"]);
+        expect(seen).toEqual([...eachFollowUp("same"), ...eachFollowUp("same")]);
     });
 
     it("holds back a live commit too short for the resumed session until enough audio follows", async () => {
