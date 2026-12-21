@@ -10,6 +10,8 @@ export interface SessionResumeTiming {
     greetingTimeoutMs: number;
     /** A resumed socket that stays up this long counts as progress. */
     stableMs: number;
+    /** Resent audio goes out at most this many times faster than real time, which the server's audio queue keeps up with. */
+    replaySpeed: number;
 }
 
 export const DEFAULT_SESSION_RESUME_TIMING: SessionResumeTiming = {
@@ -19,6 +21,7 @@ export const DEFAULT_SESSION_RESUME_TIMING: SessionResumeTiming = {
     windowMs: 600_000,
     greetingTimeoutMs: 15_000,
     stableMs: 60_000,
+    replaySpeed: 8,
 };
 
 /**
@@ -61,7 +64,7 @@ export interface ReplayChunk {
 
 type BufferEntry =
     | { kind: "audio"; start: number; end: number; audio: Buffer; sampleRate: number; sentAt: number }
-    | { kind: "commit"; at: number };
+    | { kind: "commit"; at: number; seq: number };
 
 /**
  * Audio sent in a session, placed on the session's timeline in seconds, with the
@@ -72,6 +75,7 @@ export class SentAudioBuffer {
     private entries: BufferEntry[] = [];
     private total = 0;
     private earliest = 0;
+    private commitCount = 0;
     /** Context sent with the session's first audio, which a replay from the start sends again. */
     private previousText: string | undefined;
 
@@ -88,6 +92,11 @@ export class SentAudioBuffer {
         return this.earliest;
     }
 
+    /** Commits appended so far, including ones since forgotten. */
+    public get commits(): number {
+        return this.commitCount;
+    }
+
     public appendAudio(audio: Buffer, sampleRate: number, sentAt: number = Date.now(), previousText?: string): void {
         if (this.total === 0 && previousText !== undefined) {
             this.previousText = previousText;
@@ -102,7 +111,8 @@ export class SentAudioBuffer {
     }
 
     public appendCommit(): void {
-        this.entries.push({ kind: "commit", at: this.total });
+        this.commitCount++;
+        this.entries.push({ kind: "commit", at: this.total, seq: this.commitCount });
     }
 
     public holds(position: number): boolean {
@@ -158,8 +168,13 @@ export class SentAudioBuffer {
      * after it. A commit at `position` itself is the one the server resumed after.
      * The server restores context only from commits, so a replay from the start
      * carries the first audio's previous text again.
+     *
+     * With `afterCommit`, continues a replay that went up to `position` when
+     * {@link commits} was `afterCommit`: only commits appended since are included,
+     * and no previous text, which goes with a socket's first audio only.
      */
-    public replayFrom(position: number): ReplayChunk[] {
+    public replayFrom(position: number, afterCommit?: number): ReplayChunk[] {
+        const fromStart = afterCommit === undefined && position <= COMMIT_TOLERANCE_SECONDS;
         const chunks: ReplayChunk[] = [];
         let pending: Buffer[] = [];
         let pendingBytes = 0;
@@ -173,10 +188,7 @@ export class SentAudioBuffer {
                 audio: Buffer.concat(pending, pendingBytes),
                 sampleRate: pendingRate,
                 commit,
-                previousText:
-                    chunks.length === 0 && pendingBytes > 0 && position <= COMMIT_TOLERANCE_SECONDS
-                        ? this.previousText
-                        : undefined,
+                previousText: chunks.length === 0 && pendingBytes > 0 && fromStart ? this.previousText : undefined,
             });
             pending = [];
             pendingBytes = 0;
@@ -184,7 +196,9 @@ export class SentAudioBuffer {
 
         for (const entry of this.entries) {
             if (entry.kind === "commit") {
-                if (entry.at > position + COMMIT_TOLERANCE_SECONDS) {
+                if (
+                    afterCommit === undefined ? entry.at > position + COMMIT_TOLERANCE_SECONDS : entry.seq > afterCommit
+                ) {
                     flush(true);
                 }
                 continue;
@@ -216,11 +230,7 @@ export class SentAudioBuffer {
             }
         }
         flush(false);
-        if (
-            position <= COMMIT_TOLERANCE_SECONDS &&
-            this.previousText !== undefined &&
-            !chunks.some((chunk) => chunk.previousText !== undefined)
-        ) {
+        if (fromStart && this.previousText !== undefined && !chunks.some((chunk) => chunk.previousText !== undefined)) {
             chunks.unshift({
                 audio: Buffer.alloc(0),
                 sampleRate: chunks[0]?.sampleRate ?? 0,
@@ -229,6 +239,33 @@ export class SentAudioBuffer {
             });
         }
         return chunks;
+    }
+}
+
+/**
+ * Leaves out a resent commit too short for the server to accept, its audio joining
+ * the next one. Starts at a commit boundary.
+ */
+export class ReplayCommitFilter {
+    private uncommitted = 0;
+
+    constructor(
+        private readonly bytesPerSample: number,
+        private readonly fallbackSampleRate: number,
+    ) {}
+
+    /** Returns the chunk to send, or undefined when nothing of it is left. */
+    public pass(chunk: ReplayChunk): ReplayChunk | undefined {
+        const sampleRate = chunk.sampleRate || this.fallbackSampleRate;
+        this.uncommitted += chunk.audio.length / (this.bytesPerSample * sampleRate);
+        if (!chunk.commit) {
+            return { ...chunk, sampleRate };
+        }
+        if (this.uncommitted >= MIN_COMMIT_AUDIO_SECONDS) {
+            this.uncommitted = 0;
+            return { ...chunk, sampleRate };
+        }
+        return chunk.audio.length === 0 ? undefined : { ...chunk, sampleRate, commit: false };
     }
 }
 

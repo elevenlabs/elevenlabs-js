@@ -540,7 +540,7 @@ export class ScribeRealtime {
 
         // Audio decoded while reconnecting would only pile up in the resume buffer.
         connection.on(RealtimeEvents.RECONNECTING, () => ffmpegProcess.stdout?.pause());
-        const resumeReading = () => ffmpegProcess.stdout?.resume();
+        const resumeReading = () => connection.whenLive(() => ffmpegProcess.stdout?.resume());
         connection.on(RealtimeEvents.SESSION_RESUMED, resumeReading);
         connection.on(RealtimeEvents.SESSION_STARTED, resumeReading);
 

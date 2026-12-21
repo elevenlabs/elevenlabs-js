@@ -4,11 +4,10 @@ import { EventEmitter } from "node:events";
 import type { AudioFormat, CommitStrategy } from "./scribe";
 import {
     DEFAULT_SESSION_RESUME_TIMING,
-    MIN_COMMIT_AUDIO_SECONDS,
     RESUMABLE_CLOSE_CODES,
+    ReplayCommitFilter,
     SentAudioBuffer,
     reconnectDelayMs,
-    type ReplayChunk,
     type SessionResumeOptions,
     type SessionResumeTiming,
 } from "./sessionResume";
@@ -554,6 +553,11 @@ export interface RealtimeEventMap {
 }
 
 /** The HTTP status a server refused the websocket handshake with, as ws reports it. */
+/** Whether the socket carries the session, resending or live. */
+function connected(resume: ResumeState): boolean {
+    return resume.phase === "live" || resume.phase === "replaying";
+}
+
 function handshakeStatus(error: Error | undefined): number | undefined {
     const match = error?.message.match(/^Unexpected server response: (\d{3})$/);
     return match ? Number(match[1]) : undefined;
@@ -575,10 +579,14 @@ interface ResumeState {
     heldFrom?: number;
     /** Close once the session continues and held audio has been sent. */
     closeWhenLive: boolean;
-    phase: "live" | "reconnecting" | "awaitingGreeting";
+    /** While "replaying", audio the caller sends waits behind the resent audio. */
+    phase: "live" | "reconnecting" | "awaitingGreeting" | "replaying";
     attempt: number;
     droppedAt: number;
+    /** Audio after this went out on no socket before the drop. */
     dropPosition: number;
+    /** How far the replay has resent. */
+    replayedTo: number;
     dropClose: { code: number; reason: string };
     liveSince: number;
     fresh: boolean;
@@ -586,6 +594,8 @@ interface ResumeState {
     lastError?: Error;
     reconnectTimer?: ReturnType<typeof setTimeout>;
     greetingTimer?: ReturnType<typeof setTimeout>;
+    replayTimer?: ReturnType<typeof setTimeout>;
+    onLive: Array<() => void>;
 }
 
 /**
@@ -651,8 +661,10 @@ export class RealtimeConnection {
             attempt: 0,
             droppedAt: 0,
             dropPosition: 0,
+            replayedTo: 0,
             dropClose: { code: 1006, reason: "" },
             closeWhenLive: false,
+            onLive: [],
             liveSince: 0,
             fresh: false,
             resetEmitted: false,
@@ -801,6 +813,7 @@ export class RealtimeConnection {
 
     private attachResumable(websocket: WebSocket, resume: ResumeState): void {
         let errored = false;
+        let refusedForNow = false;
         let socketError: Error | undefined;
 
         websocket.on("message", (event: WebSocket.Data) => {
@@ -808,11 +821,20 @@ export class RealtimeConnection {
                 return;
             }
             const data = JSON.parse(event.toString()) as WebSocketMessage;
+            if (
+                resume.phase === "awaitingGreeting" &&
+                (data.message_type === "rate_limited" || data.message_type === "resource_exhausted")
+            ) {
+                refusedForNow = true;
+                resume.lastError = new Error(data.error || data.message_type);
+                websocket.close();
+                return;
+            }
             // Fatal errors are followed by the close; any other message means the session went on.
             // input_error often leaves the session running, and when it does not, the close carries a reason.
             errored = "error" in data && data.message_type !== "input_error";
             if (this.closedByClient) {
-                if (resume.phase === "live" && this.onResumableMessage(websocket, data, resume)) {
+                if (connected(resume) && this.onResumableMessage(websocket, data, resume)) {
                     this.dispatch(data);
                 }
                 return;
@@ -838,6 +860,10 @@ export class RealtimeConnection {
             if (socketError) {
                 resume.lastError = socketError;
             }
+            if (refusedForNow && !this.closedByClient && resume.buffer !== null) {
+                this.scheduleReconnect(resume);
+                return;
+            }
             const final = !RESUMABLE_CLOSE_CODES.has(code) || reason.length > 0;
             const status = handshakeStatus(socketError);
             const refused = status !== undefined && status >= 400 && status < 500 && status !== 408 && status !== 429;
@@ -849,7 +875,7 @@ export class RealtimeConnection {
                 this.scheduleReconnect(resume, { code, reason: reason.toString() });
                 return;
             }
-            this.finish(resume.phase === "live" && !this.closedByClient ? socketError : undefined);
+            this.finish(connected(resume) && !this.closedByClient ? socketError : undefined);
         });
     }
 
@@ -940,12 +966,10 @@ export class RealtimeConnection {
             return;
         }
         resume.session = { id: data.session_id, token: data.resume_token };
-        this.sendReplay(websocket, buffer.replayFrom(position));
         buffer.dropBefore(position);
         buffer.resentFrom(position);
-        resume.phase = "live";
-        resume.liveSince = Date.now();
         resume.heldFrom = undefined;
+        this.replay(websocket, resume, buffer, position);
 
         this.eventEmitter.emit(RealtimeEvents.SESSION_RESUMED, data);
         this.deliverLastCommitted(data.last_committed_transcript, resume);
@@ -983,49 +1007,92 @@ export class RealtimeConnection {
             }
         }
         const carried = resume.buffer?.replayFrom(Math.max(resume.dropPosition, resume.buffer.start)) ?? [];
-        resume.buffer = new SentAudioBuffer(resume.options.bytesPerSample, resume.options.maxBufferedSeconds);
+        const buffer = new SentAudioBuffer(resume.options.bytesPerSample, resume.options.maxBufferedSeconds);
+        const filter = new ReplayCommitFilter(resume.options.bytesPerSample, this.currentSampleRate);
+        for (const chunk of carried) {
+            const kept = filter.pass(chunk);
+            if (kept) {
+                buffer.appendAudio(kept.audio, kept.sampleRate, Date.now(), kept.previousText);
+                if (kept.commit) {
+                    buffer.appendCommit();
+                }
+            }
+        }
         this.adoptSession(data, resume);
-        this.sendReplay(websocket, carried, resume.buffer);
-        resume.phase = "live";
-        resume.liveSince = Date.now();
+        // Kept until the carried audio is out, even for a session that cannot be resumed, so audio sent meanwhile follows it.
+        resume.buffer = buffer;
         resume.fresh = false;
         resume.resetEmitted = false;
         resume.heldFrom = undefined;
+        this.replay(websocket, resume, buffer, 0);
         return true;
     }
 
     /**
-     * Sends audio from a commit boundary. A commit too short for the server to accept
-     * is left out, its audio joining the next one. `into` records the chunks as newly
-     * sent audio, for a session that starts with them.
+     * Resends the audio after `position`, paced for the server's audio queue, then
+     * what the caller sent meanwhile, and goes live once nothing is left.
      */
-    private sendReplay(websocket: WebSocket, chunks: ReplayChunk[], into?: SentAudioBuffer | null): void {
-        const bytesPerSample = this.resume?.options.bytesPerSample ?? 2;
-        let uncommitted = 0;
-        for (const chunk of chunks) {
-            const sampleRate = chunk.sampleRate || this.currentSampleRate;
-            uncommitted += chunk.audio.length / (bytesPerSample * sampleRate);
-            let commit = chunk.commit;
-            if (commit && uncommitted < MIN_COMMIT_AUDIO_SECONDS) {
-                commit = false;
-                if (chunk.audio.length === 0) {
+    private replay(websocket: WebSocket, resume: ResumeState, buffer: SentAudioBuffer, position: number): void {
+        resume.phase = "replaying";
+        resume.replayedTo = position;
+        const bytesPerSample = resume.options.bytesPerSample;
+        const filter = new ReplayCommitFilter(bytesPerSample, this.currentSampleRate);
+        let chunks = buffer.replayFrom(position);
+        let sent = { position: buffer.position, commits: buffer.commits };
+        const step = (): void => {
+            resume.replayTimer = undefined;
+            while (this.websocket === websocket && websocket.readyState === WebSocket.OPEN && resume.buffer === buffer) {
+                const next = chunks.shift();
+                if (next === undefined) {
+                    if (buffer.position === sent.position && buffer.commits === sent.commits) {
+                        this.goLive(resume);
+                        return;
+                    }
+                    if (!buffer.holds(sent.position)) {
+                        this.websocket = null;
+                        websocket.close();
+                        this.finish(new Error("More audio was sent while resuming than can be kept to resend"));
+                        return;
+                    }
+                    chunks = buffer.replayFrom(sent.position, sent.commits);
+                    sent = { position: buffer.position, commits: buffer.commits };
                     continue;
                 }
-            } else if (commit) {
-                uncommitted = 0;
+                const chunk = filter.pass(next);
+                if (!chunk) {
+                    continue;
+                }
+                const message: InputAudioChunk = {
+                    message_type: "input_audio_chunk",
+                    audio_base_64: chunk.audio.toString("base64"),
+                    commit: chunk.commit,
+                    sample_rate: chunk.sampleRate,
+                    previous_text: chunk.previousText,
+                };
+                websocket.send(JSON.stringify(message));
+                const seconds = chunk.audio.length / (bytesPerSample * chunk.sampleRate);
+                resume.replayedTo += seconds;
+                const delayMs = (seconds * 1000) / resume.timing.replaySpeed;
+                if (delayMs > 0) {
+                    resume.replayTimer = setTimeout(step, delayMs);
+                    return;
+                }
             }
-            into?.appendAudio(chunk.audio, sampleRate, Date.now(), chunk.previousText);
-            if (commit) {
-                into?.appendCommit();
-            }
-            const message: InputAudioChunk = {
-                message_type: "input_audio_chunk",
-                audio_base_64: chunk.audio.toString("base64"),
-                commit,
-                sample_rate: sampleRate,
-                previous_text: chunk.previousText,
-            };
-            websocket.send(JSON.stringify(message));
+        };
+        step();
+    }
+
+    private goLive(resume: ResumeState): void {
+        resume.phase = "live";
+        resume.liveSince = Date.now();
+        if (!resume.session) {
+            resume.buffer = null;
+        }
+        for (const listener of resume.onLive.splice(0)) {
+            listener();
+        }
+        if (resume.closeWhenLive && !this.closedByClient) {
+            this.close();
         }
     }
 
@@ -1035,18 +1102,20 @@ export class RealtimeConnection {
      */
     private scheduleReconnect(resume: ResumeState, close?: { code: number; reason: string }): void {
         this.websocket = null;
-        if (resume.phase === "live") {
+        clearTimeout(resume.replayTimer);
+        if (connected(resume)) {
             const now = Date.now();
-            if (now - resume.liveSince >= resume.timing.stableMs) {
+            if (resume.phase === "live" && now - resume.liveSince >= resume.timing.stableMs) {
                 resume.attempt = 0;
             }
             if (resume.attempt === 0) {
                 resume.droppedAt = now;
             }
-            resume.phase = "reconnecting";
-            resume.dropPosition = resume.heldFrom ?? resume.buffer?.position ?? 0;
+            resume.dropPosition =
+                resume.phase === "live" ? (resume.heldFrom ?? resume.buffer?.position ?? 0) : resume.replayedTo;
             resume.dropClose = close ?? resume.dropClose;
         }
+        resume.phase = "reconnecting";
         resume.attempt += 1;
         const delay = reconnectDelayMs(resume.attempt, resume.timing);
         if (resume.attempt > resume.timing.maxAttempts || Date.now() - resume.droppedAt + delay > resume.timing.windowMs) {
@@ -1121,7 +1190,9 @@ export class RealtimeConnection {
         if (resume) {
             clearTimeout(resume.reconnectTimer);
             clearTimeout(resume.greetingTimer);
+            clearTimeout(resume.replayTimer);
             resume.buffer = null;
+            resume.onLive.length = 0;
         }
         this.websocket = null;
         if (error) {
@@ -1356,6 +1427,19 @@ export class RealtimeConnection {
     }
 
     /**
+     * @internal
+     * Used internally by ScribeRealtime to read a URL stream again once resent audio has gone out.
+     */
+    public whenLive(listener: () => void): void {
+        const resume = this.resume;
+        if (resume?.buffer && resume.phase !== "live" && !this.closeEmitted) {
+            resume.onLive.push(listener);
+            return;
+        }
+        listener();
+    }
+
+    /**
      * Records sent audio while the session can be resumed. Returns true when the
      * audio is held for a reconnect instead of going out now, and false when the
      * caller sends it as usual.
@@ -1367,6 +1451,9 @@ export class RealtimeConnection {
             return false;
         }
         const state = this.websocket?.readyState;
+        if (!resume.session && state !== WebSocket.OPEN) {
+            return false;
+        }
         const live = resume.phase === "live";
         if (live && (state === WebSocket.OPEN || state === WebSocket.CONNECTING)) {
             if (state === WebSocket.OPEN) {

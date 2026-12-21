@@ -176,7 +176,7 @@ function setup(
     connection.enableSessionResume({
         bytesPerSample: 2,
         maxBufferedSeconds: options.maxBufferedSeconds,
-        timing: { initialDelayMs: 1, maxDelayMs: 1, greetingTimeoutMs: 100, ...options.timing },
+        timing: { initialDelayMs: 1, maxDelayMs: 1, greetingTimeoutMs: 100, replaySpeed: Infinity, ...options.timing },
         openSocket: async (headers) => {
             reconnectHeaders.push(headers);
             await options.beforeOpen?.();
@@ -654,7 +654,7 @@ describe("RealtimeConnection session resume", () => {
         second.deliver(started("s2", "token-2"));
 
         const carried = t.audioSent(second);
-        expect(carried.map((m) => m.commit)).toEqual([false, true]);
+        expect(carried.map((m) => m.commit)).toEqual([true]);
         expect(samplesOf(carried).length).toBe(0.5 * RATE * 2);
     });
 
@@ -911,6 +911,165 @@ describe("RealtimeConnection session resume", () => {
         expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
         expect(t.of(RealtimeEvents.ERROR)).toEqual([]);
     });
+    it("paces a long replay and sends audio that arrives meanwhile after it, in order", async () => {
+        const t = setup({ timing: { replaySpeed: 100 } });
+        t.first.deliver(started("s1", "token-1"));
+        t.connection.send({ audioBase64: pcm(0, 6) });
+        t.first.drop();
+
+        const second = await t.nextSocket();
+        second.deliver(resumed(0, "token-2", null));
+        expect(t.of(RealtimeEvents.SESSION_RESUMED)).toHaveLength(1);
+        expect(t.audioSent(second)).toHaveLength(1);
+
+        t.connection.send({ audioBase64: pcm(6 * RATE, 0.5) });
+        t.connection.commit();
+        expect(t.audioSent(second)).toHaveLength(1);
+
+        await until(() => t.audioSent(second).length === 4);
+        t.connection.send({ audioBase64: pcm(6.5 * RATE, 0.1) });
+        await until(() => t.audioSent(second).length === 5);
+
+        const sent = t.audioSent(second);
+        expect(sent.map((m) => m.commit)).toEqual([false, false, false, true, false]);
+        const samples = samplesOf(sent);
+        expect(samples.length).toBe(6.6 * RATE * 2);
+        for (const sample of [0, 2 * RATE, 6 * RATE, 6.6 * RATE - 1]) {
+            expect(samples.readInt16LE(sample * 2)).toBe(sample % 32768);
+        }
+        expect(t.of(RealtimeEvents.ERROR)).toEqual([]);
+    });
+
+    it("starts the replay over on the next socket when the connection drops during it", async () => {
+        const t = setup({ timing: { replaySpeed: 100 } });
+        t.first.deliver(started("s1", "token-1"));
+        t.connection.send({ audioBase64: pcm(0, 6) });
+        t.first.drop();
+
+        const second = await t.nextSocket();
+        second.deliver(resumed(0, "token-2", null));
+        expect(t.audioSent(second)).toHaveLength(1);
+        second.drop();
+
+        const third = await t.nextSocket();
+        expect(t.reconnectHeaders[1]["xi-resume-token"]).toBe("token-2");
+        third.deliver(resumed(2, "token-3", null));
+        await until(() => t.audioSent(third).length === 2);
+        const samples = samplesOf(t.audioSent(third));
+        expect(samples.length).toBe(4 * RATE * 2);
+        expect(samples.readInt16LE(0)).toBe((2 * RATE) % 32768);
+
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(t.audioSent(second)).toHaveLength(1);
+        expect(t.of(RealtimeEvents.RECONNECTING)).toHaveLength(2);
+        expect(t.of(RealtimeEvents.ERROR)).toEqual([]);
+    });
+
+    it("carries only the audio a dropped replay never resent into a reset session", async () => {
+        const t = setup({ timing: { replaySpeed: 100 } });
+        t.first.deliver(started("s1", "token-1"));
+        t.connection.send({ audioBase64: pcm(0, 1) });
+        t.first.drop();
+        t.connection.send({ audioBase64: pcm(RATE, 6) });
+
+        const second = await t.nextSocket();
+        second.deliver(resumed(1, "token-2", null));
+        expect(samplesOf(t.audioSent(second)).length).toBe(2 * RATE * 2);
+        second.drop(1012);
+
+        const third = await t.nextSocket();
+        third.deliver({ message_type: "session_state_reset", previous_session_id: "s1", reason: "expired" });
+        third.deliver(started("s2", "token-3"));
+        await until(() => samplesOf(t.audioSent(third)).length === 4 * RATE * 2);
+        expect(samplesOf(t.audioSent(third)).readInt16LE(0)).toBe((3 * RATE) % 32768);
+        expect(t.of(RealtimeEvents.RECONNECTING).map((e) => (e as { code: number }).code)).toEqual([1006, 1012]);
+
+        third.drop();
+        const fourth = await t.nextSocket();
+        fourth.deliver({ message_type: "session_state_reset", previous_session_id: "s2", reason: "expired" });
+        fourth.deliver(started("s3", "token-4"));
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        expect(t.audioSent(fourth)).toEqual([]);
+    });
+
+    it("renews the resume window when a commit arrives during a replay", async () => {
+        let now = 0;
+        const clock = jest.spyOn(Date, "now").mockImplementation(() => now);
+        try {
+            const t = setup({ timing: { windowMs: 1000, replaySpeed: 100 } });
+            t.first.deliver(started("s1", "token-1"));
+            t.connection.send({ audioBase64: pcm(0, 6) });
+            t.first.drop();
+
+            const second = await t.nextSocket();
+            now = 900;
+            second.deliver(resumed(0, "token-2", null));
+            now = 1400;
+            second.deliver(committed(0, "zero"));
+            now = 1500;
+            second.drop();
+            await t.nextSocket();
+            expect(t.of(RealtimeEvents.ERROR)).toEqual([]);
+            expect(t.of(RealtimeEvents.RECONNECTING).map((e) => (e as { attempt: number }).attempt)).toEqual([1, 1]);
+        } finally {
+            clock.mockRestore();
+        }
+    });
+
+    it("refuses audio while a session that cannot be resumed is closing during its replay", async () => {
+        const t = setup({ timing: { replaySpeed: 100 } });
+        t.first.deliver(started("s1", "token-1"));
+        t.connection.send({ audioBase64: pcm(0, 1) });
+        t.first.drop();
+        t.connection.send({ audioBase64: pcm(RATE, 6) });
+
+        const second = await t.nextSocket();
+        second.deliver(started("s2"));
+        second.deferClose = true;
+        second.close();
+        expect(() => t.connection.send({ audioBase64: pcm(7 * RATE, 0.5) })).toThrow("WebSocket is not connected");
+    });
+
+    it.each(["rate_limited", "resource_exhausted"])("retries a reconnect the server turns away as %s", async (type) => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.drop();
+
+        const second = await t.nextSocket();
+        const reopened = t.nextSocket();
+        second.deliver({ message_type: type, error: "Try again later" });
+        second.drop(1008, type);
+
+        const third = await reopened;
+        expect(t.reconnectHeaders[1]["xi-session-id"]).toBe("s1");
+        third.deliver(resumed(0, "token-2", null));
+        expect(t.of(RealtimeEvents.SESSION_RESUMED)).toHaveLength(1);
+        expect(t.of(RealtimeEvents.RECONNECTING)).toHaveLength(2);
+        expect(t.of(RealtimeEvents.ERROR)).toEqual([]);
+        expect(t.of(RealtimeEvents.CLOSE)).toEqual([]);
+    });
+
+    it("gives up with the server's reason when every reconnect is turned away", async () => {
+        const t = setup({ timing: { maxAttempts: 2 } });
+        streamThreeSegments(t);
+        t.first.drop();
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const socket = await t.nextSocket();
+            socket.deliver({ message_type: "rate_limited", error: "Too many sessions" });
+        }
+        await until(() => t.of(RealtimeEvents.CLOSE).length === 1);
+        const [error] = t.of(RealtimeEvents.ERROR) as Error[];
+        expect(error.message).toBe("Could not resume realtime session s1 after 2 attempts: Too many sessions");
+    });
+
+    it("keeps a rate_limited error on the first connection fatal", async () => {
+        const t = setup();
+        streamThreeSegments(t);
+        t.first.deliver({ message_type: "rate_limited", error: "Too many sessions" });
+        t.first.drop(1008, "rate_limited");
+        expect(t.of(RealtimeEvents.CLOSE)).toHaveLength(1);
+        expect(mockSockets).toHaveLength(1);
+    });
 });
 
 describe("SentAudioBuffer", () => {
@@ -943,6 +1102,21 @@ describe("SentAudioBuffer", () => {
         expect(burst.start).toBe(60);
     });
 
+    it("continues a replay with the commits appended since, even at the position it reached", () => {
+        const buffer = new SentAudioBuffer(2);
+        buffer.appendAudio(Buffer.from(pcm(0, 1), "base64"), RATE, 0, "context");
+        buffer.appendCommit();
+        const position = buffer.position;
+        const commits = buffer.commits;
+        buffer.appendCommit();
+        buffer.appendAudio(Buffer.from(pcm(RATE, 0.5), "base64"), RATE, 0);
+        expect(buffer.replayFrom(position, commits).map((c) => [c.audio.length, c.commit, c.previousText])).toEqual([
+            [0, true, undefined],
+            [RATE, false, undefined],
+        ]);
+        expect(buffer.replayFrom(position).map((c) => c.commit)).toEqual([false]);
+    });
+
     it("counts resent audio as sent when it was resent", () => {
         const buffer = new SentAudioBuffer(2);
         for (let i = 0; i < 120; i++) {
@@ -962,6 +1136,7 @@ describe("session resume timing", () => {
             maxAttempts: 15,
             windowMs: 600_000,
             stableMs: 60_000,
+            replaySpeed: 8,
         });
     });
 
@@ -1041,7 +1216,8 @@ describe("ScribeRealtime session resume", () => {
         expect(closes).toEqual([]);
 
         second.deliver(resumed(0, "token-2", null));
-        expect(ffmpeg.isPaused()).toBe(false);
+        expect(ffmpeg.isPaused()).toBe(true);
+        await until(() => !ffmpeg.isPaused());
         await until(() => closes.length === 1);
 
         const sent = second.sent.filter((m) => m.message_type === "input_audio_chunk");

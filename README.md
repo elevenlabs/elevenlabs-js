@@ -142,12 +142,15 @@ connection.on(RealtimeEvents.SESSION_STATE_RESET, ({ reason }) => {
 - **Drop:** `reconnecting` is emitted before each attempt, then `session_resumed` when the session
   continues. Only connections that go away unexpectedly are resumed: closing the connection
   yourself, a server error, or a close the server initiates with a reason ends it as before.
+- **Resend:** audio the server had not committed is sent again at up to 8 times real time. Audio you
+  send in the meantime is held and follows it, so keep calling `send()` as usual.
 - **Reset:** when the session cannot be continued, `session_state_reset` is emitted and a new
   session starts, announced by `session_started`. Its `segment_index` values start again at 0.
   Audio sent while disconnected goes to the new session; audio sent before the drop that was not
   yet committed is lost.
 - **Give up:** after 15 attempts, 10 minutes after the drop, or once the server refuses the
-  reconnect, the connection emits `error` and `close` as it would without this option.
+  reconnect, the connection emits `error` and `close` as it would without this option. A reconnect
+  turned away as `rate_limited` or `resource_exhausted` is retried.
 - **Limits:** resuming needs API key (or workload identity) authentication. Sessions started with a
   single-use token, with `enableLogging: false`, or with `filterBackgroundAudio` are not resumable:
   their `session_started` carries no `resume_token` and they behave exactly as without the option.
