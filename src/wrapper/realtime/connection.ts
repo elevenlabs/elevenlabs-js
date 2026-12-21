@@ -564,16 +564,20 @@ function handshakeStatus(error: Error | undefined): number | undefined {
     return match ? Number(match[1]) : undefined;
 }
 
-interface CommitFollowUps {
-    text: string;
-    received: Set<string>;
+function pushBounded<T>(list: T[], item: T, limit: number): void {
+    list.push(item);
+    if (list.length > limit) {
+        list.shift();
+    }
 }
 
-function remember(commits: CommitFollowUps[], text: string, limit: number): void {
-    commits.push({ text, received: new Set() });
-    if (commits.length > limit) {
-        commits.shift();
-    }
+/** JSON with object keys sorted, so equal messages serialize alike whatever their key order. */
+function canonicalJson(value: unknown): string {
+    return JSON.stringify(value, (_key, inner: unknown) =>
+        inner && typeof inner === "object" && !Array.isArray(inner)
+            ? Object.fromEntries(Object.entries(inner).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+            : inner,
+    );
 }
 
 interface ResumeState {
@@ -586,10 +590,10 @@ interface ResumeState {
     lastSegmentIndex: number;
     /** `${segment_index}:${message_type}` of the diarized transcripts already delivered. */
     delivered: Set<string>;
-    /** The latest committed_transcripts delivered, with the follow-up types received for each. */
-    deliveredCommits: CommitFollowUps[];
-    /** The latest committed_transcripts dropped as repeats, with the follow-up types dropped for each. */
-    repeatedCommits: CommitFollowUps[];
+    /** Text of the latest committed_transcripts dropped as repeats, with the follow-up types dropped for each. */
+    repeatedCommits: Array<{ text: string; dropped: Set<string> }>;
+    /** {@link canonicalJson} of the latest follow-ups delivered. */
+    deliveredFollowUps: string[];
     /** Until a commit goes out after a resume, the server counts audio toward it from the resume position. */
     firstCommitGuard?: ReplayCommitFilter;
     /** Where audio first went unsent because the socket was already going away. */
@@ -674,8 +678,8 @@ export class RealtimeConnection {
             buffer: new SentAudioBuffer(options.bytesPerSample, options.maxBufferedSeconds),
             lastSegmentIndex: -1,
             delivered: new Set(),
-            deliveredCommits: [],
             repeatedCommits: [],
+            deliveredFollowUps: [],
             phase: "live",
             attempt: 0,
             droppedAt: 0,
@@ -921,13 +925,12 @@ export class RealtimeConnection {
                 return true;
             case "committed_transcript": {
                 const index = data.segment_index;
-                if (typeof index === "number" && index <= resume.lastSegmentIndex) {
-                    remember(resume.repeatedCommits, data.text, 32);
-                    return false;
-                }
-                remember(resume.deliveredCommits, data.text, 256);
                 if (typeof index !== "number") {
                     return true;
+                }
+                if (index <= resume.lastSegmentIndex) {
+                    pushBounded(resume.repeatedCommits, { text: data.text, dropped: new Set() }, 32);
+                    return false;
                 }
                 resume.lastSegmentIndex = index;
                 resume.attempt = 0;
@@ -940,32 +943,29 @@ export class RealtimeConnection {
             case "committed_transcript_entities":
             case "edited_transcript":
             case "redacted_transcript":
-                return this.isNewFollowUp(resume, data.message_type, data.text);
+                return this.isNewFollowUp(resume, data);
             default:
                 return true;
         }
     }
 
     /**
-     * Follow-ups of a commit carry no segment_index and can arrive after later commits, so they
-     * are matched by text: to a delivered commit still waiting for one of that type first, and
-     * otherwise to a commit the server sent again, whose follow-up is then a repeat.
+     * Follow-ups of a commit carry no segment_index and can arrive after later commits, and
+     * two commits can share their text, so only an exact copy of a follow-up already delivered
+     * counts as a repeat: at most one of each type for every commit the server sent again.
      */
-    private isNewFollowUp(resume: ResumeState, messageType: string, text: unknown): boolean {
-        if (typeof text !== "string") {
-            return true;
+    private isNewFollowUp(resume: ResumeState, message: { message_type: string; text: string }): boolean {
+        const key = canonicalJson(message);
+        if (resume.deliveredFollowUps.includes(key)) {
+            const repeat = resume.repeatedCommits.find(
+                (commit) => commit.text === message.text && !commit.dropped.has(message.message_type),
+            );
+            if (repeat) {
+                repeat.dropped.add(message.message_type);
+                return false;
+            }
         }
-        const waiting = (commit: CommitFollowUps) => commit.text === text && !commit.received.has(messageType);
-        const original = resume.deliveredCommits.find(waiting);
-        if (original) {
-            original.received.add(messageType);
-            return true;
-        }
-        const repeat = resume.repeatedCommits.find(waiting);
-        if (repeat) {
-            repeat.received.add(messageType);
-            return false;
-        }
+        pushBounded(resume.deliveredFollowUps, key, 256);
         return true;
     }
 
@@ -988,8 +988,8 @@ export class RealtimeConnection {
         resume.session = data.resume_token ? { id: data.session_id, token: data.resume_token } : undefined;
         resume.lastSegmentIndex = -1;
         resume.delivered.clear();
-        resume.deliveredCommits.length = 0;
         resume.repeatedCommits.length = 0;
+        resume.deliveredFollowUps.length = 0;
         if (!data.resume_token) {
             resume.buffer = null;
         }
@@ -1024,7 +1024,6 @@ export class RealtimeConnection {
             return;
         }
         resume.lastSegmentIndex = last.segment_index;
-        remember(resume.deliveredCommits, last.text, 256);
         const committed: CommittedTranscriptMessage = {
             message_type: "committed_transcript",
             text: last.text,

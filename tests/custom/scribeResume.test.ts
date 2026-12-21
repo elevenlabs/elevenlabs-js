@@ -252,10 +252,10 @@ const FOLLOW_UP_EVENTS = [
 ];
 
 /** The messages the server sends some time after a commit, which carry its text but no segment_index. */
-const followUps = (text: string, label = "") => [
+const followUps = (text: string): Array<Record<string, unknown>> => [
     { message_type: "committed_transcript_with_timestamps", text, words: [] },
     { message_type: "committed_transcript_entities", text, entities: [] },
-    { message_type: "edited_transcript", text, edited_text: `${text.toUpperCase()}${label}` },
+    { message_type: "edited_transcript", text, edited_text: text.toUpperCase() },
     { message_type: "redacted_transcript", text, redacted_text: text },
 ];
 
@@ -266,6 +266,8 @@ function watchFollowUps(t: ReturnType<typeof setup>): Array<[string, string]> {
     }
     return seen;
 }
+
+const taggedFollowUps = (text: string, tag: number) => followUps(text).map((message) => ({ ...message, tag }));
 
 const eachFollowUp = (text: string) => FOLLOW_UP_EVENTS.map((event) => [event, text]);
 
@@ -1139,92 +1141,81 @@ describe("RealtimeConnection session resume", () => {
         expect(seen).toEqual([...eachFollowUp("zero"), ...eachFollowUp("one")]);
     });
 
-    it("drops the follow-ups of a commit the server sends again after a resume", async () => {
+    it.each([
+        {
+            id: "repeat",
+            beforeDrop: [committed(0, "text 0"), committed(1, "text 1"), ...followUps("text 0")],
+            repeated: committed(0, "text 0"),
+            afterResume: followUps("text 0"),
+            expected: followUps("text 0"),
+        },
+        {
+            id: "missing original",
+            beforeDrop: [committed(0, "text 0"), committed(1, "text 1"), ...followUps("text 0")],
+            repeated: committed(1, "text 1"),
+            afterResume: followUps("text 1"),
+            expected: [...followUps("text 0"), ...followUps("text 1")],
+        },
+        {
+            id: "identical text",
+            beforeDrop: [committed(0, "hello"), ...followUps("hello"), committed(1, "hello")],
+            repeated: committed(0, "hello"),
+            afterResume: [...followUps("hello"), ...followUps("hello")],
+            expected: [...followUps("hello"), ...followUps("hello")],
+        },
+        {
+            id: "identical text, late follow-up first",
+            beforeDrop: [committed(0, "hello"), ...taggedFollowUps("hello", 0), committed(1, "hello")],
+            repeated: committed(0, "hello"),
+            afterResume: [...taggedFollowUps("hello", 1), ...taggedFollowUps("hello", 0)],
+            expected: [...taggedFollowUps("hello", 0), ...taggedFollowUps("hello", 1)],
+        },
+        {
+            id: "identical text, repeat first",
+            beforeDrop: [committed(0, "hello"), ...taggedFollowUps("hello", 0), committed(1, "hello")],
+            repeated: committed(0, "hello"),
+            afterResume: [...taggedFollowUps("hello", 0), ...taggedFollowUps("hello", 1)],
+            expected: [...taggedFollowUps("hello", 0), ...taggedFollowUps("hello", 1)],
+        },
+    ])("drops only exact copies of follow-ups after a commit sent again: $id", async ({
+        beforeDrop,
+        repeated,
+        afterResume,
+        expected,
+    }) => {
         const t = setup();
-        const seen = watchFollowUps(t);
+        const received: unknown[] = [];
+        for (const event of FOLLOW_UP_EVENTS) {
+            t.connection.on(event, (data) => received.push(data));
+        }
         streamThreeSegments(t);
-        t.first.deliver(committed(0, "zero"));
-        for (const message of followUps("zero")) {
+        for (const message of beforeDrop) {
             t.first.deliver(message);
         }
         t.first.drop();
         const second = await t.nextSocket();
         second.deliver(resumed(0, "token-2", null));
-
-        second.deliver(committed(0, "zero"));
-        second.deliver(committed(1, "one"));
-        for (const message of [...followUps("zero"), ...followUps("one")]) {
+        for (const message of [repeated, ...afterResume]) {
             second.deliver(message);
         }
 
-        expect(t.commits().map((c) => c.segment_index)).toEqual([0, 1]);
-        expect(seen).toEqual([...eachFollowUp("zero"), ...eachFollowUp("one")]);
+        expect(received).toEqual(expected);
     });
 
-    it("delivers the follow-ups of a commit sent again when the first ones never arrived", async () => {
+    it("treats a follow-up with its keys in another order as the same copy", async () => {
         const t = setup();
-        const seen = watchFollowUps(t);
+        const received: unknown[] = [];
+        t.connection.on(RealtimeEvents.EDITED_TRANSCRIPT, (data) => received.push(data));
         streamThreeSegments(t);
         t.first.deliver(committed(0, "zero"));
+        t.first.deliver({ message_type: "edited_transcript", text: "zero", edited_text: "Zero" });
         t.first.drop();
         const second = await t.nextSocket();
         second.deliver(resumed(0, "token-2", null));
-
         second.deliver(committed(0, "zero"));
-        for (const message of followUps("zero")) {
-            second.deliver(message);
-        }
+        second.deliver({ edited_text: "Zero", text: "zero", message_type: "edited_transcript" });
 
-        expect(seen).toEqual(eachFollowUp("zero"));
-    });
-
-    it("drops one repeat of each follow-up when segments share their text and one is sent again", async () => {
-        const t = setup();
-        const seen = watchFollowUps(t);
-        streamThreeSegments(t);
-        for (const index of [0, 1]) {
-            t.first.deliver(committed(index, "same"));
-            for (const message of followUps("same")) {
-                t.first.deliver(message);
-            }
-        }
-        t.first.drop();
-        const second = await t.nextSocket();
-        second.deliver(resumed(1.0, "token-2", { segment_index: 0, text: "same" }));
-
-        for (const index of [1, 2]) {
-            second.deliver(committed(index, "same"));
-            for (const message of followUps("same")) {
-                second.deliver(message);
-            }
-        }
-
-        expect(t.commits().map((c) => c.segment_index)).toEqual([0, 1, 2]);
-        expect(seen).toEqual([...eachFollowUp("same"), ...eachFollowUp("same"), ...eachFollowUp("same")]);
-    });
-
-    it("delivers a late follow-up of a segment that shares its text with a commit sent again", async () => {
-        const t = setup();
-        const seen = watchFollowUps(t);
-        const edits: string[] = [];
-        t.connection.on(RealtimeEvents.EDITED_TRANSCRIPT, (data) => edits.push(data.edited_text));
-        streamThreeSegments(t);
-        t.first.deliver(committed(0, "same"));
-        for (const message of followUps("same", " #0")) {
-            t.first.deliver(message);
-        }
-        t.first.deliver(committed(1, "same"));
-        t.first.drop();
-        const second = await t.nextSocket();
-        second.deliver(resumed(0, "token-2", null));
-
-        second.deliver(committed(0, "same"));
-        for (const message of [...followUps("same", " #1"), ...followUps("same", " #0")]) {
-            second.deliver(message);
-        }
-
-        expect(edits).toEqual(["SAME #0", "SAME #1"]);
-        expect(seen).toEqual([...eachFollowUp("same"), ...eachFollowUp("same")]);
+        expect(received).toHaveLength(1);
     });
 
     it("holds back a live commit too short for the resumed session until enough audio follows", async () => {
