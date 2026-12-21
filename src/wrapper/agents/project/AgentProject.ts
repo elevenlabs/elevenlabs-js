@@ -95,7 +95,7 @@ export class AgentProject {
      * project, and `save()` creates them.
      */
     static async open(dir: string): Promise<AgentProject> {
-        const { readProject } = await import("./fs");
+        const { readProject } = await import("./fs.js");
         const { files, taken } = await readProject(dir);
         return new AgentProject(files, dir, taken);
     }
@@ -176,7 +176,7 @@ export class AgentProject {
         if (written.length === 0) {
             return [];
         }
-        const { writeProjectFiles } = await import("./fs");
+        const { writeProjectFiles } = await import("./fs.js");
         await writeProjectFiles(this.dir, written);
         for (const [path, text] of written) {
             this._files.set(path, text);

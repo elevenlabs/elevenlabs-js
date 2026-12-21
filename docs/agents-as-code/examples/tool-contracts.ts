@@ -21,7 +21,7 @@ function record(value: unknown): value is Record<string, unknown> {
 }
 
 function hasExactly(value: Record<string, unknown>, fields: string[]): boolean {
-    return Object.keys(value).length === fields.length && fields.every((key) => Object.hasOwn(value, key));
+    return Object.keys(value).length === fields.length && fields.every((key) => Object.prototype.hasOwnProperty.call(value, key));
 }
 
 /** Validate before effects; validate returned facts before calling them known. */
