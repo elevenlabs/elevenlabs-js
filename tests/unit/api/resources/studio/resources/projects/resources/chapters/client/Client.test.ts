@@ -12,7 +12,7 @@ describe('ChaptersClient', () => {
     });
     Object.assign(service, { client: { callWithRawResponse } });
 
-    await service.convert('test-value', 'test-value');
+    await service.convert('test-value', 'test-value', { regenerateOutdated: true });
 
     expect(callWithRawResponse).toHaveBeenCalledTimes(1);
     const request = callWithRawResponse.mock.calls[0][0];
@@ -20,6 +20,7 @@ describe('ChaptersClient', () => {
     expect(request.path).toBe('/v1/studio/projects/{project_id}/chapters/{chapter_id}/convert');
     expect(request.pathParams.get('project_id')?.value).toEqual('test-value');
     expect(request.pathParams.get('chapter_id')?.value).toEqual('test-value');
+    expect(request.queryParams.get('regenerate_outdated')?.value).toEqual(true);
   });
 
   it('list builds the expected request', async () => {

@@ -133,6 +133,7 @@ describe('AnalysisClient (wire)', () => {
               evaluation_criteria_results: {
                 key: {
                   criteria_id: 'test-value',
+                  name: 'test-value',
                   result: 'success',
                   rationale: 'test-value',
                   score: 1,
@@ -150,6 +151,7 @@ describe('AnalysisClient (wire)', () => {
               evaluation_criteria_results_list: [
                 {
                   criteria_id: 'test-value',
+                  name: 'test-value',
                   result: 'success',
                   rationale: 'test-value',
                   score: 1,
@@ -408,6 +410,7 @@ describe('AnalysisClient (wire)', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -425,6 +428,7 @@ describe('AnalysisClient (wire)', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -699,6 +703,7 @@ describe('AnalysisClient (wire)', () => {
               evaluation_criteria_results: {
                 key: {
                   criteria_id: 'test-value',
+                  name: 'test-value',
                   result: 'success',
                   rationale: 'test-value',
                   score: 1,
@@ -716,6 +721,7 @@ describe('AnalysisClient (wire)', () => {
               evaluation_criteria_results_list: [
                 {
                   criteria_id: 'test-value',
+                  name: 'test-value',
                   result: 'success',
                   rationale: 'test-value',
                   score: 1,
@@ -985,6 +991,7 @@ describe('AnalysisClient (wire)', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -1002,6 +1009,7 @@ describe('AnalysisClient (wire)', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,

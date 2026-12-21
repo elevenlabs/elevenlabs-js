@@ -8,5 +8,5 @@ export const LipsyncResponseStatus: core.serialization.Schema<
 > = lipsyncResponseStatus;
 
 export declare namespace LipsyncResponseStatus {
-  export type Raw = 'preparing' | 'queued' | 'processing' | 'completed' | 'failed';
+  export type Raw = 'preparing' | 'queued' | 'processing' | 'completed' | 'failed' | 'rejected';
 }

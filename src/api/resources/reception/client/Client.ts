@@ -5,6 +5,7 @@ import { ElevenLabsError } from '../../../../http/errors/throwable-error';
 import { Supplier } from '../../../../http/utils/supplier';
 import { ReceptionistsClient } from '../resources/receptionists/client/Client';
 import { TeamClient } from '../resources/team/client/Client';
+import { ConversationsClient } from '../resources/conversations/client/Client';
 import { PhoneNumbersClient } from '../resources/phoneNumbers/client/Client';
 import { AssetsClient } from '../resources/assets/client/Client';
 import { WorkspacesClient } from '../resources/workspaces/client/Client';
@@ -36,6 +37,7 @@ export declare namespace ReceptionClient {
 export class ReceptionClient extends BaseService {
   protected _receptionists: ReceptionistsClient | undefined;
   protected _team: TeamClient | undefined;
+  protected _conversations: ConversationsClient | undefined;
   protected _phoneNumbers: PhoneNumbersClient | undefined;
   protected _assets: AssetsClient | undefined;
   protected _workspaces: WorkspacesClient | undefined;
@@ -64,6 +66,10 @@ export class ReceptionClient extends BaseService {
 
   public get team(): TeamClient {
     return (this._team ??= new TeamClient(this._options));
+  }
+
+  public get conversations(): ConversationsClient {
+    return (this._conversations ??= new ConversationsClient(this._options));
   }
 
   public get phoneNumbers(): PhoneNumbersClient {

@@ -1769,7 +1769,7 @@ describe('ProjectsClient (wire)', () => {
     );
 
     const service = new ProjectsClient({ baseUrl } as BaseClientOptions);
-    const result = await service.convert('test-value');
+    const result = await service.convert('test-value', { regenerateOutdated: true });
 
     expect(capturedRequests).toHaveLength(1);
     const { url, init } = capturedRequests[0];
@@ -1777,6 +1777,7 @@ describe('ProjectsClient (wire)', () => {
 
     expect(init.method).toBe('POST');
     expect(parsedUrl.pathname).toContain('test-value');
+    expect(parsedUrl.searchParams.get('regenerate_outdated')).toBe('true');
     expect(result).toEqual({ status: 'test-value' });
   });
 
@@ -1796,10 +1797,12 @@ describe('ProjectsClient (wire)', () => {
 
     const service = new ProjectsClient({ baseUrl } as BaseClientOptions);
 
-    await expect(service.convert('test-value')).rejects.toBeInstanceOf(UnprocessableEntityError);
-    await expect(service.convert('test-value')).rejects.toMatchObject({
-      body: { detail: [{ loc: ['test-value'], msg: 'test-value', type: 'test-value' }] },
-    });
+    await expect(
+      service.convert('test-value', { regenerateOutdated: true }),
+    ).rejects.toBeInstanceOf(UnprocessableEntityError);
+    await expect(service.convert('test-value', { regenerateOutdated: true })).rejects.toMatchObject(
+      { body: { detail: [{ loc: ['test-value'], msg: 'test-value', type: 'test-value' }] } },
+    );
   });
 
   it('getMutedTracks sends the real wire request and decodes the response', async () => {

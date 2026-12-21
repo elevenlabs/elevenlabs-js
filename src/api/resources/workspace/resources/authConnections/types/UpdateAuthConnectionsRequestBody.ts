@@ -15,6 +15,10 @@ import {
   UpdateOAuth2JwtRequest as _UpdateOAuth2JwtRequest,
   updateOAuth2JwtRequest,
 } from '../../../../../types/UpdateOAuth2JwtRequest';
+import {
+  UpdateMtlsAuthRequest as _UpdateMtlsAuthRequest,
+  updateMtlsAuthRequest,
+} from '../../../../../types/UpdateMtlsAuthRequest';
 
 /**
  * Updated auth connection fields
@@ -23,7 +27,8 @@ export type UpdateAuthConnectionsRequestBody =
   | UpdateAuthConnectionsRequestBody.Oauth2ClientCredentials
   | UpdateAuthConnectionsRequestBody.BasicAuth
   | UpdateAuthConnectionsRequestBody.BearerAuth
-  | UpdateAuthConnectionsRequestBody.Oauth2Jwt;
+  | UpdateAuthConnectionsRequestBody.Oauth2Jwt
+  | UpdateAuthConnectionsRequestBody.Mtls;
 
 export namespace UpdateAuthConnectionsRequestBody {
   export interface Oauth2ClientCredentials extends _UpdateOAuth2ClientCredsRequest {
@@ -37,6 +42,9 @@ export namespace UpdateAuthConnectionsRequestBody {
   }
   export interface Oauth2Jwt extends _UpdateOAuth2JwtRequest {
     authType: 'oauth2_jwt';
+  }
+  export interface Mtls extends _UpdateMtlsAuthRequest {
+    authType: 'mtls';
   }
 }
 
@@ -55,6 +63,9 @@ export const updateAuthConnectionsRequestBody: core.serialization.Schema<
   ),
   oauth2_jwt: core.serialization.lazyObject(
     () => updateOAuth2JwtRequest as unknown as core.serialization.ObjectSchema<any, any>,
+  ),
+  mtls: core.serialization.lazyObject(
+    () => updateMtlsAuthRequest as unknown as core.serialization.ObjectSchema<any, any>,
   ),
 });
 export const updateAuthConnectionsRequestBodyResponse = updateAuthConnectionsRequestBody;

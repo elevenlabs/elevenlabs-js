@@ -13,6 +13,8 @@ export interface PatchAgentIssueRequestModel {
   assigneeUserId?: string;
   /** If provided, updates how urgently the agent issue needs attention. Pass null to clear it. Omit to leave unchanged. */
   priority?: AgentIssuePriority;
+  /** If provided, replaces the agent issue's labels with this list. Pass an empty list to remove them all. Omit to leave unchanged. Each label is trimmed and must be 1 to 50 characters; duplicates are dropped. */
+  labels?: string[];
 }
 /**
  * zurg schema for the PatchAgentIssueRequestModel model — one schema for both directions (parse: wire
@@ -30,6 +32,7 @@ export const patchAgentIssueRequestModel: core.serialization.Schema<
     core.serialization.string().optional(),
   ),
   priority: core.serialization.lazy(() => agentIssuePriority).optional(),
+  labels: core.serialization.list(core.serialization.string()).optional(),
 });
 export const patchAgentIssueRequestModelResponse = patchAgentIssueRequestModel;
 export const patchAgentIssueRequestModelRequest = patchAgentIssueRequestModel;

@@ -1,3 +1,3 @@
-export * from './CreateRealtimeConversationGroupRequestModel';
+export * from './CreateConversationGroupRequestModel';
 export * from './SetConversationGroupRequestModel';
-export * from './UpdateRealtimeConversationGroupRequestModel';
+export * from './UpdateConversationGroupRequestModel';

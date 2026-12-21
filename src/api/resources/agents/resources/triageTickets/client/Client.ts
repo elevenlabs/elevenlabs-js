@@ -622,7 +622,7 @@ export class TriageTicketsClient extends BaseService {
   }
 
   /**
-   * Update an agent issue's title, comment, status, priority, and/or assignee. Requires viewer access to the issue's agent.
+   * Update an agent issue's title, comment, status, priority, labels, and/or assignee. Requires viewer access to the issue's agent.
    * @param {string} agentqaTicketId -
    * @param {ElevenLabs.PatchAgentIssueRequestModel} request
    * @param {TriageTicketsClient.RequestOptions} [requestOptions] - Request-specific configuration.

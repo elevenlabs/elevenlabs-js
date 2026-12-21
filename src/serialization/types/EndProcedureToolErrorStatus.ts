@@ -8,5 +8,5 @@ export const EndProcedureToolErrorStatus: core.serialization.Schema<
 > = endProcedureToolErrorStatus;
 
 export declare namespace EndProcedureToolErrorStatus {
-  export type Raw = 'not_found' | 'invalid_id';
+  export type Raw = 'not_found' | 'invalid_id' | 'not_active';
 }

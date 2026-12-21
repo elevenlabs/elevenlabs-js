@@ -15,6 +15,21 @@ describe('ConversationHistoryEvaluationCriteriaResultCommonModel', () => {
   it('round-trips fully populated', () => {
     const value = {
       criteriaId: 'test-value',
+      name: 'test-value',
+      result: 'success',
+      rationale: 'test-value',
+      scoringMode: 'binary',
+      score: 1,
+      maxScore: 1,
+    } as never;
+    const wire = conversationHistoryEvaluationCriteriaResultCommonModelRequest.jsonOrThrow(value);
+    const roundTripped =
+      conversationHistoryEvaluationCriteriaResultCommonModelResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit name', () => {
+    const value = {
+      criteriaId: 'test-value',
       result: 'success',
       rationale: 'test-value',
       scoringMode: 'binary',
@@ -29,6 +44,7 @@ describe('ConversationHistoryEvaluationCriteriaResultCommonModel', () => {
   it('round-trips omit scoringMode', () => {
     const value = {
       criteriaId: 'test-value',
+      name: 'test-value',
       result: 'success',
       rationale: 'test-value',
       score: 1,
@@ -42,6 +58,7 @@ describe('ConversationHistoryEvaluationCriteriaResultCommonModel', () => {
   it('round-trips omit score', () => {
     const value = {
       criteriaId: 'test-value',
+      name: 'test-value',
       result: 'success',
       rationale: 'test-value',
       scoringMode: 'binary',
@@ -55,6 +72,7 @@ describe('ConversationHistoryEvaluationCriteriaResultCommonModel', () => {
   it('round-trips omit maxScore', () => {
     const value = {
       criteriaId: 'test-value',
+      name: 'test-value',
       result: 'success',
       rationale: 'test-value',
       scoringMode: 'binary',
@@ -68,6 +86,7 @@ describe('ConversationHistoryEvaluationCriteriaResultCommonModel', () => {
   it('rejects a non-string criteriaId', () => {
     const value = {
       criteriaId: 42,
+      name: 'test-value',
       result: 'success',
       rationale: 'test-value',
       scoringMode: 'binary',

@@ -73,4 +73,19 @@ describe('UpdateAuthConnectionsRequestBody', () => {
       ),
     ).not.toThrow();
   });
+  it('accepts branch: UpdateMtlsAuthRequest', () => {
+    const value = {
+      provider: 'test-value',
+      clientCertificate: 'test-value',
+      clientKey: 'test-value',
+      caCertificate: 'test-value',
+      keyPassphrase: 'test-value',
+      authType: 'mtls',
+    } as never;
+    expect(() =>
+      updateAuthConnectionsRequestBodyResponse.parseOrThrow(
+        updateAuthConnectionsRequestBodyRequest.jsonOrThrow(value),
+      ),
+    ).not.toThrow();
+  });
 });

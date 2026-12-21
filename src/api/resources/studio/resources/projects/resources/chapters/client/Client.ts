@@ -21,6 +21,7 @@ import {
   convertChapterResponseModel,
 } from '../../../../../../../types/ConvertChapterResponseModel';
 import { HttpValidationError } from '../../../../../../../types/HttpValidationError';
+import { ConvertChaptersRequest } from './requests';
 import {
   GetChaptersResponse,
   getChaptersResponse,
@@ -148,6 +149,7 @@ export class ChaptersClient extends BaseService {
    * Starts conversion of a specific chapter.
    * @param {string} projectId - The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
    * @param {string} chapterId - The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
+   * @param {ElevenLabs.studio.projects.ConvertChaptersRequest} request
    * @param {ChaptersClient.RequestOptions} [requestOptions] - Request-specific configuration.
    * @returns {HttpResponsePromise<ElevenLabs.ConvertChapterResponseModel>} - Successful Response
    *
@@ -161,13 +163,17 @@ export class ChaptersClient extends BaseService {
   convert(
     projectId: string,
     chapterId: string,
+    request: ElevenLabs.studio.projects.ConvertChaptersRequest = {},
     requestOptions?: ChaptersClient.RequestOptions,
   ): HttpResponsePromise<ElevenLabs.ConvertChapterResponseModel> {
-    return HttpResponsePromise.fromPromise(this.__convert(projectId, chapterId, requestOptions));
+    return HttpResponsePromise.fromPromise(
+      this.__convert(projectId, chapterId, request, requestOptions),
+    );
   }
   private async __convert(
     projectId: string,
     chapterId: string,
+    request: ElevenLabs.studio.projects.ConvertChaptersRequest = {},
     requestOptions?: ChaptersClient.RequestOptions,
   ): Promise<WithRawResponse<ElevenLabs.ConvertChapterResponseModel>> {
     const resolvedConfig = this.getResolvedConfig(this.convertConfig, requestOptions);
@@ -198,6 +204,10 @@ export class ChaptersClient extends BaseService {
       .addPathParam({
         key: 'chapter_id',
         value: chapterId,
+      })
+      .addQueryParam({
+        key: 'regenerate_outdated',
+        value: request.regenerateOutdated,
       })
       .build();
     return this.client.callWithRawResponse<ElevenLabs.ConvertChapterResponseModel>(_request);

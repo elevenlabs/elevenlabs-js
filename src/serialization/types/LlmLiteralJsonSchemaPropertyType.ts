@@ -4,7 +4,7 @@ import {
   llmLiteralJsonSchemaPropertyTypeRequest,
   llmLiteralJsonSchemaPropertyTypeResponse,
 } from '../../api/types/LlmLiteralJsonSchemaPropertyType';
-import type { Type12 } from './Type12';
+import type { Type13 } from './Type13';
 
 export const LlmLiteralJsonSchemaPropertyType: core.serialization.Schema<
   LlmLiteralJsonSchemaPropertyType.Raw,
@@ -12,5 +12,5 @@ export const LlmLiteralJsonSchemaPropertyType: core.serialization.Schema<
 > = llmLiteralJsonSchemaPropertyTypeResponse;
 
 export declare namespace LlmLiteralJsonSchemaPropertyType {
-  export type Raw = Type12.Raw | string[];
+  export type Raw = Type13.Raw | string[];
 }

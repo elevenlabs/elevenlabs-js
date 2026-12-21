@@ -4,7 +4,7 @@ import {
   dataCollectionResultCommonModelRequest,
   dataCollectionResultCommonModelResponse,
 } from '../../api/types/DataCollectionResultCommonModel';
-import type { LiteralJsonSchemaProperty } from './LiteralJsonSchemaProperty';
+import type { DataCollectionJsonSchemaProperty } from './DataCollectionJsonSchemaProperty';
 
 export const DataCollectionResultCommonModel: core.serialization.Schema<
   DataCollectionResultCommonModel.Raw,
@@ -16,7 +16,7 @@ export declare namespace DataCollectionResultCommonModel {
     data_collection_id: string;
     name?: string | null;
     value?: unknown | null;
-    json_schema?: LiteralJsonSchemaProperty.Raw | null;
+    json_schema?: DataCollectionJsonSchemaProperty.Raw | null;
     rationale: string;
   }
 }

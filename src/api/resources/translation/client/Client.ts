@@ -101,8 +101,8 @@ export class TranslationClient extends BaseService {
         {
           'X-Fern-Language': 'JavaScript',
           'X-Fern-SDK-Name': '@elevenlabs/elevenlabs-js',
-          'X-Fern-SDK-Version': '3.0.907',
-          'User-Agent': '@elevenlabs/elevenlabs-js/3.0.907',
+          'X-Fern-SDK-Version': '3.0.909',
+          'User-Agent': '@elevenlabs/elevenlabs-js/3.0.909',
           'X-Fern-Runtime': RUNTIME.type,
           ...(RUNTIME.version !== undefined ? { 'X-Fern-Runtime-Version': RUNTIME.version } : {}),
         },

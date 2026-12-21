@@ -4,6 +4,7 @@ import { CriteriaScoringMode, criteriaScoringMode } from './CriteriaScoringMode'
 
 export interface ConversationHistoryEvaluationCriteriaResultCommonModel {
   criteriaId: string;
+  name?: string;
   result: EvaluationSuccessResult;
   rationale: string;
   scoringMode?: CriteriaScoringMode;
@@ -19,6 +20,7 @@ export const conversationHistoryEvaluationCriteriaResultCommonModel: core.serial
   ConversationHistoryEvaluationCriteriaResultCommonModel
 > = core.serialization.object({
   criteriaId: core.serialization.property('criteria_id', core.serialization.string()),
+  name: core.serialization.string().optional(),
   result: core.serialization.lazy(() => evaluationSuccessResult),
   rationale: core.serialization.string(),
   scoringMode: core.serialization.property(

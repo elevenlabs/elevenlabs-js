@@ -103,6 +103,7 @@ describe('AgentSimulatedChatTestResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -120,6 +121,7 @@ describe('AgentSimulatedChatTestResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,

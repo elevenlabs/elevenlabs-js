@@ -27,7 +27,7 @@ import {
   ProjectExtendedResponse,
   projectExtendedResponse,
 } from '../../../../../types/ProjectExtendedResponse';
-import { GetProjectsRequest } from './requests';
+import { ConvertProjectsRequest, GetProjectsRequest } from './requests';
 import {
   BodyUpdateStudioProjectV1StudioProjectsProjectIdPost,
   bodyUpdateStudioProjectV1StudioProjectsProjectIdPostRequest,
@@ -444,6 +444,7 @@ export class ProjectsClient extends BaseService {
   /**
    * Starts conversion of a Studio project and all of its chapters.
    * @param {string} projectId - The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
+   * @param {ElevenLabs.studio.ConvertProjectsRequest} request
    * @param {ProjectsClient.RequestOptions} [requestOptions] - Request-specific configuration.
    * @returns {HttpResponsePromise<ElevenLabs.ConvertProjectResponseModel>} - Successful Response
    *
@@ -456,12 +457,14 @@ export class ProjectsClient extends BaseService {
    */
   convert(
     projectId: string,
+    request: ElevenLabs.studio.ConvertProjectsRequest = {},
     requestOptions?: ProjectsClient.RequestOptions,
   ): HttpResponsePromise<ElevenLabs.ConvertProjectResponseModel> {
-    return HttpResponsePromise.fromPromise(this.__convert(projectId, requestOptions));
+    return HttpResponsePromise.fromPromise(this.__convert(projectId, request, requestOptions));
   }
   private async __convert(
     projectId: string,
+    request: ElevenLabs.studio.ConvertProjectsRequest = {},
     requestOptions?: ProjectsClient.RequestOptions,
   ): Promise<WithRawResponse<ElevenLabs.ConvertProjectResponseModel>> {
     const resolvedConfig = this.getResolvedConfig(this.convertConfig, requestOptions);
@@ -488,6 +491,10 @@ export class ProjectsClient extends BaseService {
       .addPathParam({
         key: 'project_id',
         value: projectId,
+      })
+      .addQueryParam({
+        key: 'regenerate_outdated',
+        value: request.regenerateOutdated,
       })
       .build();
     return this.client.callWithRawResponse<ElevenLabs.ConvertProjectResponseModel>(_request);

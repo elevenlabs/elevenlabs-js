@@ -11,6 +11,10 @@ import {
   DependentIntegrationConnectionIdentifier,
   dependentIntegrationConnectionIdentifier,
 } from './DependentIntegrationConnectionIdentifier';
+import {
+  DependentEnvironmentVariableIdentifier,
+  dependentEnvironmentVariableIdentifier,
+} from './DependentEnvironmentVariableIdentifier';
 
 /**
  * Dependencies that use an auth connection
@@ -19,6 +23,7 @@ export interface AuthConnectionDependencies {
   tools?: AuthConnectionDependenciesToolsItem[];
   mcpServers?: AuthConnectionDependenciesMcpServersItem[];
   integrationConnections?: DependentIntegrationConnectionIdentifier[];
+  environmentVariables?: DependentEnvironmentVariableIdentifier[];
 }
 /**
  * zurg schema for the AuthConnectionDependencies model — one schema for both directions (parse: wire
@@ -41,6 +46,12 @@ export const authConnectionDependencies: core.serialization.Schema<
     'integration_connections',
     core.serialization
       .list(core.serialization.lazy(() => dependentIntegrationConnectionIdentifier))
+      .optional(),
+  ),
+  environmentVariables: core.serialization.property(
+    'environment_variables',
+    core.serialization
+      .list(core.serialization.lazy(() => dependentEnvironmentVariableIdentifier))
       .optional(),
   ),
 });

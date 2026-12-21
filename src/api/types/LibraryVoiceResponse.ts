@@ -7,6 +7,10 @@ import {
   VerifiedVoiceLanguageResponseModel,
   verifiedVoiceLanguageResponseModel,
 } from './VerifiedVoiceLanguageResponseModel';
+import {
+  LibraryVoiceResponseAddBlockedReason,
+  libraryVoiceResponseAddBlockedReason,
+} from './LibraryVoiceResponseAddBlockedReason';
 
 export interface LibraryVoiceResponse {
   /** The public owner id of the voice. */
@@ -73,6 +77,8 @@ export interface LibraryVoiceResponse {
   isAddedByUser?: boolean;
   /** Whether the voice is bookmarked by the current user. Only relevant when is_added_by_user is True. */
   isBookmarked?: boolean;
+  /** Set when a workspace setting stops the requesting workspace from adding this voice. Null does not guarantee that adding it succeeds. custom_rates_disabled_by_workspace: the voice has a custom rate and the workspace has turned off voices with custom rates. */
+  addBlockedReason?: LibraryVoiceResponseAddBlockedReason;
 }
 /**
  * zurg schema for the LibraryVoiceResponse model — one schema for both directions (parse: wire
@@ -152,6 +158,10 @@ export const libraryVoiceResponse: core.serialization.Schema<any, LibraryVoiceRe
     isBookmarked: core.serialization.property(
       'is_bookmarked',
       core.serialization.boolean().optional(),
+    ),
+    addBlockedReason: core.serialization.property(
+      'add_blocked_reason',
+      core.serialization.lazy(() => libraryVoiceResponseAddBlockedReason).optional(),
     ),
   });
 export const libraryVoiceResponseResponse = libraryVoiceResponse;

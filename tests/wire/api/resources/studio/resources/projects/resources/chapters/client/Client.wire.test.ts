@@ -34,7 +34,7 @@ describe('ChaptersClient (wire)', () => {
     );
 
     const service = new ChaptersClient({ baseUrl } as BaseClientOptions);
-    const result = await service.convert('test-value', 'test-value');
+    const result = await service.convert('test-value', 'test-value', { regenerateOutdated: true });
 
     expect(capturedRequests).toHaveLength(1);
     const { url, init } = capturedRequests[0];
@@ -43,6 +43,7 @@ describe('ChaptersClient (wire)', () => {
     expect(init.method).toBe('POST');
     expect(parsedUrl.pathname).toContain('test-value');
     expect(parsedUrl.pathname).toContain('test-value');
+    expect(parsedUrl.searchParams.get('regenerate_outdated')).toBe('true');
     expect(result).toEqual({ status: 'test-value' });
   });
 
@@ -62,10 +63,12 @@ describe('ChaptersClient (wire)', () => {
 
     const service = new ChaptersClient({ baseUrl } as BaseClientOptions);
 
-    await expect(service.convert('test-value', 'test-value')).rejects.toBeInstanceOf(
-      UnprocessableEntityError,
-    );
-    await expect(service.convert('test-value', 'test-value')).rejects.toMatchObject({
+    await expect(
+      service.convert('test-value', 'test-value', { regenerateOutdated: true }),
+    ).rejects.toBeInstanceOf(UnprocessableEntityError);
+    await expect(
+      service.convert('test-value', 'test-value', { regenerateOutdated: true }),
+    ).rejects.toMatchObject({
       body: { detail: [{ loc: ['test-value'], msg: 'test-value', type: 'test-value' }] },
     });
   });

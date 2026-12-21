@@ -54,6 +54,7 @@ describe('LibraryVoiceResponse', () => {
       imageUrl: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -100,6 +101,7 @@ describe('LibraryVoiceResponse', () => {
       imageUrl: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -146,6 +148,7 @@ describe('LibraryVoiceResponse', () => {
       imageUrl: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -192,6 +195,7 @@ describe('LibraryVoiceResponse', () => {
       imageUrl: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -238,6 +242,7 @@ describe('LibraryVoiceResponse', () => {
       imageUrl: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -284,6 +289,7 @@ describe('LibraryVoiceResponse', () => {
       imageUrl: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -330,6 +336,7 @@ describe('LibraryVoiceResponse', () => {
       imageUrl: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -368,6 +375,7 @@ describe('LibraryVoiceResponse', () => {
       imageUrl: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -414,6 +422,7 @@ describe('LibraryVoiceResponse', () => {
       imageUrl: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -460,6 +469,7 @@ describe('LibraryVoiceResponse', () => {
       imageUrl: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -506,6 +516,7 @@ describe('LibraryVoiceResponse', () => {
       imageUrl: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -552,6 +563,7 @@ describe('LibraryVoiceResponse', () => {
       imageUrl: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -598,6 +610,7 @@ describe('LibraryVoiceResponse', () => {
       imageUrl: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -644,6 +657,7 @@ describe('LibraryVoiceResponse', () => {
       tiktokUsername: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -690,6 +704,7 @@ describe('LibraryVoiceResponse', () => {
       tiktokUsername: 'test-value',
       imageUrl: 'test-value',
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -736,6 +751,54 @@ describe('LibraryVoiceResponse', () => {
       tiktokUsername: 'test-value',
       imageUrl: 'test-value',
       isAddedByUser: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
+    } as never;
+    const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
+    const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit addBlockedReason', () => {
+    const value = {
+      publicOwnerId: 'test-value',
+      voiceId: 'test-value',
+      dateUnix: 1,
+      name: 'test-value',
+      accent: 'test-value',
+      gender: 'test-value',
+      age: 'test-value',
+      descriptive: 'test-value',
+      useCase: 'test-value',
+      category: 'generated',
+      language: 'test-value',
+      locale: 'test-value',
+      description: 'test-value',
+      previewUrl: 'test-value',
+      usageCharacterCount1Y: 1,
+      usageCharacterCount7D: 1,
+      playApiUsageCharacterCount1Y: 1,
+      clonedByCount: 1,
+      rate: 1,
+      fiatRate: 1,
+      freeUsersAllowed: true,
+      liveModerationEnabled: true,
+      featured: true,
+      verifiedLanguages: [
+        {
+          language: 'test-value',
+          modelId: 'test-value',
+          accent: 'test-value',
+          locale: 'test-value',
+          previewUrl: 'test-value',
+        },
+      ],
+      noticePeriod: 1,
+      instagramUsername: 'test-value',
+      twitterUsername: 'test-value',
+      youtubeUsername: 'test-value',
+      tiktokUsername: 'test-value',
+      imageUrl: 'test-value',
+      isAddedByUser: true,
+      isBookmarked: true,
     } as never;
     const wire = libraryVoiceResponseRequest.jsonOrThrow(value);
     const roundTripped = libraryVoiceResponseResponse.parseOrThrow(wire);
@@ -783,6 +846,7 @@ describe('LibraryVoiceResponse', () => {
       imageUrl: 'test-value',
       isAddedByUser: true,
       isBookmarked: true,
+      addBlockedReason: 'custom_rates_disabled_by_workspace',
     } as unknown;
     expect(() => libraryVoiceResponseRequest.jsonOrThrow(value)).toThrow();
   });

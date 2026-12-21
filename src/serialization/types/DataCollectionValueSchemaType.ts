@@ -4,7 +4,7 @@ import {
   dataCollectionValueSchemaTypeRequest,
   dataCollectionValueSchemaTypeResponse,
 } from '../../api/types/DataCollectionValueSchemaType';
-import type { Type13 } from './Type13';
+import type { Type14 } from './Type14';
 
 export const DataCollectionValueSchemaType: core.serialization.Schema<
   DataCollectionValueSchemaType.Raw,
@@ -12,5 +12,5 @@ export const DataCollectionValueSchemaType: core.serialization.Schema<
 > = dataCollectionValueSchemaTypeResponse;
 
 export declare namespace DataCollectionValueSchemaType {
-  export type Raw = Type13.Raw | string[];
+  export type Raw = Type14.Raw | string[];
 }

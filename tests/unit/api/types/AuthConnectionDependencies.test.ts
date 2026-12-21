@@ -33,6 +33,7 @@ describe('AuthConnectionDependencies', () => {
         },
       ],
       integrationConnections: [{ id: 'test-value', name: 'test-value' }],
+      environmentVariables: [{ id: 'test-value', label: 'test-value' }],
     } as never;
     const wire = authConnectionDependenciesRequest.jsonOrThrow(value);
     const roundTripped = authConnectionDependenciesResponse.parseOrThrow(wire);
@@ -50,6 +51,7 @@ describe('AuthConnectionDependencies', () => {
         },
       ],
       integrationConnections: [{ id: 'test-value', name: 'test-value' }],
+      environmentVariables: [{ id: 'test-value', label: 'test-value' }],
     } as never;
     const wire = authConnectionDependenciesRequest.jsonOrThrow(value);
     const roundTripped = authConnectionDependenciesResponse.parseOrThrow(wire);
@@ -67,6 +69,7 @@ describe('AuthConnectionDependencies', () => {
         },
       ],
       integrationConnections: [{ id: 'test-value', name: 'test-value' }],
+      environmentVariables: [{ id: 'test-value', label: 'test-value' }],
     } as never;
     const wire = authConnectionDependenciesRequest.jsonOrThrow(value);
     const roundTripped = authConnectionDependenciesResponse.parseOrThrow(wire);
@@ -92,6 +95,33 @@ describe('AuthConnectionDependencies', () => {
           type: 'available',
         },
       ],
+      environmentVariables: [{ id: 'test-value', label: 'test-value' }],
+    } as never;
+    const wire = authConnectionDependenciesRequest.jsonOrThrow(value);
+    const roundTripped = authConnectionDependenciesResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit environmentVariables', () => {
+    const value = {
+      tools: [
+        {
+          id: 'test-value',
+          name: 'test-value',
+          createdAtUnixSecs: 1,
+          accessLevel: 'admin',
+          type: 'available',
+        },
+      ],
+      mcpServers: [
+        {
+          id: 'test-value',
+          name: 'test-value',
+          createdAtUnixSecs: 1,
+          accessLevel: 'admin',
+          type: 'available',
+        },
+      ],
+      integrationConnections: [{ id: 'test-value', name: 'test-value' }],
     } as never;
     const wire = authConnectionDependenciesRequest.jsonOrThrow(value);
     const roundTripped = authConnectionDependenciesResponse.parseOrThrow(wire);

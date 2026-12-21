@@ -1,6 +1,7 @@
 export * from './client';
 export * as receptionists from './resources/receptionists/exports';
 export * as team from './resources/team/exports';
+export * as conversations from './resources/conversations/exports';
 export * as phoneNumbers from './resources/phoneNumbers/exports';
 export * as assets from './resources/assets/exports';
 export * as workspaces from './resources/workspaces/exports';

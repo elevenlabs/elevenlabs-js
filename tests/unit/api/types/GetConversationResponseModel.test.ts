@@ -115,6 +115,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -132,6 +133,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -375,6 +377,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -392,6 +395,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -635,6 +639,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -652,6 +657,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -895,6 +901,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -912,6 +919,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -1155,6 +1163,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -1172,6 +1181,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -1415,6 +1425,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -1432,6 +1443,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -1888,6 +1900,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -1905,6 +1918,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -2148,6 +2162,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -2165,6 +2180,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -2408,6 +2424,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -2425,6 +2442,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -2668,6 +2686,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -2685,6 +2704,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -2917,6 +2937,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -2934,6 +2955,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -3177,6 +3199,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -3194,6 +3217,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -3437,6 +3461,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -3454,6 +3479,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -3697,6 +3723,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResults: {
           key: {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,
@@ -3714,6 +3741,7 @@ describe('GetConversationResponseModel', () => {
         evaluationCriteriaResultsList: [
           {
             criteriaId: 'test-value',
+            name: 'test-value',
             result: 'success',
             rationale: 'test-value',
             score: 1,

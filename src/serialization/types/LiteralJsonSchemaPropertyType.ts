@@ -4,7 +4,7 @@ import {
   literalJsonSchemaPropertyTypeRequest,
   literalJsonSchemaPropertyTypeResponse,
 } from '../../api/types/LiteralJsonSchemaPropertyType';
-import type { Type11 } from './Type11';
+import type { Type12 } from './Type12';
 
 export const LiteralJsonSchemaPropertyType: core.serialization.Schema<
   LiteralJsonSchemaPropertyType.Raw,
@@ -12,5 +12,5 @@ export const LiteralJsonSchemaPropertyType: core.serialization.Schema<
 > = literalJsonSchemaPropertyTypeResponse;
 
 export declare namespace LiteralJsonSchemaPropertyType {
-  export type Raw = Type11.Raw | string[];
+  export type Raw = Type12.Raw | string[];
 }

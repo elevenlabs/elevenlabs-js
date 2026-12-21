@@ -96,13 +96,14 @@ describe('ProjectsClient', () => {
     });
     Object.assign(service, { client: { callWithRawResponse } });
 
-    await service.convert('test-value');
+    await service.convert('test-value', { regenerateOutdated: true });
 
     expect(callWithRawResponse).toHaveBeenCalledTimes(1);
     const request = callWithRawResponse.mock.calls[0][0];
     expect(request.method).toBe('POST');
     expect(request.path).toBe('/v1/studio/projects/{project_id}/convert');
     expect(request.pathParams.get('project_id')?.value).toEqual('test-value');
+    expect(request.queryParams.get('regenerate_outdated')?.value).toEqual(true);
   });
 
   it('getMutedTracks builds the expected request', async () => {

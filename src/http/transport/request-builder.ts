@@ -51,10 +51,10 @@ export class RequestBuilder<Page extends unknown[] = unknown[]> {
       headers: new Map(),
       cookies: new Map(),
     };
-    this.addHeaderParam({ key: 'User-Agent', value: '@elevenlabs/elevenlabs-js/3.0.907' });
+    this.addHeaderParam({ key: 'User-Agent', value: '@elevenlabs/elevenlabs-js/3.0.909' });
     this.addHeaderParam({ key: 'X-Fern-Language', value: 'JavaScript' });
     this.addHeaderParam({ key: 'X-Fern-SDK-Name', value: '@elevenlabs/elevenlabs-js' });
-    this.addHeaderParam({ key: 'X-Fern-SDK-Version', value: '3.0.907' });
+    this.addHeaderParam({ key: 'X-Fern-SDK-Version', value: '3.0.909' });
     this.addHeaderParam({ key: 'X-Fern-Runtime', value: RUNTIME.type });
     if (RUNTIME.version !== undefined) {
       this.addHeaderParam({ key: 'X-Fern-Runtime-Version', value: RUNTIME.version });

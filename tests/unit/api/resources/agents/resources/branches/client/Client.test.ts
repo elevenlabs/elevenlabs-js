@@ -180,4 +180,22 @@ describe('BranchesClient', () => {
     expect(request.pathParams.get('branch_id')?.value).toEqual('test-value');
     expect(request.queryParams.get('source_branch_id')?.value).toEqual('test-value');
   });
+
+  it('revert builds the expected request', async () => {
+    const service = new BranchesClient({} as BaseClientOptions);
+    const callWithRawResponse = vi.fn().mockResolvedValue({
+      data: undefined,
+      rawResponse: { status: 200, statusText: 'OK', headers: {} },
+    });
+    Object.assign(service, { client: { callWithRawResponse } });
+
+    await service.revert('test-value', 'test-value', {} as never);
+
+    expect(callWithRawResponse).toHaveBeenCalledTimes(1);
+    const request = callWithRawResponse.mock.calls[0][0];
+    expect(request.method).toBe('POST');
+    expect(request.path).toBe('/v1/convai/agents/{agent_id}/branches/{branch_id}/revert');
+    expect(request.pathParams.get('agent_id')?.value).toEqual('test-value');
+    expect(request.pathParams.get('branch_id')?.value).toEqual('test-value');
+  });
 });

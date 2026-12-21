@@ -12,7 +12,7 @@ import {
 // first-match-wins — a later branch can validate against an earlier member and lose that member's
 // own fields. Invalid cases assert the request schema rejects a wrong-typed required property.
 describe('LlmLiteralJsonSchemaPropertyType', () => {
-  it('accepts branch: Type12', () => {
+  it('accepts branch: Type13', () => {
     const value = 'boolean' as never;
     expect(() =>
       llmLiteralJsonSchemaPropertyTypeResponse.parseOrThrow(

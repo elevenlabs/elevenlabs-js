@@ -1,13 +1,13 @@
 import * as core from '../../core';
-import { Type13, type13 } from './Type13';
+import { Type14, type14 } from './Type14';
 
-export type DataCollectionValueSchemaType = Type13 | string[];
+export type DataCollectionValueSchemaType = Type14 | string[];
 
 export const dataCollectionValueSchemaType: core.serialization.Schema<
   any,
   DataCollectionValueSchemaType
 > = core.serialization.undiscriminatedUnion([
-  core.serialization.lazy(() => type13),
+  core.serialization.lazy(() => type14),
   core.serialization.list(core.serialization.string()),
 ]);
 export const dataCollectionValueSchemaTypeResponse = dataCollectionValueSchemaType;

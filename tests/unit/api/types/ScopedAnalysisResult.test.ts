@@ -20,6 +20,7 @@ describe('ScopedAnalysisResult', () => {
       evaluationCriteriaResults: {
         key: {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -58,6 +59,7 @@ describe('ScopedAnalysisResult', () => {
       evaluationCriteriaResults: {
         key: {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -126,6 +128,7 @@ describe('ScopedAnalysisResult', () => {
       evaluationCriteriaResults: {
         key: {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -148,6 +151,7 @@ describe('ScopedAnalysisResult', () => {
       evaluationCriteriaResults: {
         key: {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -186,6 +190,7 @@ describe('ScopedAnalysisResult', () => {
       evaluationCriteriaResults: {
         key: {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',

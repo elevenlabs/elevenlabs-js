@@ -17,6 +17,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResults: {
         key: {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -44,6 +45,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResultsList: [
         {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -80,6 +82,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
           evaluationCriteriaResults: {
             key: {
               criteriaId: 'test-value',
+              name: 'test-value',
               result: 'success',
               rationale: 'test-value',
               score: 1,
@@ -125,6 +128,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResultsList: [
         {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -161,6 +165,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
           evaluationCriteriaResults: {
             key: {
               criteriaId: 'test-value',
+              name: 'test-value',
               result: 'success',
               rationale: 'test-value',
               score: 1,
@@ -189,6 +194,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResults: {
         key: {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -199,6 +205,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResultsList: [
         {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -235,6 +242,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
           evaluationCriteriaResults: {
             key: {
               criteriaId: 'test-value',
+              name: 'test-value',
               result: 'success',
               rationale: 'test-value',
               score: 1,
@@ -263,6 +271,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResults: {
         key: {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -316,6 +325,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
           evaluationCriteriaResults: {
             key: {
               criteriaId: 'test-value',
+              name: 'test-value',
               result: 'success',
               rationale: 'test-value',
               score: 1,
@@ -344,6 +354,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResults: {
         key: {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -371,6 +382,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResultsList: [
         {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -390,6 +402,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
           evaluationCriteriaResults: {
             key: {
               criteriaId: 'test-value',
+              name: 'test-value',
               result: 'success',
               rationale: 'test-value',
               score: 1,
@@ -418,6 +431,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResults: {
         key: {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -445,6 +459,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResultsList: [
         {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -480,6 +495,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
           evaluationCriteriaResults: {
             key: {
               criteriaId: 'test-value',
+              name: 'test-value',
               result: 'success',
               rationale: 'test-value',
               score: 1,
@@ -508,6 +524,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResults: {
         key: {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -535,6 +552,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResultsList: [
         {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -570,6 +588,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
           evaluationCriteriaResults: {
             key: {
               criteriaId: 'test-value',
+              name: 'test-value',
               result: 'success',
               rationale: 'test-value',
               score: 1,
@@ -598,6 +617,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResults: {
         key: {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -625,6 +645,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResultsList: [
         {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -663,6 +684,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResults: {
         key: {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -690,6 +712,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
       evaluationCriteriaResultsList: [
         {
           criteriaId: 'test-value',
+          name: 'test-value',
           result: 'success',
           rationale: 'test-value',
           scoringMode: 'binary',
@@ -726,6 +749,7 @@ describe('ConversationHistoryAnalysisCommonModel', () => {
           evaluationCriteriaResults: {
             key: {
               criteriaId: 'test-value',
+              name: 'test-value',
               result: 'success',
               rationale: 'test-value',
               score: 1,

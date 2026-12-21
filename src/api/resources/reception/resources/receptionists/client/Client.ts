@@ -25,6 +25,7 @@ import {
 } from './requests';
 import { receptionUpdateCustomerFacingAgentRequestRequest } from '../types/ReceptionUpdateCustomerFacingAgentRequest';
 import { RulesClient } from '../resources/rules/client/Client';
+import { ConversationsClient } from '../resources/conversations/client/Client';
 import { ProceduresClient } from '../resources/procedures/client/Client';
 import { TransferRulesClient } from '../resources/transferRules/client/Client';
 
@@ -40,6 +41,7 @@ export declare namespace ReceptionistsClient {
  */
 export class ReceptionistsClient extends BaseService {
   protected _rules: RulesClient | undefined;
+  protected _conversations: ConversationsClient | undefined;
   protected _procedures: ProceduresClient | undefined;
   protected _transferRules: TransferRulesClient | undefined;
 
@@ -49,6 +51,10 @@ export class ReceptionistsClient extends BaseService {
 
   public get rules(): RulesClient {
     return (this._rules ??= new RulesClient(this._options));
+  }
+
+  public get conversations(): ConversationsClient {
+    return (this._conversations ??= new ConversationsClient(this._options));
   }
 
   public get procedures(): ProceduresClient {

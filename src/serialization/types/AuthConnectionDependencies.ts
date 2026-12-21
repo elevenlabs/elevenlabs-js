@@ -6,6 +6,7 @@ import {
 } from '../../api/types/AuthConnectionDependencies';
 import type { AuthConnectionDependenciesMcpServersItem } from './AuthConnectionDependenciesMcpServersItem';
 import type { AuthConnectionDependenciesToolsItem } from './AuthConnectionDependenciesToolsItem';
+import type { DependentEnvironmentVariableIdentifier } from './DependentEnvironmentVariableIdentifier';
 import type { DependentIntegrationConnectionIdentifier } from './DependentIntegrationConnectionIdentifier';
 
 export const AuthConnectionDependencies: core.serialization.Schema<
@@ -18,5 +19,6 @@ export declare namespace AuthConnectionDependencies {
     tools?: AuthConnectionDependenciesToolsItem.Raw[] | null;
     mcp_servers?: AuthConnectionDependenciesMcpServersItem.Raw[] | null;
     integration_connections?: DependentIntegrationConnectionIdentifier.Raw[] | null;
+    environment_variables?: DependentEnvironmentVariableIdentifier.Raw[] | null;
   }
 }

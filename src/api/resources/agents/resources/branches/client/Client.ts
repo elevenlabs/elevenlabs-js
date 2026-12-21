@@ -44,6 +44,10 @@ import {
 } from '../../../../../types/MergePreviewResponseModel';
 import { aBranchIntoATargetBranchV1ConvaiAgentsAgentIdBranchesSourceBranchIdMergePostRequest } from '../types/BodyMergeABranchIntoATargetBranchV1ConvaiAgentsAgentIdBranchesSourceBranchIdMergePost';
 import { bodyRebaseABranchOntoMainV1ConvaiAgentsAgentIdBranchesBranchIdRebasePostRequest } from '../types/BodyRebaseABranchOntoMainV1ConvaiAgentsAgentIdBranchesBranchIdRebasePost';
+import {
+  BodyRevertABranchToAVersionV1ConvaiAgentsAgentIdBranchesBranchIdRevertPost,
+  bodyRevertABranchToAVersionV1ConvaiAgentsAgentIdBranchesBranchIdRevertPostRequest,
+} from '../types/BodyRevertABranchToAVersionV1ConvaiAgentsAgentIdBranchesBranchIdRevertPost';
 
 export declare namespace BranchesClient {
   export type Options = Partial<BaseClientOptions>;
@@ -71,6 +75,8 @@ export class BranchesClient extends BaseService {
   protected previewRebaseConfig?: Partial<BaseClientOptions>;
 
   protected rebaseConfig?: Partial<BaseClientOptions>;
+
+  protected revertConfig?: Partial<BaseClientOptions>;
 
   /**
    * Sets method-level configuration for list.
@@ -149,6 +155,16 @@ export class BranchesClient extends BaseService {
    */
   protected setRebaseConfig(config: Partial<BaseClientOptions>): this {
     this.rebaseConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for revert.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setRevertConfig(config: Partial<BaseClientOptions>): this {
+    this.revertConfig = config;
     return this;
   }
 
@@ -716,6 +732,77 @@ export class BranchesClient extends BaseService {
         branchTipId: request.branchTipId,
         sourceTipId: request.sourceTipId,
       })
+      .build();
+    return this.client.callWithRawResponse<unknown>(_request);
+  }
+
+  /**
+   * Commit a new version on the branch with the content of an earlier version of the agent. The request fails with 409 if the branch tip is no longer `expected_tip_version_id`.
+   * @param {string} agentId - The id of an agent. This is returned on agent creation.
+   * @param {string} branchId - Unique identifier for the branch.
+   * @param {ElevenLabs.agents.BodyRevertABranchToAVersionV1ConvaiAgentsAgentIdBranchesBranchIdRevertPost} request
+   * @param {BranchesClient.RequestOptions} [requestOptions] - Request-specific configuration.
+   * @returns {HttpResponsePromise<unknown>} - Successful Response
+   *
+   * @throws {@link ElevenLabs.UnprocessableEntityError}
+   * @throws {@link errors.ElevenLabsError}
+   * @throws {@link errors.ElevenLabsTimeoutError}
+   *
+   * @example
+   *     await client.agents.branches.revert("agent_3701k3ttaq12ewp8b7qv5rfyszkz", "agtbrch_8901k4t9z5defmb8vh3e9361y7nj", {
+   *         versionId: "agtvrsn_0901k4aafjxxfxt93gd841r7tv5t",
+   *         expectedTipVersionId: "agtvrsn_0901k4aafjxxfxt93gd841r7tv5t"
+   *     })
+   */
+  revert(
+    agentId: string,
+    branchId: string,
+    request: ElevenLabs.agents.BodyRevertABranchToAVersionV1ConvaiAgentsAgentIdBranchesBranchIdRevertPost,
+    requestOptions?: BranchesClient.RequestOptions,
+  ): HttpResponsePromise<unknown> {
+    return HttpResponsePromise.fromPromise(
+      this.__revert(agentId, branchId, request, requestOptions),
+    );
+  }
+  private async __revert(
+    agentId: string,
+    branchId: string,
+    request: ElevenLabs.agents.BodyRevertABranchToAVersionV1ConvaiAgentsAgentIdBranchesBranchIdRevertPost,
+    requestOptions?: BranchesClient.RequestOptions,
+  ): Promise<WithRawResponse<unknown>> {
+    const resolvedConfig = this.getResolvedConfig(this.revertConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders({
+      'xi-api-key': resolvedConfig.apiKey ?? process.env?.['ELEVENLABS_API_KEY'],
+      ...resolvedConfig.headers,
+    });
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/v1/convai/agents/{agent_id}/branches/{branch_id}/revert')
+      .setRequestSchema(
+        bodyRevertABranchToAVersionV1ConvaiAgentsAgentIdBranchesBranchIdRevertPostRequest,
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: core.serialization.unknown(),
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([422])
+      .addPathParam({
+        key: 'agent_id',
+        value: agentId,
+      })
+      .addPathParam({
+        key: 'branch_id',
+        value: branchId,
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody(request)
       .build();
     return this.client.callWithRawResponse<unknown>(_request);
   }

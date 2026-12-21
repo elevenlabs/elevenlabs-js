@@ -1251,6 +1251,7 @@ describe('IssuesClient (wire)', () => {
       status: 'open',
       assigneeUserId: 'test-value',
       priority: 'low',
+      labels: ['test-value'],
     });
 
     expect(capturedRequests).toHaveLength(1);
@@ -1265,6 +1266,7 @@ describe('IssuesClient (wire)', () => {
       status: 'open',
       assignee_user_id: 'test-value',
       priority: 'low',
+      labels: ['test-value'],
     });
     expect(result).toEqual({
       issueId: 'test-value',
@@ -1328,6 +1330,7 @@ describe('IssuesClient (wire)', () => {
         status: 'open',
         assigneeUserId: 'test-value',
         priority: 'low',
+        labels: ['test-value'],
       }),
     ).rejects.toBeInstanceOf(UnprocessableEntityError);
     await expect(
@@ -1337,6 +1340,7 @@ describe('IssuesClient (wire)', () => {
         status: 'open',
         assigneeUserId: 'test-value',
         priority: 'low',
+        labels: ['test-value'],
       }),
     ).rejects.toMatchObject({
       body: { detail: [{ loc: ['test-value'], msg: 'test-value', type: 'test-value' }] },

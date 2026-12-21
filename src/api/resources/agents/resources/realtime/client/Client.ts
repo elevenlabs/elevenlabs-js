@@ -14,23 +14,23 @@ import { HttpResponsePromise, WithRawResponse } from '../../../../../../http/res
 import { Supplier, resolveHeaders } from '../../../../../../http/utils/supplier';
 import { ElevenLabsEnvironment } from '../../../../../../http/environment';
 import {
-  RealtimeConversationGroupsResponseModel,
-  realtimeConversationGroupsResponseModel,
-} from '../../../../../types/RealtimeConversationGroupsResponseModel';
+  ConversationGroupsResponseModel,
+  conversationGroupsResponseModel,
+} from '../../../../../types/ConversationGroupsResponseModel';
 import { HttpValidationError } from '../../../../../types/HttpValidationError';
 import { ListConversationGroupsRealtimeRequest } from './requests';
 import {
-  CreateRealtimeConversationGroupRequestModel,
-  createRealtimeConversationGroupRequestModelRequest,
-} from '../types/CreateRealtimeConversationGroupRequestModel';
+  CreateConversationGroupRequestModel,
+  createConversationGroupRequestModelRequest,
+} from '../types/CreateConversationGroupRequestModel';
 import {
-  RealtimeConversationGroupResponseModel,
-  realtimeConversationGroupResponseModel,
-} from '../../../../../types/RealtimeConversationGroupResponseModel';
+  ConversationGroupResponseModel,
+  conversationGroupResponseModel,
+} from '../../../../../types/ConversationGroupResponseModel';
 import {
-  UpdateRealtimeConversationGroupRequestModel,
-  updateRealtimeConversationGroupRequestModelRequest,
-} from '../types/UpdateRealtimeConversationGroupRequestModel';
+  UpdateConversationGroupRequestModel,
+  updateConversationGroupRequestModelRequest,
+} from '../types/UpdateConversationGroupRequestModel';
 import {
   SetConversationGroupRequestModel,
   setConversationGroupRequestModelRequest,
@@ -155,7 +155,7 @@ export class RealtimeClient extends BaseService {
    * List the realtime conversation groups the current user can view.
    * @param {ElevenLabs.agents.ListConversationGroupsRealtimeRequest} request
    * @param {RealtimeClient.RequestOptions} [requestOptions] - Request-specific configuration.
-   * @returns {HttpResponsePromise<ElevenLabs.RealtimeConversationGroupsResponseModel>} - Successful Response
+   * @returns {HttpResponsePromise<ElevenLabs.ConversationGroupsResponseModel>} - Successful Response
    *
    * @throws {@link ElevenLabs.UnprocessableEntityError}
    * @throws {@link errors.ElevenLabsError}
@@ -167,13 +167,13 @@ export class RealtimeClient extends BaseService {
   listConversationGroups(
     request: ElevenLabs.agents.ListConversationGroupsRealtimeRequest = {},
     requestOptions?: RealtimeClient.RequestOptions,
-  ): HttpResponsePromise<ElevenLabs.RealtimeConversationGroupsResponseModel> {
+  ): HttpResponsePromise<ElevenLabs.ConversationGroupsResponseModel> {
     return HttpResponsePromise.fromPromise(this.__listConversationGroups(request, requestOptions));
   }
   private async __listConversationGroups(
     request: ElevenLabs.agents.ListConversationGroupsRealtimeRequest = {},
     requestOptions?: RealtimeClient.RequestOptions,
-  ): Promise<WithRawResponse<ElevenLabs.RealtimeConversationGroupsResponseModel>> {
+  ): Promise<WithRawResponse<ElevenLabs.ConversationGroupsResponseModel>> {
     const resolvedConfig = this.getResolvedConfig(
       this.listConversationGroupsConfig,
       requestOptions,
@@ -193,7 +193,7 @@ export class RealtimeClient extends BaseService {
       .setRequestSchema(core.serialization.unknown())
       .setRequestContentType(ContentType.Json)
       .addResponse({
-        schema: realtimeConversationGroupsResponseModel,
+        schema: conversationGroupsResponseModel,
         contentType: ContentType.Json,
         status: 200,
       })
@@ -211,16 +211,14 @@ export class RealtimeClient extends BaseService {
         value: request.cursor,
       })
       .build();
-    return this.client.callWithRawResponse<ElevenLabs.RealtimeConversationGroupsResponseModel>(
-      _request,
-    );
+    return this.client.callWithRawResponse<ElevenLabs.ConversationGroupsResponseModel>(_request);
   }
 
   /**
    * Create a realtime conversation group owned by the current user.
-   * @param {ElevenLabs.agents.CreateRealtimeConversationGroupRequestModel} request
+   * @param {ElevenLabs.agents.CreateConversationGroupRequestModel} request
    * @param {RealtimeClient.RequestOptions} [requestOptions] - Request-specific configuration.
-   * @returns {HttpResponsePromise<ElevenLabs.RealtimeConversationGroupResponseModel>} - Successful Response
+   * @returns {HttpResponsePromise<ElevenLabs.ConversationGroupResponseModel>} - Successful Response
    *
    * @throws {@link ElevenLabs.UnprocessableEntityError}
    * @throws {@link errors.ElevenLabsError}
@@ -232,15 +230,15 @@ export class RealtimeClient extends BaseService {
    *     })
    */
   createConversationGroup(
-    request: ElevenLabs.agents.CreateRealtimeConversationGroupRequestModel,
+    request: ElevenLabs.agents.CreateConversationGroupRequestModel,
     requestOptions?: RealtimeClient.RequestOptions,
-  ): HttpResponsePromise<ElevenLabs.RealtimeConversationGroupResponseModel> {
+  ): HttpResponsePromise<ElevenLabs.ConversationGroupResponseModel> {
     return HttpResponsePromise.fromPromise(this.__createConversationGroup(request, requestOptions));
   }
   private async __createConversationGroup(
-    request: ElevenLabs.agents.CreateRealtimeConversationGroupRequestModel,
+    request: ElevenLabs.agents.CreateConversationGroupRequestModel,
     requestOptions?: RealtimeClient.RequestOptions,
-  ): Promise<WithRawResponse<ElevenLabs.RealtimeConversationGroupResponseModel>> {
+  ): Promise<WithRawResponse<ElevenLabs.ConversationGroupResponseModel>> {
     const resolvedConfig = this.getResolvedConfig(
       this.createConversationGroupConfig,
       requestOptions,
@@ -257,10 +255,10 @@ export class RealtimeClient extends BaseService {
       .setBaseUrl(resolvedBaseUrl)
       .setMethod('POST')
       .setPath('/v1/convai/realtime/conversation-groups')
-      .setRequestSchema(createRealtimeConversationGroupRequestModelRequest)
+      .setRequestSchema(createConversationGroupRequestModelRequest)
       .setRequestContentType(ContentType.Json)
       .addResponse({
-        schema: realtimeConversationGroupResponseModel,
+        schema: conversationGroupResponseModel,
         contentType: ContentType.Json,
         status: 200,
       })
@@ -268,16 +266,14 @@ export class RealtimeClient extends BaseService {
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
       .addBody(request)
       .build();
-    return this.client.callWithRawResponse<ElevenLabs.RealtimeConversationGroupResponseModel>(
-      _request,
-    );
+    return this.client.callWithRawResponse<ElevenLabs.ConversationGroupResponseModel>(_request);
   }
 
   /**
    * Get a realtime conversation group by id.
    * @param {string} conversationGroupId - The id of a realtime conversation group.
    * @param {RealtimeClient.RequestOptions} [requestOptions] - Request-specific configuration.
-   * @returns {HttpResponsePromise<ElevenLabs.RealtimeConversationGroupResponseModel>} - Successful Response
+   * @returns {HttpResponsePromise<ElevenLabs.ConversationGroupResponseModel>} - Successful Response
    *
    * @throws {@link ElevenLabs.UnprocessableEntityError}
    * @throws {@link errors.ElevenLabsError}
@@ -289,7 +285,7 @@ export class RealtimeClient extends BaseService {
   getConversationGroup(
     conversationGroupId: string,
     requestOptions?: RealtimeClient.RequestOptions,
-  ): HttpResponsePromise<ElevenLabs.RealtimeConversationGroupResponseModel> {
+  ): HttpResponsePromise<ElevenLabs.ConversationGroupResponseModel> {
     return HttpResponsePromise.fromPromise(
       this.__getConversationGroup(conversationGroupId, requestOptions),
     );
@@ -297,7 +293,7 @@ export class RealtimeClient extends BaseService {
   private async __getConversationGroup(
     conversationGroupId: string,
     requestOptions?: RealtimeClient.RequestOptions,
-  ): Promise<WithRawResponse<ElevenLabs.RealtimeConversationGroupResponseModel>> {
+  ): Promise<WithRawResponse<ElevenLabs.ConversationGroupResponseModel>> {
     const resolvedConfig = this.getResolvedConfig(this.getConversationGroupConfig, requestOptions);
     const resolvedBaseUrl = await Supplier.get(
       resolvedConfig.baseUrl ?? resolvedConfig.environment,
@@ -314,7 +310,7 @@ export class RealtimeClient extends BaseService {
       .setRequestSchema(core.serialization.unknown())
       .setRequestContentType(ContentType.Json)
       .addResponse({
-        schema: realtimeConversationGroupResponseModel,
+        schema: conversationGroupResponseModel,
         contentType: ContentType.Json,
         status: 200,
       })
@@ -324,17 +320,15 @@ export class RealtimeClient extends BaseService {
         value: conversationGroupId,
       })
       .build();
-    return this.client.callWithRawResponse<ElevenLabs.RealtimeConversationGroupResponseModel>(
-      _request,
-    );
+    return this.client.callWithRawResponse<ElevenLabs.ConversationGroupResponseModel>(_request);
   }
 
   /**
    * Rename or re-describe a realtime conversation group.
    * @param {string} conversationGroupId - The id of a realtime conversation group.
-   * @param {ElevenLabs.agents.UpdateRealtimeConversationGroupRequestModel} request
+   * @param {ElevenLabs.agents.UpdateConversationGroupRequestModel} request
    * @param {RealtimeClient.RequestOptions} [requestOptions] - Request-specific configuration.
-   * @returns {HttpResponsePromise<ElevenLabs.RealtimeConversationGroupResponseModel>} - Successful Response
+   * @returns {HttpResponsePromise<ElevenLabs.ConversationGroupResponseModel>} - Successful Response
    *
    * @throws {@link ElevenLabs.UnprocessableEntityError}
    * @throws {@link errors.ElevenLabsError}
@@ -345,18 +339,18 @@ export class RealtimeClient extends BaseService {
    */
   updateConversationGroup(
     conversationGroupId: string,
-    request: ElevenLabs.agents.UpdateRealtimeConversationGroupRequestModel = {},
+    request: ElevenLabs.agents.UpdateConversationGroupRequestModel = {},
     requestOptions?: RealtimeClient.RequestOptions,
-  ): HttpResponsePromise<ElevenLabs.RealtimeConversationGroupResponseModel> {
+  ): HttpResponsePromise<ElevenLabs.ConversationGroupResponseModel> {
     return HttpResponsePromise.fromPromise(
       this.__updateConversationGroup(conversationGroupId, request, requestOptions),
     );
   }
   private async __updateConversationGroup(
     conversationGroupId: string,
-    request: ElevenLabs.agents.UpdateRealtimeConversationGroupRequestModel = {},
+    request: ElevenLabs.agents.UpdateConversationGroupRequestModel = {},
     requestOptions?: RealtimeClient.RequestOptions,
-  ): Promise<WithRawResponse<ElevenLabs.RealtimeConversationGroupResponseModel>> {
+  ): Promise<WithRawResponse<ElevenLabs.ConversationGroupResponseModel>> {
     const resolvedConfig = this.getResolvedConfig(
       this.updateConversationGroupConfig,
       requestOptions,
@@ -373,10 +367,10 @@ export class RealtimeClient extends BaseService {
       .setBaseUrl(resolvedBaseUrl)
       .setMethod('PATCH')
       .setPath('/v1/convai/realtime/conversation-groups/{conversation_group_id}')
-      .setRequestSchema(updateRealtimeConversationGroupRequestModelRequest)
+      .setRequestSchema(updateConversationGroupRequestModelRequest)
       .setRequestContentType(ContentType.Json)
       .addResponse({
-        schema: realtimeConversationGroupResponseModel,
+        schema: conversationGroupResponseModel,
         contentType: ContentType.Json,
         status: 200,
       })
@@ -388,9 +382,7 @@ export class RealtimeClient extends BaseService {
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
       .addBody(request)
       .build();
-    return this.client.callWithRawResponse<ElevenLabs.RealtimeConversationGroupResponseModel>(
-      _request,
-    );
+    return this.client.callWithRawResponse<ElevenLabs.ConversationGroupResponseModel>(_request);
   }
 
   /**

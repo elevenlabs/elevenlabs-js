@@ -1,11 +1,14 @@
 import * as core from '../../core';
-import { LiteralJsonSchemaProperty, literalJsonSchemaProperty } from './LiteralJsonSchemaProperty';
+import {
+  DataCollectionJsonSchemaProperty,
+  dataCollectionJsonSchemaProperty,
+} from './DataCollectionJsonSchemaProperty';
 
 export interface DataCollectionResultCommonModel {
   dataCollectionId: string;
   name?: string;
   value?: unknown;
-  jsonSchema?: LiteralJsonSchemaProperty;
+  jsonSchema?: DataCollectionJsonSchemaProperty;
   rationale: string;
 }
 /**
@@ -21,7 +24,7 @@ export const dataCollectionResultCommonModel: core.serialization.Schema<
   value: core.serialization.unknown().optional(),
   jsonSchema: core.serialization.property(
     'json_schema',
-    core.serialization.lazy(() => literalJsonSchemaProperty).optional(),
+    core.serialization.lazy(() => dataCollectionJsonSchemaProperty).optional(),
   ),
   rationale: core.serialization.string(),
 });

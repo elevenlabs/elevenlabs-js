@@ -19,6 +19,7 @@ describe('PatchAgentIssueRequestModel', () => {
       status: 'open',
       assigneeUserId: 'test-value',
       priority: 'low',
+      labels: ['test-value'],
     } as never;
     const wire = patchAgentIssueRequestModelRequest.jsonOrThrow(value);
     const roundTripped = patchAgentIssueRequestModelResponse.parseOrThrow(wire);
@@ -30,6 +31,7 @@ describe('PatchAgentIssueRequestModel', () => {
       status: 'open',
       assigneeUserId: 'test-value',
       priority: 'low',
+      labels: ['test-value'],
     } as never;
     const wire = patchAgentIssueRequestModelRequest.jsonOrThrow(value);
     const roundTripped = patchAgentIssueRequestModelResponse.parseOrThrow(wire);
@@ -41,6 +43,7 @@ describe('PatchAgentIssueRequestModel', () => {
       status: 'open',
       assigneeUserId: 'test-value',
       priority: 'low',
+      labels: ['test-value'],
     } as never;
     const wire = patchAgentIssueRequestModelRequest.jsonOrThrow(value);
     const roundTripped = patchAgentIssueRequestModelResponse.parseOrThrow(wire);
@@ -52,6 +55,7 @@ describe('PatchAgentIssueRequestModel', () => {
       qaComment: 'test-value',
       assigneeUserId: 'test-value',
       priority: 'low',
+      labels: ['test-value'],
     } as never;
     const wire = patchAgentIssueRequestModelRequest.jsonOrThrow(value);
     const roundTripped = patchAgentIssueRequestModelResponse.parseOrThrow(wire);
@@ -63,6 +67,7 @@ describe('PatchAgentIssueRequestModel', () => {
       qaComment: 'test-value',
       status: 'open',
       priority: 'low',
+      labels: ['test-value'],
     } as never;
     const wire = patchAgentIssueRequestModelRequest.jsonOrThrow(value);
     const roundTripped = patchAgentIssueRequestModelResponse.parseOrThrow(wire);
@@ -74,6 +79,19 @@ describe('PatchAgentIssueRequestModel', () => {
       qaComment: 'test-value',
       status: 'open',
       assigneeUserId: 'test-value',
+      labels: ['test-value'],
+    } as never;
+    const wire = patchAgentIssueRequestModelRequest.jsonOrThrow(value);
+    const roundTripped = patchAgentIssueRequestModelResponse.parseOrThrow(wire);
+    expect(roundTripped).toEqual(value);
+  });
+  it('round-trips omit labels', () => {
+    const value = {
+      title: 'test-value',
+      qaComment: 'test-value',
+      status: 'open',
+      assigneeUserId: 'test-value',
+      priority: 'low',
     } as never;
     const wire = patchAgentIssueRequestModelRequest.jsonOrThrow(value);
     const roundTripped = patchAgentIssueRequestModelResponse.parseOrThrow(wire);

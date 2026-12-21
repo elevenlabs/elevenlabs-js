@@ -4,6 +4,7 @@ import {
   libraryVoiceResponseRequest,
   libraryVoiceResponseResponse,
 } from '../../api/types/LibraryVoiceResponse';
+import type { LibraryVoiceResponseAddBlockedReason } from './LibraryVoiceResponseAddBlockedReason';
 import type { LibraryVoiceResponseCategory } from './LibraryVoiceResponseCategory';
 import type { VerifiedVoiceLanguageResponseModel } from './VerifiedVoiceLanguageResponseModel';
 
@@ -46,5 +47,6 @@ export declare namespace LibraryVoiceResponse {
     image_url?: string | null;
     is_added_by_user?: boolean | null;
     is_bookmarked?: boolean | null;
+    add_blocked_reason?: LibraryVoiceResponseAddBlockedReason.Raw | null;
   }
 }

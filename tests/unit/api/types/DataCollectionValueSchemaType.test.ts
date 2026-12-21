@@ -12,7 +12,7 @@ import {
 // first-match-wins — a later branch can validate against an earlier member and lose that member's
 // own fields. Invalid cases assert the request schema rejects a wrong-typed required property.
 describe('DataCollectionValueSchemaType', () => {
-  it('accepts branch: Type13', () => {
+  it('accepts branch: Type14', () => {
     const value = 'boolean' as never;
     expect(() =>
       dataCollectionValueSchemaTypeResponse.parseOrThrow(

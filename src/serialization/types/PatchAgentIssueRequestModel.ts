@@ -19,5 +19,6 @@ export declare namespace PatchAgentIssueRequestModel {
     status?: AgentIssueStatus.Raw | null;
     assignee_user_id?: string | null;
     priority?: AgentIssuePriority.Raw | null;
+    labels?: string[] | null;
   }
 }
