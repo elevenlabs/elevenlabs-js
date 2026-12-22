@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { EventEmitter } from "events";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { ElevenLabsClient } from "../../src";
+import { ElevenLabsClient, ElevenLabsEnvironment } from "../../src";
 import {
     AudioInterface,
     Conversation,
@@ -235,10 +235,14 @@ describe("Conversation initiation client data", () => {
 });
 
 describe("Conversation URL", () => {
-    function connect(options: { requiresAuth: boolean; signedUrl?: string }): jest.Mock {
+    function connect(options: {
+        requiresAuth: boolean;
+        signedUrl?: string;
+        client?: ElevenLabsClient;
+    }): jest.Mock {
         const create = jest.fn((_url: string) => new FakeSocket());
         const conversation = new Conversation({
-            client: new ElevenLabsClient({ apiKey: "test" }),
+            client: options.client ?? new ElevenLabsClient({ apiKey: "test" }),
             conversationClient: {
                 conversationalAi: {
                     conversations: { getSignedUrl: async () => ({ signedUrl: options.signedUrl ?? "" }) },
@@ -268,6 +272,95 @@ describe("Conversation URL", () => {
 
         expect(create.mock.calls[0][0]).toBe(
             `wss://example.test/convai?token=t&source=node_js_sdk&version=${SDK_VERSION}`,
+        );
+    });
+
+    it.each([
+        ["ProductionEu", ElevenLabsEnvironment.ProductionEu, "wss://api.eu.residency.elevenlabs.io"],
+        ["ProductionIndia", ElevenLabsEnvironment.ProductionIndia, "wss://api.in.residency.elevenlabs.io"],
+        ["ProductionSingapore", ElevenLabsEnvironment.ProductionSingapore, "wss://api.sg.residency.elevenlabs.io"],
+        ["ProductionUs", ElevenLabsEnvironment.ProductionUs, "wss://api.us.elevenlabs.io"],
+    ])("uses the client's %s environment on the public agent URL", async (_name, environment, expectedOrigin) => {
+        const create = connect({
+            requiresAuth: false,
+            client: new ElevenLabsClient({ apiKey: "test", environment }),
+        });
+        await new Promise(setImmediate);
+
+        expect(create.mock.calls[0][0]).toBe(
+            `${expectedOrigin}/v1/convai/conversation?agent_id=agent_1&source=node_js_sdk&version=${SDK_VERSION}`,
+        );
+    });
+
+    it.each([
+        ["https://proxy.example.com", "wss://proxy.example.com"],
+        ["https://proxy.example.com/", "wss://proxy.example.com"],
+        ["https://proxy.example.com/elevenlabs/", "wss://proxy.example.com/elevenlabs"],
+        ["http://localhost:8080", "ws://localhost:8080"],
+        ["wss://ws.proxy.example.com/", "wss://ws.proxy.example.com"],
+    ])("uses the client's baseUrl (%s) on the public agent URL", async (baseUrl, expectedBase) => {
+        const create = connect({
+            requiresAuth: false,
+            client: new ElevenLabsClient({ apiKey: "test", baseUrl }),
+        });
+        await new Promise(setImmediate);
+
+        expect(create.mock.calls[0][0]).toBe(
+            `${expectedBase}/v1/convai/conversation?agent_id=agent_1&source=node_js_sdk&version=${SDK_VERSION}`,
+        );
+    });
+
+    it("prefers baseUrl over environment when both are set on the client", async () => {
+        const create = connect({
+            requiresAuth: false,
+            client: new ElevenLabsClient({
+                apiKey: "test",
+                environment: ElevenLabsEnvironment.ProductionEu,
+                baseUrl: "https://proxy.example.com",
+            }),
+        });
+        await new Promise(setImmediate);
+
+        expect(create.mock.calls[0][0]).toBe(
+            `wss://proxy.example.com/v1/convai/conversation?agent_id=agent_1&source=node_js_sdk&version=${SDK_VERSION}`,
+        );
+    });
+
+    it("resolves sync and async Supplier functions for baseUrl and environment", async () => {
+        const syncCreate = connect({
+            requiresAuth: false,
+            client: new ElevenLabsClient({
+                apiKey: "test",
+                environment: () => ElevenLabsEnvironment.ProductionEu,
+            }),
+        });
+        await new Promise(setImmediate);
+        expect(syncCreate.mock.calls[0][0]).toBe(
+            `wss://api.eu.residency.elevenlabs.io/v1/convai/conversation?agent_id=agent_1&source=node_js_sdk&version=${SDK_VERSION}`,
+        );
+
+        const asyncCreate = connect({
+            requiresAuth: false,
+            client: new ElevenLabsClient({
+                apiKey: "test",
+                baseUrl: async () => "https://async-proxy.example.com/",
+            }),
+        });
+        await new Promise(setImmediate);
+        expect(asyncCreate.mock.calls[0][0]).toBe(
+            `wss://async-proxy.example.com/v1/convai/conversation?agent_id=agent_1&source=node_js_sdk&version=${SDK_VERSION}`,
+        );
+
+        const asyncEnvCreate = connect({
+            requiresAuth: false,
+            client: new ElevenLabsClient({
+                apiKey: "test",
+                environment: async () => ElevenLabsEnvironment.ProductionIndia,
+            }),
+        });
+        await new Promise(setImmediate);
+        expect(asyncEnvCreate.mock.calls[0][0]).toBe(
+            `wss://api.in.residency.elevenlabs.io/v1/convai/conversation?agent_id=agent_1&source=node_js_sdk&version=${SDK_VERSION}`,
         );
     });
 });
