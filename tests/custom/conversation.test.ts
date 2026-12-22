@@ -175,6 +175,88 @@ describe("Conversation session end", () => {
     });
 });
 
+describe("Conversation socket errors", () => {
+    function createConversation() {
+        const socket = new FakeSocket();
+        const conversation = new Conversation({
+            client: new ElevenLabsClient({ apiKey: "test" }),
+            webSocketFactory: { create: () => socket },
+            agentId: "agent_1",
+            requiresAuth: false,
+            audioInterface: new FakeAudio(),
+        });
+        return { conversation, socket };
+    }
+
+    // Reaches the promise's outcome without letting a hang stall the test run.
+    async function settle(promise: Promise<void>): Promise<unknown> {
+        const hung = Symbol("hung");
+        const outcome = await Promise.race([
+            promise.then(
+                () => "resolved",
+                (error: unknown) => error,
+            ),
+            new Promise((resolve) => setTimeout(() => resolve(hung), 200)),
+        ]);
+        expect(outcome).not.toBe(hung);
+        return outcome;
+    }
+
+    it("rejects startSession with the connection error when no error listener is attached", async () => {
+        const { conversation, socket } = createConversation();
+        const failure = new Error("connect ECONNREFUSED");
+
+        const started = conversation.startSession();
+        await Promise.resolve();
+        expect(() => socket.emit("error", failure)).not.toThrow();
+
+        expect(await settle(started)).toBe(failure);
+    });
+
+    it("rejects startSession and notifies an attached error listener", async () => {
+        const { conversation, socket } = createConversation();
+        const failure = new Error("connect ECONNREFUSED");
+        const onError = jest.fn();
+        conversation.on("error", onError);
+
+        const started = conversation.startSession();
+        await Promise.resolve();
+        socket.emit("error", failure);
+
+        expect(await settle(started)).toBe(failure);
+        expect(onError).toHaveBeenCalledTimes(1);
+        expect(onError).toHaveBeenCalledWith(failure);
+    });
+
+    it("delivers a socket error after the session started to an attached error listener", async () => {
+        const { conversation, socket } = await startConversation();
+        const failure = new Error("read ECONNRESET");
+        const onError = jest.fn();
+        conversation.on("error", onError);
+
+        socket.emit("error", failure);
+
+        expect(onError).toHaveBeenCalledTimes(1);
+        expect(onError).toHaveBeenCalledWith(failure);
+    });
+
+    it("logs a socket error after the session started instead of throwing when no error listener is attached", async () => {
+        const { socket, sessionEnded } = await startConversation();
+        const failure = new Error("read ECONNRESET");
+        const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
+
+        try {
+            expect(() => socket.emit("error", failure)).not.toThrow();
+            socket.serverClose(1006, "");
+
+            expect(consoleError).toHaveBeenCalledWith("Conversation socket error:", failure);
+            expect(sessionEnded).toHaveBeenCalledTimes(1);
+        } finally {
+            consoleError.mockRestore();
+        }
+    });
+});
+
 describe("Conversation initiation client data", () => {
     function sentInitiation(socket: FakeSocket): Record<string, unknown> {
         return JSON.parse(socket.send.mock.calls[0][0]);
