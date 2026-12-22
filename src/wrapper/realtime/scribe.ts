@@ -490,6 +490,7 @@ export class ScribeRealtime {
         if (options.sessionResume) {
             connection.enableSessionResume({
                 bytesPerSample: options.audioFormat === AudioFormat.ULAW_8000 ? 1 : 2,
+                diarize: options.diarize === true,
                 openSocket: async (resumeHeaders) =>
                     new WebSocket(uri, {
                         headers: { ...(refreshHeaders ? await refreshHeaders() : headers), ...resumeHeaders },

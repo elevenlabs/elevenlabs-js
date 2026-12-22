@@ -54,6 +54,8 @@ export interface SessionResumeOptions {
     /** Opens a socket to the same URL with the original auth headers plus `headers`. */
     openSocket: (headers: Record<string, string>) => Promise<WebSocket>;
     bytesPerSample: number;
+    /** A commit's diarized_transcript follows it by a few seconds, so the session resumes after the last one received. */
+    diarize?: boolean;
     maxBufferedSeconds?: number;
     timing?: Partial<SessionResumeTiming>;
 }
@@ -125,13 +127,14 @@ export class SentAudioBuffer {
     }
 
     /**
-     * Called as a commit arrives: forgets audio sent more than {@link COMMIT_LAG_SECONDS}
-     * before `now`, which the commit covers. The latest {@link COMMIT_LAG_SECONDS} of
-     * audio is always kept, for audio sent faster than real time.
+     * Called with the time a commit arrived and how much audio had been sent then: forgets
+     * audio sent more than {@link COMMIT_LAG_SECONDS} before `now`, which the commit covers.
+     * The {@link COMMIT_LAG_SECONDS} of audio before `end` are always kept, for audio sent
+     * faster than real time.
      */
-    public forgetCommitted(now: number = Date.now()): void {
+    public forgetCommitted(now: number = Date.now(), end: number = this.total): void {
         const cutoff = now - COMMIT_LAG_SECONDS * 1000;
-        let position = this.total - COMMIT_LAG_SECONDS;
+        let position = end - COMMIT_LAG_SECONDS;
         for (const entry of this.entries) {
             if (entry.kind === "audio" && entry.sentAt >= cutoff) {
                 position = Math.min(position, entry.start);

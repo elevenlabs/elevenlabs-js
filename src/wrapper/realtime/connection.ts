@@ -588,6 +588,9 @@ interface ResumeState {
     /** Set while the server holds the session for a reconnect. */
     session?: { id: string; token: string };
     lastSegmentIndex: number;
+    lastDiarizedIndex: number;
+    /** When each commit still waiting for its diarized_transcript arrived, and how much audio had been sent by then. */
+    undiarizedCommits: Map<number, { at: number; end: number }>;
     /** `${segment_index}:${message_type}` of the diarized transcripts already delivered. */
     delivered: Set<string>;
     /** Text of the latest committed_transcripts dropped as repeats, with the follow-up types settled for each. */
@@ -677,6 +680,8 @@ export class RealtimeConnection {
             timing: { ...DEFAULT_SESSION_RESUME_TIMING, ...options.timing },
             buffer: new SentAudioBuffer(options.bytesPerSample, options.maxBufferedSeconds),
             lastSegmentIndex: -1,
+            lastDiarizedIndex: -1,
+            undiarizedCommits: new Map(),
             delivered: new Set(),
             repeatedCommits: [],
             deliveredFollowUps: [],
@@ -934,11 +939,22 @@ export class RealtimeConnection {
                 }
                 resume.lastSegmentIndex = index;
                 resume.attempt = 0;
-                resume.buffer?.forgetCommitted();
+                if (!resume.options.diarize) {
+                    resume.buffer?.forgetCommitted();
+                } else if (resume.buffer) {
+                    resume.undiarizedCommits.set(index, { at: Date.now(), end: resume.buffer.position });
+                    if (resume.undiarizedCommits.size > 256) {
+                        resume.undiarizedCommits.delete(resume.undiarizedCommits.keys().next().value as number);
+                    }
+                }
                 return true;
             }
             case "diarized_transcript":
-                return this.firstDelivery(resume, data.segment_index, data.message_type);
+                if (!this.firstDelivery(resume, data.segment_index, data.message_type)) {
+                    return false;
+                }
+                this.diarized(resume, data.segment_index);
+                return true;
             case "committed_transcript_with_timestamps":
             case "committed_transcript_entities":
             case "edited_transcript":
@@ -970,6 +986,23 @@ export class RealtimeConnection {
         return true;
     }
 
+    /** The commit is complete: the session can resume after it, and the audio it covers can go. */
+    private diarized(resume: ResumeState, segmentIndex: number): void {
+        if (typeof segmentIndex !== "number" || segmentIndex <= resume.lastDiarizedIndex) {
+            return;
+        }
+        resume.lastDiarizedIndex = segmentIndex;
+        const commit = resume.undiarizedCommits.get(segmentIndex);
+        for (const index of resume.undiarizedCommits.keys()) {
+            if (index <= segmentIndex) {
+                resume.undiarizedCommits.delete(index);
+            }
+        }
+        if (commit) {
+            resume.buffer?.forgetCommitted(commit.at, commit.end);
+        }
+    }
+
     private firstDelivery(resume: ResumeState, segmentIndex: number, messageType: string): boolean {
         const key = `${segmentIndex}:${messageType}`;
         if (resume.delivered.has(key)) {
@@ -988,6 +1021,8 @@ export class RealtimeConnection {
     private adoptSession(data: SessionStartedMessage, resume: ResumeState): void {
         resume.session = data.resume_token ? { id: data.session_id, token: data.resume_token } : undefined;
         resume.lastSegmentIndex = -1;
+        resume.lastDiarizedIndex = -1;
+        resume.undiarizedCommits.clear();
         resume.delivered.clear();
         resume.repeatedCommits.length = 0;
         resume.deliveredFollowUps.length = 0;
@@ -1204,7 +1239,9 @@ export class RealtimeConnection {
                 : {
                       "xi-session-id": session.id,
                       "xi-resume-token": session.token,
-                      "xi-resume-last-segment-index": String(resume.lastSegmentIndex),
+                      "xi-resume-last-segment-index": String(
+                          resume.options.diarize ? resume.lastDiarizedIndex : resume.lastSegmentIndex,
+                      ),
                   };
         let websocket: WebSocket;
         try {

@@ -167,6 +167,7 @@ function setup(
         beforeOpen?: () => Promise<void>;
         /** HTTP status every reconnect handshake is refused with. */
         refuseWith?: number;
+        diarize?: boolean;
     } = {},
 ) {
     mockSockets.length = 0;
@@ -175,6 +176,7 @@ function setup(
     connections.push(connection);
     connection.enableSessionResume({
         bytesPerSample: 2,
+        diarize: options.diarize,
         maxBufferedSeconds: options.maxBufferedSeconds,
         timing: { initialDelayMs: 1, maxDelayMs: 1, greetingTimeoutMs: 100, replaySpeed: Infinity, ...options.timing },
         openSocket: async (headers) => {
@@ -225,6 +227,12 @@ const committed = (index: number, text: string) => ({
     message_type: "committed_transcript",
     text,
     segment_index: index,
+});
+const diarized = (index: number, text: string) => ({
+    message_type: "diarized_transcript",
+    segment_index: index,
+    text,
+    words: [],
 });
 const resumed = (position: number, token: string, last: { segment_index: number; text: string } | null) => ({
     message_type: "session_resumed",
@@ -382,6 +390,82 @@ describe("RealtimeConnection session resume", () => {
 
         expect(t.commits().map((c) => c.segment_index)).toEqual([0, 1]);
         expect(t.of(RealtimeEvents.DIARIZED_TRANSCRIPT)).toHaveLength(2);
+    });
+
+    it("with diarize, resumes after the last diarized commit so a commit's speakers are not lost", async () => {
+        const t = setup({ diarize: true });
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "zero"));
+        t.first.deliver(diarized(0, "zero"));
+        t.first.deliver(committed(1, "one"));
+        t.first.drop();
+
+        const second = await t.nextSocket();
+        expect(t.reconnectHeaders[0]["xi-resume-last-segment-index"]).toBe("0");
+        second.deliver(resumed(1.0, "token-2", { segment_index: 0, text: "zero" }));
+
+        const replay = t.audioSent(second);
+        expect(replay.map((m) => m.commit)).toEqual([true, true]);
+        const resent = samplesOf(replay);
+        expect(resent.readInt16LE(0)).toBe(RATE % 32768);
+        expect(resent.length).toBe(2 * RATE * 2);
+
+        second.deliver(committed(1, "one"));
+        second.deliver(diarized(1, "one"));
+        second.deliver(committed(2, "two"));
+        second.deliver(diarized(2, "two"));
+
+        expect(t.commits().map((c) => [c.segment_index, c.text])).toEqual([
+            [0, "zero"],
+            [1, "one"],
+            [2, "two"],
+        ]);
+        expect(
+            (t.of(RealtimeEvents.DIARIZED_TRANSCRIPT) as Array<{ segment_index: number }>).map((d) => d.segment_index),
+        ).toEqual([0, 1, 2]);
+
+        second.drop();
+        await t.nextSocket();
+        expect(t.reconnectHeaders[1]["xi-resume-last-segment-index"]).toBe("2");
+    });
+
+    it("with diarize, keeps a commit's audio until its diarized_transcript arrives", async () => {
+        let now = 0;
+        const clock = jest.spyOn(Date, "now").mockImplementation(() => now);
+        try {
+            const stream = (t: ReturnType<typeof setup>) => {
+                t.first.deliver(started("s1", "token-1"));
+                for (let second = 0; second < 70; second++) {
+                    now = second * 1000;
+                    t.connection.send({ audioBase64: pcm(second * RATE, 1) });
+                }
+                now = 70_000;
+            };
+
+            const waiting = setup({ diarize: true });
+            stream(waiting);
+            waiting.first.deliver(committed(0, "zero"));
+            waiting.first.drop();
+            const resumedSocket = await waiting.nextSocket();
+            expect(waiting.reconnectHeaders[0]["xi-resume-last-segment-index"]).toBe("-1");
+            resumedSocket.deliver(resumed(0, "token-2", null));
+            expect(samplesOf(waiting.audioSent(resumedSocket)).length).toBe(70 * RATE * 2);
+            expect(waiting.reconnectHeaders).toHaveLength(1);
+
+            const labelled = setup({ diarize: true });
+            stream(labelled);
+            labelled.first.deliver(committed(0, "zero"));
+            labelled.first.deliver(diarized(0, "zero"));
+            labelled.first.drop();
+            const second = await labelled.nextSocket();
+            expect(labelled.reconnectHeaders[0]["xi-resume-last-segment-index"]).toBe("0");
+            const reopened = labelled.nextSocket();
+            second.deliver(resumed(5, "token-2", { segment_index: 0, text: "zero" }));
+            await reopened;
+            expect(labelled.reconnectHeaders[1]).toEqual({});
+        } finally {
+            clock.mockRestore();
+        }
     });
 
     it("continues as a new session after session_state_reset, keeping audio sent while disconnected", async () => {

@@ -145,7 +145,8 @@ connection.on(RealtimeEvents.SESSION_STATE_RESET, ({ reason }) => {
 - **Resend:** audio the server had not committed is sent again at up to 8 times real time. Audio you
   send in the meantime is held and follows it, so keep calling `send()` as usual. Session resume
   expects audio sent at no more than a few times real time, as live audio is: audio sent faster
-  never catches up with the resend.
+  never catches up with the resend. With `diarize`, a commit whose `diarized_transcript` had not
+  arrived is resent too, so its speakers still arrive; its `committed_transcript` is not repeated.
 - **Reset:** when the session cannot be continued, `session_state_reset` is emitted and a new
   session starts, announced by `session_started`. Its `segment_index` values start again at 0.
   Audio sent while disconnected goes to the new session; audio sent before the drop that was not
