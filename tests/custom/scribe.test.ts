@@ -269,6 +269,10 @@ class FakeSocket {
     deliver(message: unknown): void {
         this.handlers.message?.(JSON.stringify(message));
     }
+    /** A frame exactly as received, for text the server never JSON-encoded. */
+    deliverRaw(raw: string): void {
+        this.handlers.message?.(raw);
+    }
     send(): void {}
     close(): void {}
 }
@@ -364,6 +368,32 @@ describe("RealtimeConnection message dispatch", () => {
         socket.deliver(payload);
 
         expect(received[RealtimeEvents.SPEAKER_NAMES]).toEqual([payload]);
+    });
+
+    // A frame the server did not JSON-encode used to throw out of the socket
+    // listener, which crashes the process and loses every later message.
+    it("reports a malformed frame as an error event and keeps dispatching later messages", () => {
+        const { socket, received } = listen([RealtimeEvents.ERROR, RealtimeEvents.PARTIAL_TRANSCRIPT]);
+        const payload = { message_type: "partial_transcript", text: "still alive" };
+
+        expect(() => socket.deliverRaw("this is not json")).not.toThrow();
+        socket.deliver(payload);
+
+        expect(received[RealtimeEvents.ERROR]).toHaveLength(1);
+        expect(received[RealtimeEvents.ERROR][0]).toBeInstanceOf(SyntaxError);
+        expect(received[RealtimeEvents.PARTIAL_TRANSCRIPT]).toEqual([payload]);
+    });
+
+    it("logs a malformed frame instead of throwing when no error listener is attached", () => {
+        const socket = new FakeSocket();
+        const connection = new RealtimeConnection(16000);
+        connection.setWebSocket(socket as never);
+        const logged = jest.spyOn(console, "error").mockImplementation(() => {});
+
+        expect(() => socket.deliverRaw("this is not json")).not.toThrow();
+
+        expect(logged).toHaveBeenCalledWith(expect.any(SyntaxError));
+        logged.mockRestore();
     });
 
     // Parameter rejections arrive as a message before the socket closes; dropping

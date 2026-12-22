@@ -717,7 +717,15 @@ export class RealtimeConnection {
         }
 
         this.websocket.on("message", (event: WebSocket.Data) => {
-            this.dispatch(JSON.parse(event.toString()) as WebSocketMessage);
+            let data: WebSocketMessage;
+            try {
+                data = JSON.parse(event.toString()) as WebSocketMessage;
+            } catch (error) {
+                // A malformed frame must not take the process down or stop later messages.
+                this.emitError(error instanceof Error ? error : new Error(String(error)));
+                return;
+            }
+            this.dispatch(data);
         });
 
         this.websocket.on("error", (error: Error) => {
@@ -843,7 +851,14 @@ export class RealtimeConnection {
             if (this.websocket !== websocket) {
                 return;
             }
-            const data = JSON.parse(event.toString()) as WebSocketMessage;
+            let data: WebSocketMessage;
+            try {
+                data = JSON.parse(event.toString()) as WebSocketMessage;
+            } catch (error) {
+                // A malformed frame must not take the process down or stop later messages.
+                this.emitError(error instanceof Error ? error : new Error(String(error)));
+                return;
+            }
             if (
                 resume.phase === "awaitingGreeting" &&
                 (data.message_type === "rate_limited" || data.message_type === "resource_exhausted")
