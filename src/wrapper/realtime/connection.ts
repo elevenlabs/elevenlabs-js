@@ -1195,8 +1195,13 @@ export class RealtimeConnection {
             if (resume.attempt === 0) {
                 resume.droppedAt = now;
             }
+            // With diarize a replay resends commits already delivered, which a new session must not get again.
             resume.dropPosition =
-                resume.phase === "live" ? (resume.heldFrom ?? resume.buffer?.position ?? 0) : resume.replayedTo;
+                resume.phase === "live"
+                    ? (resume.heldFrom ?? resume.buffer?.position ?? 0)
+                    : resume.options.diarize
+                      ? Math.max(resume.replayedTo, resume.dropPosition)
+                      : resume.replayedTo;
             resume.dropClose = close ?? resume.dropClose;
         }
         resume.phase = "reconnecting";

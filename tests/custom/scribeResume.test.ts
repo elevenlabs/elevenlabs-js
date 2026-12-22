@@ -1103,6 +1103,31 @@ describe("RealtimeConnection session resume", () => {
         expect(t.audioSent(fourth)).toEqual([]);
     });
 
+    it("with diarize, carries no audio from before the drop into a reset session after a dropped replay", async () => {
+        const t = setup({ diarize: true, timing: { replaySpeed: 100 } });
+        streamThreeSegments(t);
+        t.first.deliver(committed(0, "zero"));
+        t.first.deliver(diarized(0, "zero"));
+        t.first.deliver(committed(1, "one"));
+        t.first.deliver(committed(2, "two"));
+        t.first.drop();
+        t.connection.send({ audioBase64: pcm(3 * RATE, 1) });
+
+        const second = await t.nextSocket();
+        second.deliver(resumed(1, "token-2", { segment_index: 0, text: "zero" }));
+        expect(samplesOf(t.audioSent(second)).readInt16LE(0)).toBe(RATE % 32768);
+        second.drop(1012);
+
+        const third = await t.nextSocket();
+        third.deliver({ message_type: "session_state_reset", previous_session_id: "s1", reason: "expired" });
+        third.deliver(started("s2", "token-3"));
+        await until(() => samplesOf(t.audioSent(third)).length === RATE * 2);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(samplesOf(t.audioSent(third)).length).toBe(RATE * 2);
+        expect(samplesOf(t.audioSent(third)).readInt16LE(0)).toBe((3 * RATE) % 32768);
+        expect(t.audioSent(third).some((m) => m.commit)).toBe(false);
+    });
+
     it("keeps audio a long replay has not resent yet when a commit arrives during it", async () => {
         let now = 0;
         const clock = jest.spyOn(Date, "now").mockImplementation(() => now);
