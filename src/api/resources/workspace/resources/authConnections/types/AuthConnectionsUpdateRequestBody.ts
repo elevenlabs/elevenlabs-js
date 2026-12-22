@@ -9,7 +9,8 @@ export type AuthConnectionsUpdateRequestBody =
     | ElevenLabs.workspace.AuthConnectionsUpdateRequestBody.Oauth2ClientCredentials
     | ElevenLabs.workspace.AuthConnectionsUpdateRequestBody.BasicAuth
     | ElevenLabs.workspace.AuthConnectionsUpdateRequestBody.BearerAuth
-    | ElevenLabs.workspace.AuthConnectionsUpdateRequestBody.Oauth2Jwt;
+    | ElevenLabs.workspace.AuthConnectionsUpdateRequestBody.Oauth2Jwt
+    | ElevenLabs.workspace.AuthConnectionsUpdateRequestBody.Mtls;
 
 export namespace AuthConnectionsUpdateRequestBody {
     export interface Oauth2ClientCredentials extends ElevenLabs.UpdateOAuth2ClientCredsRequest {
@@ -26,5 +27,9 @@ export namespace AuthConnectionsUpdateRequestBody {
 
     export interface Oauth2Jwt extends ElevenLabs.UpdateOAuth2JwtRequest {
         authType: "oauth2_jwt";
+    }
+
+    export interface Mtls extends ElevenLabs.UpdateMtlsAuthRequest {
+        authType: "mtls";
     }
 }

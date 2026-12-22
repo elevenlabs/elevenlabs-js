@@ -3,6 +3,7 @@
 export const EndProcedureToolErrorStatus = {
     NotFound: "not_found",
     InvalidId: "invalid_id",
+    NotActive: "not_active",
 } as const;
 export type EndProcedureToolErrorStatus =
     (typeof EndProcedureToolErrorStatus)[keyof typeof EndProcedureToolErrorStatus];

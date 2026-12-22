@@ -85,6 +85,7 @@ describe("AuthConnectionsClient", () => {
                     { type: "available", id: "id", name: "name", created_at_unix_secs: 1, access_level: "admin" },
                 ],
                 integration_connections: [{ id: "id", name: "name" }],
+                environment_variables: [{ id: "id", label: "label" }],
             },
             status: "active",
             status_detail: "status_detail",
@@ -146,6 +147,12 @@ describe("AuthConnectionsClient", () => {
                         name: "name",
                     },
                 ],
+                environmentVariables: [
+                    {
+                        id: "id",
+                        label: "label",
+                    },
+                ],
             },
             status: "active",
             statusDetail: "status_detail",
@@ -196,6 +203,7 @@ describe("AuthConnectionsClient", () => {
                     { type: "available", id: "id", name: "name", created_at_unix_secs: 1, access_level: "admin" },
                 ],
                 integration_connections: [{ id: "id", name: "name" }],
+                environment_variables: [{ id: "id", label: "label" }],
             },
             status: "active",
             status_detail: "status_detail",
@@ -250,6 +258,12 @@ describe("AuthConnectionsClient", () => {
                     {
                         id: "id",
                         name: "name",
+                    },
+                ],
+                environmentVariables: [
+                    {
+                        id: "id",
+                        label: "label",
                     },
                 ],
             },

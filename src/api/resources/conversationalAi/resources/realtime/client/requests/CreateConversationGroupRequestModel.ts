@@ -2,11 +2,13 @@
 
 /**
  * @example
- *     {}
+ *     {
+ *         title: "title"
+ *     }
  */
-export interface UpdateRealtimeConversationGroupRequestModel {
+export interface CreateConversationGroupRequestModel {
     /** Name of the conversation group. Names are unique per workspace, ignoring case and extra whitespace, and at most 64 characters. */
-    title?: string;
-    /** New description of the conversation group. */
+    title: string;
+    /** Optional description of the conversation group. */
     description?: string;
 }

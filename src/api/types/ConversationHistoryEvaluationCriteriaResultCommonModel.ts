@@ -4,6 +4,7 @@ import type * as ElevenLabs from "../index";
 
 export interface ConversationHistoryEvaluationCriteriaResultCommonModel {
     criteriaId: string;
+    name?: string;
     result: ElevenLabs.EvaluationSuccessResult;
     rationale: string;
     scoringMode?: ElevenLabs.CriteriaScoringMode;

@@ -7,6 +7,8 @@ export * from "./bulkOperations/client/requests";
 export * as businessProfile from "./businessProfile";
 export * from "./businessProfile/client/requests";
 export * from "./businessProfile/types";
+export * as conversations from "./conversations";
+export * from "./conversations/client/requests";
 export * as emailBranding from "./emailBranding";
 export * from "./emailBranding/client/requests";
 export * from "./emailBranding/types";

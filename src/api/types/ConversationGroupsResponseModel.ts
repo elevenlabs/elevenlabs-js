@@ -2,8 +2,8 @@
 
 import type * as ElevenLabs from "../index";
 
-export interface RealtimeConversationGroupsResponseModel {
-    conversationGroups: ElevenLabs.RealtimeConversationGroupResponseModel[];
+export interface ConversationGroupsResponseModel {
+    conversationGroups: ElevenLabs.ConversationGroupResponseModel[];
     /** Cursor to pass to the next request to fetch the following page. */
     nextCursor?: string;
     /** Whether more conversation groups are available beyond this page. */

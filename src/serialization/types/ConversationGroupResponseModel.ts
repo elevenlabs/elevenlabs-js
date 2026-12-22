@@ -3,28 +3,28 @@
 import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
-import { RealtimeConversationGroupSharingSummary } from "./RealtimeConversationGroupSharingSummary";
+import { ConversationGroupSharingSummary } from "./ConversationGroupSharingSummary";
 import { ResourceAccessInfo } from "./ResourceAccessInfo";
 
-export const RealtimeConversationGroupResponseModel: core.serialization.ObjectSchema<
-    serializers.RealtimeConversationGroupResponseModel.Raw,
-    ElevenLabs.RealtimeConversationGroupResponseModel
+export const ConversationGroupResponseModel: core.serialization.ObjectSchema<
+    serializers.ConversationGroupResponseModel.Raw,
+    ElevenLabs.ConversationGroupResponseModel
 > = core.serialization.object({
     id: core.serialization.string(),
     title: core.serialization.string(),
     description: core.serialization.string().optional(),
     accessInfo: core.serialization.property("access_info", ResourceAccessInfo),
-    sharing: RealtimeConversationGroupSharingSummary,
+    sharing: ConversationGroupSharingSummary,
     createdAtUnixSecs: core.serialization.property("created_at_unix_secs", core.serialization.number()),
 });
 
-export declare namespace RealtimeConversationGroupResponseModel {
+export declare namespace ConversationGroupResponseModel {
     export interface Raw {
         id: string;
         title: string;
         description?: string | null;
         access_info: ResourceAccessInfo.Raw;
-        sharing: RealtimeConversationGroupSharingSummary.Raw;
+        sharing: ConversationGroupSharingSummary.Raw;
         created_at_unix_secs: number;
     }
 }

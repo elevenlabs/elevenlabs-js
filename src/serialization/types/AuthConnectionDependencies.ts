@@ -5,6 +5,7 @@ import * as core from "../../core";
 import type * as serializers from "../index";
 import { AuthConnectionDependenciesMcpServersItem } from "./AuthConnectionDependenciesMcpServersItem";
 import { AuthConnectionDependenciesToolsItem } from "./AuthConnectionDependenciesToolsItem";
+import { DependentEnvironmentVariableIdentifier } from "./DependentEnvironmentVariableIdentifier";
 import { DependentIntegrationConnectionIdentifier } from "./DependentIntegrationConnectionIdentifier";
 
 export const AuthConnectionDependencies: core.serialization.ObjectSchema<
@@ -20,6 +21,10 @@ export const AuthConnectionDependencies: core.serialization.ObjectSchema<
         "integration_connections",
         core.serialization.list(DependentIntegrationConnectionIdentifier).optional(),
     ),
+    environmentVariables: core.serialization.property(
+        "environment_variables",
+        core.serialization.list(DependentEnvironmentVariableIdentifier).optional(),
+    ),
 });
 
 export declare namespace AuthConnectionDependencies {
@@ -27,5 +32,6 @@ export declare namespace AuthConnectionDependencies {
         tools?: AuthConnectionDependenciesToolsItem.Raw[] | null;
         mcp_servers?: AuthConnectionDependenciesMcpServersItem.Raw[] | null;
         integration_connections?: DependentIntegrationConnectionIdentifier.Raw[] | null;
+        environment_variables?: DependentEnvironmentVariableIdentifier.Raw[] | null;
     }
 }

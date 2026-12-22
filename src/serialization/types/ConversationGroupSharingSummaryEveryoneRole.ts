@@ -4,11 +4,11 @@ import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
 
-export const RealtimeConversationGroupSharingSummaryEveryoneRole: core.serialization.Schema<
-    serializers.RealtimeConversationGroupSharingSummaryEveryoneRole.Raw,
-    ElevenLabs.RealtimeConversationGroupSharingSummaryEveryoneRole
+export const ConversationGroupSharingSummaryEveryoneRole: core.serialization.Schema<
+    serializers.ConversationGroupSharingSummaryEveryoneRole.Raw,
+    ElevenLabs.ConversationGroupSharingSummaryEveryoneRole
 > = core.serialization.enum_(["admin", "editor", "commenter", "viewer"]);
 
-export declare namespace RealtimeConversationGroupSharingSummaryEveryoneRole {
+export declare namespace ConversationGroupSharingSummaryEveryoneRole {
     export type Raw = "admin" | "editor" | "commenter" | "viewer";
 }

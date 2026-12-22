@@ -3,7 +3,7 @@
 import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
-import { LiteralJsonSchemaProperty } from "./LiteralJsonSchemaProperty";
+import { DataCollectionJsonSchemaProperty } from "./DataCollectionJsonSchemaProperty";
 
 export const DataCollectionResultCommonModel: core.serialization.ObjectSchema<
     serializers.DataCollectionResultCommonModel.Raw,
@@ -12,7 +12,7 @@ export const DataCollectionResultCommonModel: core.serialization.ObjectSchema<
     dataCollectionId: core.serialization.property("data_collection_id", core.serialization.string()),
     name: core.serialization.string().optional(),
     value: core.serialization.unknown().optional(),
-    jsonSchema: core.serialization.property("json_schema", LiteralJsonSchemaProperty.optional()),
+    jsonSchema: core.serialization.property("json_schema", DataCollectionJsonSchemaProperty.optional()),
     rationale: core.serialization.string(),
 });
 
@@ -21,7 +21,7 @@ export declare namespace DataCollectionResultCommonModel {
         data_collection_id: string;
         name?: string | null;
         value?: unknown | null;
-        json_schema?: LiteralJsonSchemaProperty.Raw | null;
+        json_schema?: DataCollectionJsonSchemaProperty.Raw | null;
         rationale: string;
     }
 }

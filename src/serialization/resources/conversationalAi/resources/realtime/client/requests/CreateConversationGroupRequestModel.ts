@@ -4,15 +4,15 @@ import type * as ElevenLabs from "../../../../../../../api/index";
 import * as core from "../../../../../../../core";
 import type * as serializers from "../../../../../../index";
 
-export const CreateRealtimeConversationGroupRequestModel: core.serialization.Schema<
-    serializers.conversationalAi.CreateRealtimeConversationGroupRequestModel.Raw,
-    ElevenLabs.conversationalAi.CreateRealtimeConversationGroupRequestModel
+export const CreateConversationGroupRequestModel: core.serialization.Schema<
+    serializers.conversationalAi.CreateConversationGroupRequestModel.Raw,
+    ElevenLabs.conversationalAi.CreateConversationGroupRequestModel
 > = core.serialization.object({
     title: core.serialization.string(),
     description: core.serialization.string().optional(),
 });
 
-export declare namespace CreateRealtimeConversationGroupRequestModel {
+export declare namespace CreateConversationGroupRequestModel {
     export interface Raw {
         title: string;
         description?: string | null;

@@ -11,6 +11,7 @@ export const ConversationHistoryEvaluationCriteriaResultCommonModel: core.serial
     ElevenLabs.ConversationHistoryEvaluationCriteriaResultCommonModel
 > = core.serialization.object({
     criteriaId: core.serialization.property("criteria_id", core.serialization.string()),
+    name: core.serialization.string().optional(),
     result: EvaluationSuccessResult,
     rationale: core.serialization.string(),
     scoringMode: core.serialization.property("scoring_mode", CriteriaScoringMode.optional()),
@@ -21,6 +22,7 @@ export const ConversationHistoryEvaluationCriteriaResultCommonModel: core.serial
 export declare namespace ConversationHistoryEvaluationCriteriaResultCommonModel {
     export interface Raw {
         criteria_id: string;
+        name?: string | null;
         result: EvaluationSuccessResult.Raw;
         rationale: string;
         scoring_mode?: CriteriaScoringMode.Raw | null;

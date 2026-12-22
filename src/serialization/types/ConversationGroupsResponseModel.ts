@@ -3,23 +3,23 @@
 import type * as ElevenLabs from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
-import { RealtimeConversationGroupResponseModel } from "./RealtimeConversationGroupResponseModel";
+import { ConversationGroupResponseModel } from "./ConversationGroupResponseModel";
 
-export const RealtimeConversationGroupsResponseModel: core.serialization.ObjectSchema<
-    serializers.RealtimeConversationGroupsResponseModel.Raw,
-    ElevenLabs.RealtimeConversationGroupsResponseModel
+export const ConversationGroupsResponseModel: core.serialization.ObjectSchema<
+    serializers.ConversationGroupsResponseModel.Raw,
+    ElevenLabs.ConversationGroupsResponseModel
 > = core.serialization.object({
     conversationGroups: core.serialization.property(
         "conversation_groups",
-        core.serialization.list(RealtimeConversationGroupResponseModel),
+        core.serialization.list(ConversationGroupResponseModel),
     ),
     nextCursor: core.serialization.property("next_cursor", core.serialization.string().optional()),
     hasMore: core.serialization.property("has_more", core.serialization.boolean().optional()),
 });
 
-export declare namespace RealtimeConversationGroupsResponseModel {
+export declare namespace ConversationGroupsResponseModel {
     export interface Raw {
-        conversation_groups: RealtimeConversationGroupResponseModel.Raw[];
+        conversation_groups: ConversationGroupResponseModel.Raw[];
         next_cursor?: string | null;
         has_more?: boolean | null;
     }

@@ -9,4 +9,5 @@ export interface AuthConnectionDependencies {
     tools?: ElevenLabs.AuthConnectionDependenciesToolsItem[];
     mcpServers?: ElevenLabs.AuthConnectionDependenciesMcpServersItem[];
     integrationConnections?: ElevenLabs.DependentIntegrationConnectionIdentifier[];
+    environmentVariables?: ElevenLabs.DependentEnvironmentVariableIdentifier[];
 }

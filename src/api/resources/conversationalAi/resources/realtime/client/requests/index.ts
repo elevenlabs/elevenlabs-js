@@ -1,4 +1,4 @@
-export type { CreateRealtimeConversationGroupRequestModel } from "./CreateRealtimeConversationGroupRequestModel";
+export type { CreateConversationGroupRequestModel } from "./CreateConversationGroupRequestModel";
 export type { RealtimeListConversationGroupsRequest } from "./RealtimeListConversationGroupsRequest";
 export type { SetConversationGroupRequestModel } from "./SetConversationGroupRequestModel";
-export type { UpdateRealtimeConversationGroupRequestModel } from "./UpdateRealtimeConversationGroupRequestModel";
+export type { UpdateConversationGroupRequestModel } from "./UpdateConversationGroupRequestModel";

@@ -1,3 +1,5 @@
+export * as conversations from "./conversations";
+export * from "./conversations/client/requests";
 export * as procedures from "./procedures";
 export * from "./procedures/client/requests";
 export * as rules from "./rules";

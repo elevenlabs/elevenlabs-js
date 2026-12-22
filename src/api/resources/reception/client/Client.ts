@@ -6,6 +6,7 @@ import { AssetsClient } from "../resources/assets/client/Client";
 import { BillingClient } from "../resources/billing/client/Client";
 import { BulkOperationsClient } from "../resources/bulkOperations/client/Client";
 import { BusinessProfileClient } from "../resources/businessProfile/client/Client";
+import { ConversationsClient } from "../resources/conversations/client/Client";
 import { EmailBrandingClient } from "../resources/emailBranding/client/Client";
 import { HolidaysClient } from "../resources/holidays/client/Client";
 import { KnowledgeSourcesClient } from "../resources/knowledgeSources/client/Client";
@@ -46,6 +47,7 @@ export class ReceptionClient {
     protected _welcomeEmail: WelcomeEmailClient | undefined;
     protected _billing: BillingClient | undefined;
     protected _bulkOperations: BulkOperationsClient | undefined;
+    protected _conversations: ConversationsClient | undefined;
     protected _team: TeamClient | undefined;
 
     constructor(options: ReceptionClient.Options = {}) {
@@ -122,6 +124,10 @@ export class ReceptionClient {
 
     public get bulkOperations(): BulkOperationsClient {
         return (this._bulkOperations ??= new BulkOperationsClient(this._options));
+    }
+
+    public get conversations(): ConversationsClient {
+        return (this._conversations ??= new ConversationsClient(this._options));
     }
 
     public get team(): TeamClient {

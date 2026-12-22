@@ -13,4 +13,6 @@ export interface PatchAgentIssueRequestModel {
     assigneeUserId?: string;
     /** If provided, updates how urgently the agent issue needs attention. Pass null to clear it. Omit to leave unchanged. */
     priority?: ElevenLabs.AgentIssuePriority;
+    /** If provided, replaces the agent issue's labels with this list. Pass an empty list to remove them all. Omit to leave unchanged. Each label is trimmed and must be 1 to 50 characters; duplicates are dropped. */
+    labels?: string[];
 }

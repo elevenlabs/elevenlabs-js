@@ -5,11 +5,11 @@ import type * as ElevenLabs from "../index";
 /**
  * How widely a group is shared, besides its owner and workspace admins (who always have access).
  */
-export interface RealtimeConversationGroupSharingSummary {
+export interface ConversationGroupSharingSummary {
     /** Distinct people besides the owner with access, whether shared directly or through a workspace group they belong to. */
     peopleCount: number;
     /** Whether every workspace member has access to the group. */
     sharedWithEveryone?: boolean;
     /** The preset role every workspace member has, when shared with everyone. None for a workspace custom role. */
-    everyoneRole?: ElevenLabs.RealtimeConversationGroupSharingSummaryEveryoneRole;
+    everyoneRole?: ElevenLabs.ConversationGroupSharingSummaryEveryoneRole;
 }

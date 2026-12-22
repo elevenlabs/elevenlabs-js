@@ -44,14 +44,14 @@ export class RealtimeClient {
     public listConversationGroups(
         request: ElevenLabs.conversationalAi.RealtimeListConversationGroupsRequest = {},
         requestOptions?: RealtimeClient.RequestOptions,
-    ): core.HttpResponsePromise<ElevenLabs.RealtimeConversationGroupsResponseModel> {
+    ): core.HttpResponsePromise<ElevenLabs.ConversationGroupsResponseModel> {
         return core.HttpResponsePromise.fromPromise(this.__listConversationGroups(request, requestOptions));
     }
 
     private async __listConversationGroups(
         request: ElevenLabs.conversationalAi.RealtimeListConversationGroupsRequest = {},
         requestOptions?: RealtimeClient.RequestOptions,
-    ): Promise<core.WithRawResponse<ElevenLabs.RealtimeConversationGroupsResponseModel>> {
+    ): Promise<core.WithRawResponse<ElevenLabs.ConversationGroupsResponseModel>> {
         const { pageSize, search, cursor } = request;
         const _queryParams: Record<string, unknown> = {
             page_size: pageSize,
@@ -87,7 +87,7 @@ export class RealtimeClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.RealtimeConversationGroupsResponseModel.parseOrThrow(_response.body, {
+                data: serializers.ConversationGroupsResponseModel.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -121,7 +121,7 @@ export class RealtimeClient {
     /**
      * Create a realtime conversation group owned by the current user.
      *
-     * @param {ElevenLabs.conversationalAi.CreateRealtimeConversationGroupRequestModel} request
+     * @param {ElevenLabs.conversationalAi.CreateConversationGroupRequestModel} request
      * @param {RealtimeClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ElevenLabs.UnprocessableEntityError}
@@ -134,16 +134,16 @@ export class RealtimeClient {
      *     })
      */
     public createConversationGroup(
-        request: ElevenLabs.conversationalAi.CreateRealtimeConversationGroupRequestModel,
+        request: ElevenLabs.conversationalAi.CreateConversationGroupRequestModel,
         requestOptions?: RealtimeClient.RequestOptions,
-    ): core.HttpResponsePromise<ElevenLabs.RealtimeConversationGroupResponseModel> {
+    ): core.HttpResponsePromise<ElevenLabs.ConversationGroupResponseModel> {
         return core.HttpResponsePromise.fromPromise(this.__createConversationGroup(request, requestOptions));
     }
 
     private async __createConversationGroup(
-        request: ElevenLabs.conversationalAi.CreateRealtimeConversationGroupRequestModel,
+        request: ElevenLabs.conversationalAi.CreateConversationGroupRequestModel,
         requestOptions?: RealtimeClient.RequestOptions,
-    ): Promise<core.WithRawResponse<ElevenLabs.RealtimeConversationGroupResponseModel>> {
+    ): Promise<core.WithRawResponse<ElevenLabs.ConversationGroupResponseModel>> {
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -164,7 +164,7 @@ export class RealtimeClient {
             queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
             body: mergeAdditionalBodyParameters(
-                serializers.conversationalAi.CreateRealtimeConversationGroupRequestModel.jsonOrThrow(request, {
+                serializers.conversationalAi.CreateConversationGroupRequestModel.jsonOrThrow(request, {
                     unrecognizedObjectKeys: "strip",
                 }),
                 requestOptions?.additionalBodyParameters,
@@ -177,7 +177,7 @@ export class RealtimeClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.RealtimeConversationGroupResponseModel.parseOrThrow(_response.body, {
+                data: serializers.ConversationGroupResponseModel.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -224,14 +224,14 @@ export class RealtimeClient {
     public getConversationGroup(
         conversation_group_id: string,
         requestOptions?: RealtimeClient.RequestOptions,
-    ): core.HttpResponsePromise<ElevenLabs.RealtimeConversationGroupResponseModel> {
+    ): core.HttpResponsePromise<ElevenLabs.ConversationGroupResponseModel> {
         return core.HttpResponsePromise.fromPromise(this.__getConversationGroup(conversation_group_id, requestOptions));
     }
 
     private async __getConversationGroup(
         conversation_group_id: string,
         requestOptions?: RealtimeClient.RequestOptions,
-    ): Promise<core.WithRawResponse<ElevenLabs.RealtimeConversationGroupResponseModel>> {
+    ): Promise<core.WithRawResponse<ElevenLabs.ConversationGroupResponseModel>> {
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -257,7 +257,7 @@ export class RealtimeClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.RealtimeConversationGroupResponseModel.parseOrThrow(_response.body, {
+                data: serializers.ConversationGroupResponseModel.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -366,7 +366,7 @@ export class RealtimeClient {
      * Rename or re-describe a realtime conversation group.
      *
      * @param {string} conversation_group_id - The id of a realtime conversation group.
-     * @param {ElevenLabs.conversationalAi.UpdateRealtimeConversationGroupRequestModel} request
+     * @param {ElevenLabs.conversationalAi.UpdateConversationGroupRequestModel} request
      * @param {RealtimeClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ElevenLabs.UnprocessableEntityError}
@@ -378,9 +378,9 @@ export class RealtimeClient {
      */
     public updateConversationGroup(
         conversation_group_id: string,
-        request: ElevenLabs.conversationalAi.UpdateRealtimeConversationGroupRequestModel = {},
+        request: ElevenLabs.conversationalAi.UpdateConversationGroupRequestModel = {},
         requestOptions?: RealtimeClient.RequestOptions,
-    ): core.HttpResponsePromise<ElevenLabs.RealtimeConversationGroupResponseModel> {
+    ): core.HttpResponsePromise<ElevenLabs.ConversationGroupResponseModel> {
         return core.HttpResponsePromise.fromPromise(
             this.__updateConversationGroup(conversation_group_id, request, requestOptions),
         );
@@ -388,9 +388,9 @@ export class RealtimeClient {
 
     private async __updateConversationGroup(
         conversation_group_id: string,
-        request: ElevenLabs.conversationalAi.UpdateRealtimeConversationGroupRequestModel = {},
+        request: ElevenLabs.conversationalAi.UpdateConversationGroupRequestModel = {},
         requestOptions?: RealtimeClient.RequestOptions,
-    ): Promise<core.WithRawResponse<ElevenLabs.RealtimeConversationGroupResponseModel>> {
+    ): Promise<core.WithRawResponse<ElevenLabs.ConversationGroupResponseModel>> {
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({
@@ -411,7 +411,7 @@ export class RealtimeClient {
             queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
             body: mergeAdditionalBodyParameters(
-                serializers.conversationalAi.UpdateRealtimeConversationGroupRequestModel.jsonOrThrow(request, {
+                serializers.conversationalAi.UpdateConversationGroupRequestModel.jsonOrThrow(request, {
                     unrecognizedObjectKeys: "strip",
                 }),
                 requestOptions?.additionalBodyParameters,
@@ -424,7 +424,7 @@ export class RealtimeClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.RealtimeConversationGroupResponseModel.parseOrThrow(_response.body, {
+                data: serializers.ConversationGroupResponseModel.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,

@@ -2,11 +2,11 @@
 
 import type * as ElevenLabs from "../index";
 
-export interface RealtimeConversationGroupResponseModel {
+export interface ConversationGroupResponseModel {
     id: string;
     title: string;
     description?: string;
     accessInfo: ElevenLabs.ResourceAccessInfo;
-    sharing: ElevenLabs.RealtimeConversationGroupSharingSummary;
+    sharing: ElevenLabs.ConversationGroupSharingSummary;
     createdAtUnixSecs: number;
 }
