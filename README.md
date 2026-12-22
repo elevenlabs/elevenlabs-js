@@ -107,6 +107,58 @@ const audioStream = await elevenlabs.textToSpeech.stream("JBFqnCBsd6RMkjVDRZzb",
 stream(audioStream);
 ```
 
+## Realtime speech to text
+
+### Resuming a dropped connection
+
+With `sessionResume: true`, a realtime transcription session survives a dropped connection. The
+client reconnects with backoff, resends the audio the server had not yet committed, and carries on
+with the same session. Each committed transcript is delivered once, in order. You can keep calling
+`send()` and `commit()` while it reconnects: that audio is held and sent once the session continues.
+
+```ts
+import { AudioFormat, ElevenLabsClient, RealtimeEvents } from "@elevenlabs/elevenlabs-js";
+
+const elevenlabs = new ElevenLabsClient();
+
+const connection = await elevenlabs.speechToText.realtime.connect({
+    modelId: "scribe_v2_realtime",
+    audioFormat: AudioFormat.PCM_16000,
+    sampleRate: 16000,
+    sessionResume: true,
+});
+
+connection.on(RealtimeEvents.RECONNECTING, ({ attempt, delay_ms, code }) => {
+    console.log(`Connection dropped (${code}), attempt ${attempt} in ${delay_ms} ms`);
+});
+connection.on(RealtimeEvents.SESSION_RESUMED, ({ audio_position_seconds }) => {
+    console.log(`Resumed at ${audio_position_seconds} s of audio`);
+});
+connection.on(RealtimeEvents.SESSION_STATE_RESET, ({ reason }) => {
+    console.log(`Could not resume (${reason}); a new session follows`);
+});
+```
+
+- **Drop:** `reconnecting` is emitted before each attempt, then `session_resumed` when the session
+  continues. Only connections that go away unexpectedly are resumed: closing the connection
+  yourself, a server error, or a close the server initiates with a reason ends it as before.
+- **Resend:** audio the server had not committed is sent again at up to 8 times real time. Audio you
+  send in the meantime is held and follows it, so keep calling `send()` as usual. Session resume
+  expects audio sent at no more than a few times real time, as live audio is: audio sent faster
+  never catches up with the resend.
+- **Reset:** when the session cannot be continued, `session_state_reset` is emitted and a new
+  session starts, announced by `session_started`. Its `segment_index` values start again at 0.
+  Audio sent while disconnected goes to the new session; audio sent before the drop that was not
+  yet committed is lost.
+- **Give up:** after 15 attempts, 10 minutes after the drop, or once the server refuses the
+  reconnect, the connection emits `error` and `close` as it would without this option. A reconnect
+  turned away as `rate_limited` or `resource_exhausted` is retried.
+- **Limits:** resuming needs API key (or workload identity) authentication. Sessions started with a
+  single-use token, with `enableLogging: false`, or with `filterBackgroundAudio` are not resumable:
+  their `session_started` carries no `resume_token` and they behave exactly as without the option.
+  Sent audio is kept in memory to resend: about the last minute while connected, and everything
+  sent while reconnecting.
+
 ## Speech Engine
 
 Speech Engine lets you build voice-powered AI agents with a custom LLM or add voice to your existing chat agent. The ElevenLabs API connects to your server via WebSocket — each connection represents one conversation. You provide the LLM responses, ElevenLabs handles the speech.
