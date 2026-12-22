@@ -49,6 +49,11 @@ class MockSocket {
         this.emit("message", Buffer.from(JSON.stringify(message)));
     }
 
+    /** A frame exactly as received, for text the server never JSON-encoded. */
+    deliverRaw(raw: string): void {
+        this.emit("message", Buffer.from(raw));
+    }
+
     send(data: string): void {
         this.sent.push(JSON.parse(data));
     }
@@ -130,6 +135,7 @@ const WATCHED = [
     RealtimeEvents.RECONNECTING,
     RealtimeEvents.COMMITTED_TRANSCRIPT,
     RealtimeEvents.DIARIZED_TRANSCRIPT,
+    RealtimeEvents.PARTIAL_TRANSCRIPT,
     RealtimeEvents.ERROR,
     RealtimeEvents.CLOSE,
 ];
@@ -272,6 +278,20 @@ const taggedFollowUps = (text: string, tag: number) => followUps(text).map((mess
 const eachFollowUp = (text: string) => FOLLOW_UP_EVENTS.map((event) => [event, text]);
 
 describe("RealtimeConnection session resume", () => {
+    // A frame the server did not JSON-encode used to throw out of the socket
+    // listener, which crashes the process and loses every later message.
+    it("reports a malformed frame as an error event and keeps the session going", () => {
+        const t = setup();
+        const partial = { message_type: "partial_transcript", text: "still alive" };
+
+        expect(() => t.first.deliverRaw("this is not json")).not.toThrow();
+        t.first.deliver(partial);
+
+        expect(t.of(RealtimeEvents.ERROR)).toHaveLength(1);
+        expect(t.of(RealtimeEvents.ERROR)[0]).toBeInstanceOf(SyntaxError);
+        expect(t.of(RealtimeEvents.PARTIAL_TRANSCRIPT)).toEqual([partial]);
+    });
+
     it("resumes a dropped session and resends audio from where the server continues", async () => {
         const t = setup();
         streamThreeSegments(t);
