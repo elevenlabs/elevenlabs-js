@@ -410,8 +410,9 @@ describe("RealtimeConnection session resume", () => {
         expect(resent.readInt16LE(0)).toBe(RATE % 32768);
         expect(resent.length).toBe(2 * RATE * 2);
 
-        second.deliver(committed(1, "one"));
-        second.deliver(diarized(1, "one"));
+        // The second pass over commit 1's audio can decode it differently.
+        second.deliver(committed(1, "one again"));
+        second.deliver(diarized(1, "one again"));
         second.deliver(committed(2, "two"));
         second.deliver(diarized(2, "two"));
 
@@ -421,8 +422,15 @@ describe("RealtimeConnection session resume", () => {
             [2, "two"],
         ]);
         expect(
-            (t.of(RealtimeEvents.DIARIZED_TRANSCRIPT) as Array<{ segment_index: number }>).map((d) => d.segment_index),
-        ).toEqual([0, 1, 2]);
+            (t.of(RealtimeEvents.DIARIZED_TRANSCRIPT) as Array<{ segment_index: number; text: string }>).map((d) => [
+                d.segment_index,
+                d.text,
+            ]),
+        ).toEqual([
+            [0, "zero"],
+            [1, "one again"],
+            [2, "two"],
+        ]);
 
         second.drop();
         await t.nextSocket();
