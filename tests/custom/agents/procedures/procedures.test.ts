@@ -1,0 +1,181 @@
+import {
+    Expr,
+    Override,
+    Procedure,
+    type ProcedureIssue,
+    ProcedureValidationError,
+    Ref,
+    Tool,
+} from "../../../../src/wrapper";
+
+const getOrder = Tool.client("get_order", "Look up an order");
+const cancelOrder = Tool.client("cancel_order", "Cancel an order");
+
+function issuesOf(run: () => unknown): ProcedureIssue[] {
+    try {
+        run();
+    } catch (err) {
+        if (err instanceof ProcedureValidationError) {
+            return err.issues;
+        }
+        throw err;
+    }
+    return [];
+}
+
+describe("Procedure", () => {
+    it("builds the update-draft request with compact, sorted content", () => {
+        const procedure = Procedure.structured("Greet", { trigger: "When the call starts" })
+            .say("Hello.")
+            .tool(getOrder, { onFailure: (h) => h.tell("Apologize.").retry(2) });
+
+        expect(procedure.build({ toolIds: { get_order: "tool_1" } })).toEqual({
+            name: "Greet",
+            type: "deterministic",
+            trigger: "When the call starts",
+            content:
+                '{"steps":[{"message":"Hello.","type":"say"},{"on_failure":{"branches":[],"fallback":[{"instruction":"Apologize.","type":"tell"},{"max_retries":2,"type":"retry"}]},"tool_id":"tool_1","tool_name":"get_order","type":"tool_call"}]}',
+        });
+    });
+
+    it("reports tools and procedures once, in first-use order", () => {
+        const escalate = Procedure.structured("Escalate").tell("Connect the caller.");
+        const procedure = Procedure.structured("Cancel")
+            .tool(cancelOrder, { onFailure: (h) => h.subProcedure(escalate) })
+            .when("The order is unknown", (arm) => arm.tool(getOrder).tool(cancelOrder))
+            .subProcedure(escalate);
+
+        expect(procedure.tools()).toEqual([cancelOrder, getOrder]);
+        expect(procedure.procedures()).toEqual([escalate]);
+    });
+
+    it("forgets a tool whose only step was removed", () => {
+        const procedure = Procedure.structured("Cancel").tool(getOrder).tell("Done.").removeStep(0);
+        expect(procedure.tools()).toEqual([]);
+    });
+
+    it("keeps references as placeholders until ids are given", () => {
+        const procedure = Procedure.structured("Cancel").tool(getOrder, { onFailure: (h) => h.tell("Sorry.") });
+        expect(procedure.steps[0].tool_id).toBe("<tool:get_order>");
+        expect(issuesOf(() => procedure.toJSON()).map((issue) => issue.code)).toEqual(["unresolved_tool"]);
+        expect(() => procedure.validate()).not.toThrow();
+    });
+
+    it("gives paths in the API's form", () => {
+        const procedure = Procedure.structured("Bad")
+            .tell("Ok.")
+            .tool(getOrder, { onFailure: (h) => h.tell("") })
+            .when("Yes", (arm) => arm.say("Fine.").ask(""));
+
+        expect(issuesOf(() => procedure.validate()).map((issue) => issue.path)).toEqual([
+            "steps[1].tool_call.on_failure.fallback[0].tell.instruction",
+            "steps[2].branch.branches[0].steps[1].ask.instruction",
+        ]);
+    });
+
+    it("passes warnings to onWarning without throwing", () => {
+        const warnings: ProcedureIssue[] = [];
+        Procedure.structured("Cancel")
+            .tool(getOrder)
+            .validate({ onWarning: (issue) => warnings.push(issue) });
+
+        expect(warnings.map((issue) => [issue.code, issue.path])).toEqual([
+            ["missing_tool_failure_handler", "steps[0].tool_call"],
+        ]);
+    });
+
+    it("rejects content over 50,000 characters", () => {
+        const long = "x".repeat(50_001);
+        expect(issuesOf(() => Procedure.freeForm("Long").content(long).validate()).map((i) => i.code)).toEqual([
+            "content_too_long",
+        ]);
+        expect(issuesOf(() => Procedure.structured("Long").tell(long).validate()).map((i) => i.code)).toEqual([
+            "content_too_long",
+        ]);
+    });
+
+    it("rejects a name over 200 characters", () => {
+        const procedure = Procedure.freeForm("n".repeat(201)).content("Text.");
+        expect(issuesOf(() => procedure.validate()).map((issue) => issue.code)).toEqual(["missing_name"]);
+    });
+
+    it("reports an invalid referenced tool", () => {
+        const broken = Tool.webhook("broken", "No URL");
+        const procedure = Procedure.structured("Use").tool(broken, { onFailure: (h) => h.tell("Sorry.") });
+        expect(issuesOf(() => procedure.validate()).map((issue) => issue.code)).toEqual(["invalid_tool"]);
+    });
+
+    it("exposes kind, casts and visibility", () => {
+        const visibility = Expr.variable("tier").eq("gold");
+        const structured = Procedure.structured("A", { visibility }).tell("x");
+        const folder = Procedure.folder("F", [structured]);
+
+        expect(structured.kind).toBe("structured");
+        expect(structured.asStructured()).toBe(structured);
+        expect(structured.asFreeForm()).toBeUndefined();
+        expect(folder.asFolder()?.members).toEqual([structured]);
+        expect(structured.visibility?.toModel()).toEqual(visibility.toModel());
+        expect(structured.update({ visibility: null }).visibility).toBeUndefined();
+        expect(Procedure.fromJSON({ name: "X", type: "scripted" }).kind).toBe("other");
+    });
+
+    it("writes a member's folder id from the id map", () => {
+        const member = Procedure.freeForm("Refunds").content("Help.");
+        Procedure.folder("Billing", [member]);
+
+        expect(member.toJSON({ procedureIds: { Billing: "agtprc_f" } }).folder_parent_id).toBe("agtprc_f");
+        expect(issuesOf(() => member.toJSON()).map((issue) => issue.code)).toEqual(["unresolved_procedure"]);
+    });
+
+    it("resolves references in a free-form trigger and body", () => {
+        const escalate = Procedure.structured("Escalate").tell("Connect the caller.");
+        const procedure = Procedure.freeForm("Refunds", { trigger: `After ${Ref.toolId("tool_x")} fails` })
+            .write("Use ")
+            .tool(getOrder)
+            .write(", then ")
+            .procedure(escalate)
+            .write(".");
+
+        expect(procedure.text).toBe('Use [tool id="<tool:get_order>"], then [procedure id="<procedure:Escalate>"].');
+        expect(procedure.tools()).toEqual([getOrder]);
+        expect(procedure.procedures()).toEqual([escalate]);
+        expect(
+            procedure.build({ toolIds: { get_order: "tool_1" }, procedureIds: { Escalate: "agtprc_1" } }).content,
+        ).toBe('Use [tool id="tool_1"], then [procedure id="agtprc_1"].');
+    });
+
+    it("loads a free-form response, turning known ids into objects", () => {
+        const loaded = Procedure.fromJSON(
+            {
+                procedure_id: "agtprc_9",
+                name: "Refunds",
+                type: "free_form",
+                content: 'Use [tool id="tool_1"] or [tool id="tool_2"].',
+            },
+            { toolsById: { tool_1: getOrder } },
+        );
+
+        expect(loaded.tools()).toEqual([getOrder]);
+        expect(loaded.toJSON({ toolIds: { get_order: "tool_new" } })).toEqual({
+            content: 'Use [tool id="tool_new"] or [tool id="tool_2"].',
+            name: "Refunds",
+            trigger: "",
+            type: "free_form",
+        });
+    });
+
+    it("round-trips through toJSONString and fromJSON", () => {
+        const procedure = Procedure.structured("Cancel", { trigger: "When asked" })
+            .ask("Ask for the order ID.")
+            .toolById("tool_1", "get_order", {
+                schemaOverrides: { "request_body.id": Override.variable("order_id") },
+                onFailure: (h) => h.say("Sorry.").endCall(),
+            })
+            .when(Expr.variable("status").eq("shipped"), (arm) => arm.tell("Explain."))
+            .otherwise((arm) => arm.tell("Cancel it."));
+        const json = procedure.toJSONString();
+
+        expect(Procedure.fromJSON(json).toJSONString()).toBe(json);
+        expect(JSON.parse(JSON.stringify(procedure))).toEqual(JSON.parse(json));
+    });
+});

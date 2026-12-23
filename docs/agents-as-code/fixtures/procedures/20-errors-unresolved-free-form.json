@@ -1,0 +1,31 @@
+{
+  "name": "Errors: missing ids in free-form",
+  "description": "Free-form references to objects with no id given, in the content and in the trigger.",
+  "procedure": {
+    "freeForm": [
+      "Bad"
+    ]
+  },
+  "ops": [
+    {
+      "op": "tool",
+      "args": [
+        {
+          "tool": "get_order"
+        }
+      ]
+    },
+    {
+      "op": "procedure",
+      "args": [
+        {
+          "procedure": "Escalate"
+        }
+      ]
+    }
+  ],
+  "errors": [
+    "unresolved_tool",
+    "unresolved_procedure"
+  ]
+}

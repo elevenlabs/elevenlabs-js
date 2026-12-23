@@ -2,14 +2,23 @@
 import { constants } from "node:fs";
 import * as fs from "node:fs/promises";
 import * as nodePath from "node:path";
-import { AGENT_CONFIGS_DIR, AGENTS_FILE, AgentProjectError, TOOL_CONFIGS_DIR, TOOLS_FILE } from "./AgentProject";
+import {
+    AGENT_CONFIGS_DIR,
+    AGENTS_FILE,
+    AgentProjectError,
+    CONTENT_FILE_KEY,
+    PROCEDURE_CONFIGS_DIR,
+    PROCEDURES_FILE,
+    TOOL_CONFIGS_DIR,
+    TOOLS_FILE,
+} from "./AgentProject";
 import { normalizePath } from "./format";
 
 /** Reads the index files and every config they list. `taken` lists the files already in the config directories. */
 export async function readProject(dir: string): Promise<{ files: Record<string, string>; taken: string[] }> {
     const root = await fs.realpath(dir);
     const files: Record<string, string> = {};
-    for (const index of [AGENTS_FILE, TOOLS_FILE]) {
+    for (const index of [AGENTS_FILE, TOOLS_FILE, PROCEDURES_FILE]) {
         const text = await readIfExists(await resolveInProject(root, index));
         if (text === undefined) {
             continue;
@@ -18,6 +27,7 @@ export async function readProject(dir: string): Promise<{ files: Record<string, 
         let parsed: {
             agents?: { config?: unknown; branches?: Record<string, { config?: unknown }> }[];
             tools?: { config?: unknown }[];
+            procedures?: { config?: unknown }[];
         };
         try {
             parsed = JSON.parse(text);
@@ -30,6 +40,7 @@ export async function readProject(dir: string): Promise<{ files: Record<string, 
                 ...Object.values(entry.branches ?? {}).map((branch) => branch.config),
             ]),
             ...(parsed.tools ?? []).map((entry) => entry.config),
+            ...(parsed.procedures ?? []).map((entry) => entry.config),
         ];
         for (const config of configs) {
             if (typeof config !== "string") {
@@ -38,6 +49,9 @@ export async function readProject(dir: string): Promise<{ files: Record<string, 
             const content = await readIfExists(await resolveInProject(root, config));
             if (content !== undefined) {
                 files[normalizePath(config)] = content;
+            }
+            if (index === PROCEDURES_FILE && content !== undefined) {
+                await readContentFile(root, config, content, files);
             }
         }
     }
@@ -51,7 +65,43 @@ export async function readProject(dir: string): Promise<{ files: Record<string, 
             // No directory yet.
         }
     }
+    // One directory of procedure configs per agent.
+    try {
+        for (const agent of await fs.readdir(nodePath.join(root, PROCEDURE_CONFIGS_DIR), { withFileTypes: true })) {
+            if (!agent.isDirectory()) {
+                continue;
+            }
+            for (const name of await fs.readdir(nodePath.join(root, PROCEDURE_CONFIGS_DIR, agent.name))) {
+                taken.push(`${PROCEDURE_CONFIGS_DIR}/${agent.name}/${name}`);
+            }
+        }
+    } catch {
+        // No directory yet.
+    }
     return { files, taken };
+}
+
+/** Reads the markdown file a free-form procedure's config names, which sits next to the config. */
+async function readContentFile(
+    root: string,
+    config: string,
+    text: string,
+    files: Record<string, string>,
+): Promise<void> {
+    let name: unknown;
+    try {
+        name = (JSON.parse(text) as Record<string, unknown>)[CONTENT_FILE_KEY];
+    } catch {
+        return; // AgentProject reports it, with the parse error.
+    }
+    if (typeof name !== "string") {
+        return;
+    }
+    const path = normalizePath(`${normalizePath(config).split("/").slice(0, -1).join("/")}/${name}`);
+    const content = await readIfExists(await resolveInProject(root, path));
+    if (content !== undefined) {
+        files[path] = content;
+    }
 }
 
 /** Writes each file owner-only, creating directories as needed, never through a symlink or outside the project. */

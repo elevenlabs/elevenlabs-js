@@ -1,0 +1,28 @@
+{
+    "procedures": [
+        {
+            "agent": "agent_configs/support.json",
+            "type": "folder",
+            "config": "procedure_configs/support/Orders.json",
+            "id": "agtprc_orders"
+        },
+        {
+            "agent": "agent_configs/support.json",
+            "type": "deterministic",
+            "config": "procedure_configs/support/Cancel-order.json",
+            "id": "agtprc_cancel"
+        },
+        {
+            "agent": "agent_configs/support.json",
+            "type": "deterministic",
+            "config": "procedure_configs/support/Escalate.json",
+            "id": "agtprc_escalate"
+        },
+        {
+            "agent": "agent_configs/support.json",
+            "type": "free_form",
+            "config": "procedure_configs/support/Refund-policy.json",
+            "id": "agtprc_refund"
+        }
+    ]
+}

@@ -1,0 +1,115 @@
+{
+  "name": "Every step type",
+  "description": "One of each step, including the by-id verbs, with no trigger: a sub-procedure.",
+  "procedure": {
+    "structured": [
+      "All steps"
+    ]
+  },
+  "ops": [
+    {
+      "op": "ask",
+      "args": [
+        "Ask for the account number."
+      ]
+    },
+    {
+      "op": "tell",
+      "args": [
+        "Say you are checking."
+      ]
+    },
+    {
+      "op": "say",
+      "args": [
+        "One moment."
+      ]
+    },
+    {
+      "op": "toolById",
+      "args": [
+        "tool_existing",
+        "lookup_account",
+        {
+          "onFailure": {
+            "steps": [
+              {
+                "op": "tell",
+                "args": [
+                  "Apologize."
+                ]
+              },
+              {
+                "op": "subProcedureById",
+                "args": [
+                  "agtprc_existing"
+                ]
+              },
+              {
+                "op": "endCall"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "op": "subProcedureById",
+      "args": [
+        "agtprc_existing"
+      ]
+    },
+    {
+      "op": "endCall"
+    }
+  ],
+  "expected": {
+    "name": "All steps",
+    "steps": [
+      {
+        "instruction": "Ask for the account number.",
+        "type": "ask"
+      },
+      {
+        "instruction": "Say you are checking.",
+        "type": "tell"
+      },
+      {
+        "message": "One moment.",
+        "type": "say"
+      },
+      {
+        "on_failure": {
+          "branches": [],
+          "fallback": [
+            {
+              "instruction": "Apologize.",
+              "type": "tell"
+            },
+            {
+              "procedure_id": "agtprc_existing",
+              "type": "sub_procedure"
+            },
+            {
+              "system_tool_name": "end_call",
+              "type": "system_tool"
+            }
+          ]
+        },
+        "tool_id": "tool_existing",
+        "tool_name": "lookup_account",
+        "type": "tool_call"
+      },
+      {
+        "procedure_id": "agtprc_existing",
+        "type": "sub_procedure"
+      },
+      {
+        "system_tool_name": "end_call",
+        "type": "system_tool"
+      }
+    ],
+    "trigger": "",
+    "type": "deterministic"
+  }
+}

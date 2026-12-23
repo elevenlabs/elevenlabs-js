@@ -1,0 +1,63 @@
+{
+  "name": "Errors: missing ids",
+  "description": "References to objects with no id given.",
+  "procedure": {
+    "structured": [
+      "Bad"
+    ]
+  },
+  "ops": [
+    {
+      "op": "tool",
+      "args": [
+        {
+          "tool": "get_order"
+        },
+        {
+          "onFailure": {
+            "steps": [
+              {
+                "op": "tell",
+                "args": [
+                  "x"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "op": "tool",
+      "args": [
+        {
+          "tool": "get_order"
+        },
+        {
+          "onFailure": {
+            "steps": [
+              {
+                "op": "tell",
+                "args": [
+                  "x"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "op": "subProcedure",
+      "args": [
+        {
+          "procedure": "Escalate"
+        }
+      ]
+    }
+  ],
+  "errors": [
+    "unresolved_tool",
+    "unresolved_procedure"
+  ]
+}

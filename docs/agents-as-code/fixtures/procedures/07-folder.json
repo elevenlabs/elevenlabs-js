@@ -1,0 +1,54 @@
+{
+  "name": "Folder",
+  "description": "A folder with a visibility condition, nested in another folder.",
+  "procedure": {
+    "folder": [
+      "Refunds",
+      [
+        {
+          "procedure": "Refund request"
+        }
+      ],
+      {
+        "visibility": {
+          "type": "eq_operator",
+          "left": {
+            "type": "dynamic_variable",
+            "name": "has_open_order"
+          },
+          "right": {
+            "type": "boolean_literal",
+            "value": true
+          }
+        }
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "add",
+      "args": [
+        {
+          "procedure": "Cancel order"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "name": "Refunds",
+    "type": "folder",
+    "visibility": {
+      "expression": {
+        "left": {
+          "name": "has_open_order",
+          "type": "dynamic_variable"
+        },
+        "right": {
+          "type": "boolean_literal",
+          "value": true
+        },
+        "type": "eq_operator"
+      }
+    }
+  }
+}

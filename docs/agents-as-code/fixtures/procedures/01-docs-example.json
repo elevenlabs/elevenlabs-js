@@ -1,0 +1,237 @@
+{
+  "name": "Docs example",
+  "description": "The spec's example: ask, a tool with a retrying failure handler, an expression branch with a fallback, a sub-procedure, a translated message and end_call.",
+  "procedure": {
+    "structured": [
+      "Cancel order",
+      {
+        "trigger": "When the user asks to cancel an order"
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "ask",
+      "args": [
+        "Ask the user for their order ID."
+      ]
+    },
+    {
+      "op": "tool",
+      "args": [
+        {
+          "tool": "get_order"
+        },
+        {
+          "instruction": "Look up the order using the order ID the user gave.",
+          "onFailure": {
+            "steps": [
+              {
+                "op": "tell",
+                "args": [
+                  "Apologize and say you will try once more."
+                ]
+              },
+              {
+                "op": "retry",
+                "args": [
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "op": "when",
+      "args": [
+        {
+          "expr": {
+            "type": "eq_operator",
+            "left": {
+              "type": "dynamic_variable",
+              "name": "order_status"
+            },
+            "right": {
+              "type": "string_literal",
+              "value": "shipped"
+            }
+          }
+        },
+        {
+          "steps": [
+            {
+              "op": "tell",
+              "args": [
+                "Explain that shipped orders must be returned before they can be refunded."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "otherwise",
+      "args": [
+        {
+          "steps": [
+            {
+              "op": "tool",
+              "args": [
+                {
+                  "tool": "cancel_order"
+                },
+                {
+                  "schemaOverrides": {
+                    "request_body.notify_customer": {
+                      "constant": true
+                    }
+                  },
+                  "onFailure": {
+                    "steps": [
+                      {
+                        "op": "say",
+                        "args": [
+                          "I couldn't cancel the order."
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "subProcedure",
+      "args": [
+        {
+          "procedure": "Escalate to a human"
+        }
+      ]
+    },
+    {
+      "op": "say",
+      "args": [
+        "Thank you for contacting us. Goodbye.",
+        {
+          "translations": {
+            "es": "Gracias por contactarnos. Adiós."
+          }
+        }
+      ]
+    },
+    {
+      "op": "endCall"
+    }
+  ],
+  "ids": {
+    "tools": {
+      "get_order": "tool_1",
+      "cancel_order": "tool_2"
+    },
+    "procedures": {
+      "Escalate to a human": "agtprc_1"
+    }
+  },
+  "expected": {
+    "name": "Cancel order",
+    "steps": [
+      {
+        "instruction": "Ask the user for their order ID.",
+        "type": "ask"
+      },
+      {
+        "instruction": "Look up the order using the order ID the user gave.",
+        "on_failure": {
+          "branches": [],
+          "fallback": [
+            {
+              "instruction": "Apologize and say you will try once more.",
+              "type": "tell"
+            },
+            {
+              "max_retries": 1,
+              "type": "retry"
+            }
+          ]
+        },
+        "tool_id": "tool_1",
+        "tool_name": "get_order",
+        "type": "tool_call"
+      },
+      {
+        "branches": [
+          {
+            "condition": {
+              "expression": {
+                "left": {
+                  "name": "order_status",
+                  "type": "dynamic_variable"
+                },
+                "right": {
+                  "type": "string_literal",
+                  "value": "shipped"
+                },
+                "type": "eq_operator"
+              },
+              "type": "expression"
+            },
+            "steps": [
+              {
+                "instruction": "Explain that shipped orders must be returned before they can be refunded.",
+                "type": "tell"
+              }
+            ]
+          }
+        ],
+        "fallback": [
+          {
+            "on_failure": {
+              "branches": [],
+              "fallback": [
+                {
+                  "message": "I couldn't cancel the order.",
+                  "type": "say"
+                }
+              ]
+            },
+            "schema_overrides": {
+              "request_body.notify_customer": {
+                "constant_value": true,
+                "source": "constant"
+              }
+            },
+            "tool_id": "tool_2",
+            "tool_name": "cancel_order",
+            "type": "tool_call"
+          }
+        ],
+        "type": "branch"
+      },
+      {
+        "procedure_id": "agtprc_1",
+        "type": "sub_procedure"
+      },
+      {
+        "message": "Thank you for contacting us. Goodbye.",
+        "message_translations": {
+          "es": {
+            "value": "Gracias por contactarnos. Adiós."
+          }
+        },
+        "type": "say"
+      },
+      {
+        "system_tool_name": "end_call",
+        "type": "system_tool"
+      }
+    ],
+    "trigger": "When the user asks to cancel an order",
+    "type": "deterministic"
+  },
+  "expectedContent": "{\"steps\":[{\"instruction\":\"Ask the user for their order ID.\",\"type\":\"ask\"},{\"instruction\":\"Look up the order using the order ID the user gave.\",\"on_failure\":{\"branches\":[],\"fallback\":[{\"instruction\":\"Apologize and say you will try once more.\",\"type\":\"tell\"},{\"max_retries\":1,\"type\":\"retry\"}]},\"tool_id\":\"tool_1\",\"tool_name\":\"get_order\",\"type\":\"tool_call\"},{\"branches\":[{\"condition\":{\"expression\":{\"left\":{\"name\":\"order_status\",\"type\":\"dynamic_variable\"},\"right\":{\"type\":\"string_literal\",\"value\":\"shipped\"},\"type\":\"eq_operator\"},\"type\":\"expression\"},\"steps\":[{\"instruction\":\"Explain that shipped orders must be returned before they can be refunded.\",\"type\":\"tell\"}]}],\"fallback\":[{\"on_failure\":{\"branches\":[],\"fallback\":[{\"message\":\"I couldn't cancel the order.\",\"type\":\"say\"}]},\"schema_overrides\":{\"request_body.notify_customer\":{\"constant_value\":true,\"source\":\"constant\"}},\"tool_id\":\"tool_2\",\"tool_name\":\"cancel_order\",\"type\":\"tool_call\"}],\"type\":\"branch\"},{\"procedure_id\":\"agtprc_1\",\"type\":\"sub_procedure\"},{\"message\":\"Thank you for contacting us. Goodbye.\",\"message_translations\":{\"es\":{\"value\":\"Gracias por contactarnos. Adiós.\"}},\"type\":\"say\"},{\"system_tool_name\":\"end_call\",\"type\":\"system_tool\"}]}"
+}

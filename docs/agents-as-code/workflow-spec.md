@@ -185,7 +185,7 @@ Regenerate the expected output in the reference SDK with `UPDATE_FIXTURES=1 yarn
 
 - Verbs for `say` and `update_state` nodes, planned as `say()` and `setVariable()`. The generated JS types now include both, so loaded nodes of these types round-trip, but they can't be created or updated with the builder yet.
 - An end-node `outcome` option on `end()`. The generated JS types now include the field, and loaded values round-trip, but `end()` can't set it yet.
-- Structured procedures. This is phase 2 and will reuse `Condition`, `Expr` and these rules.
+- Structured procedures are specified in `procedure-spec.md`, which reuses `Condition`, `Expr` and these rules.
 
 ## Application tool boundaries
 

@@ -12,6 +12,8 @@ export {
     AgentPushError,
     type AgentPushResult,
     AgentValidationError,
+    type ProcedurePushAction,
+    type ProcedurePushIssue,
     type ToolPushAction,
 } from "./errors";
 export type { AgentPullOptions, AgentPushOptions } from "./push";

@@ -1,0 +1,45 @@
+{
+  "name": "Errors: folders",
+  "description": "A folder with a trigger that contains itself through a nested folder.",
+  "procedure": {
+    "folder": [
+      "Outer",
+      [
+        {
+          "folder": [
+            "Inner"
+          ]
+        }
+      ]
+    ]
+  },
+  "ops": [
+    {
+      "op": "update",
+      "args": [
+        {
+          "trigger": "When asked"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "args": [
+        {
+          "folder": [
+            "Mid",
+            [
+              {
+                "procedure": "Outer"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [
+    "folder_has_content",
+    "folder_cycle"
+  ]
+}

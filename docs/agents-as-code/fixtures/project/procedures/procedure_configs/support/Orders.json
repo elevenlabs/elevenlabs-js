@@ -1,0 +1,17 @@
+{
+    "name": "Orders",
+    "type": "folder",
+    "visibility": {
+        "expression": {
+            "left": {
+                "name": "has_open_order",
+                "type": "dynamic_variable"
+            },
+            "right": {
+                "type": "boolean_literal",
+                "value": true
+            },
+            "type": "eq_operator"
+        }
+    }
+}

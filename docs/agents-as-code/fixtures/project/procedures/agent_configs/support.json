@@ -1,0 +1,16 @@
+{
+    "conversation_config": {
+        "agent": {
+            "prompt": {
+                "prompt": "You help customers with their orders.",
+                "tool_ids": [
+                    "tool_lookup",
+                    "tool_external"
+                ]
+            }
+        }
+    },
+    "name": "Support",
+    "platform_settings": {},
+    "tags": []
+}

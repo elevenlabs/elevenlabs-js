@@ -1,0 +1,180 @@
+{
+  "name": "Conditions",
+  "description": "Consecutive when calls merge into one branch; a string and an explicit LLM condition are the same; a second branch after another step uses expressions.",
+  "procedure": {
+    "structured": [
+      "Route",
+      {
+        "trigger": "When the user needs routing"
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "ask",
+      "args": [
+        "Ask what the user needs."
+      ]
+    },
+    {
+      "op": "when",
+      "args": [
+        "The user wants billing",
+        {
+          "steps": [
+            {
+              "op": "tell",
+              "args": [
+                "Explain billing."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "when",
+      "args": [
+        {
+          "llm": "The user wants support"
+        },
+        {
+          "steps": [
+            {
+              "op": "tell",
+              "args": [
+                "Explain support."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "otherwise",
+      "args": [
+        {
+          "steps": [
+            {
+              "op": "tell",
+              "args": [
+                "Offer the main menu."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "tell",
+      "args": [
+        "Confirm."
+      ]
+    },
+    {
+      "op": "when",
+      "args": [
+        {
+          "expr": {
+            "type": "eq_operator",
+            "left": {
+              "type": "dynamic_variable",
+              "name": "order_status"
+            },
+            "right": {
+              "type": "string_literal",
+              "value": "shipped"
+            }
+          }
+        },
+        {
+          "steps": [
+            {
+              "op": "say",
+              "args": [
+                "It has shipped."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "name": "Route",
+    "steps": [
+      {
+        "instruction": "Ask what the user needs.",
+        "type": "ask"
+      },
+      {
+        "branches": [
+          {
+            "condition": {
+              "condition": "The user wants billing",
+              "type": "llm"
+            },
+            "steps": [
+              {
+                "instruction": "Explain billing.",
+                "type": "tell"
+              }
+            ]
+          },
+          {
+            "condition": {
+              "condition": "The user wants support",
+              "type": "llm"
+            },
+            "steps": [
+              {
+                "instruction": "Explain support.",
+                "type": "tell"
+              }
+            ]
+          }
+        ],
+        "fallback": [
+          {
+            "instruction": "Offer the main menu.",
+            "type": "tell"
+          }
+        ],
+        "type": "branch"
+      },
+      {
+        "instruction": "Confirm.",
+        "type": "tell"
+      },
+      {
+        "branches": [
+          {
+            "condition": {
+              "expression": {
+                "left": {
+                  "name": "order_status",
+                  "type": "dynamic_variable"
+                },
+                "right": {
+                  "type": "string_literal",
+                  "value": "shipped"
+                },
+                "type": "eq_operator"
+              },
+              "type": "expression"
+            },
+            "steps": [
+              {
+                "message": "It has shipped.",
+                "type": "say"
+              }
+            ]
+          }
+        ],
+        "type": "branch"
+      }
+    ],
+    "trigger": "When the user needs routing",
+    "type": "deterministic"
+  }
+}

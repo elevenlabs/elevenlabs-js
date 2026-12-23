@@ -1,5 +1,6 @@
 import { Agent } from "../agent/Agent";
 import type { WireObject } from "../agent/wire";
+import { Procedure } from "../procedures/Procedure";
 import { Tool } from "../tools/Tool";
 import { formatConfig, formatIndex, normalizePath, uniquePath } from "./format";
 
@@ -7,6 +8,10 @@ export const AGENTS_FILE = "agents.json";
 export const TOOLS_FILE = "tools.json";
 export const AGENT_CONFIGS_DIR = "agent_configs";
 export const TOOL_CONFIGS_DIR = "tool_configs";
+export const PROCEDURES_FILE = "procedures.json";
+export const PROCEDURE_CONFIGS_DIR = "procedure_configs";
+/** In a free-form procedure's config, the file that holds its content, next to the config. */
+export const CONTENT_FILE_KEY = "content_file";
 
 /** One entry in `agents.json`, as the CLI writes it. */
 export interface AgentEntry {
@@ -23,6 +28,17 @@ export interface ToolEntry {
     /** `"webhook"` or `"client"`. */
     type: string;
     /** Path to the tool's config file, relative to the project root. */
+    config: string;
+    id?: string;
+}
+
+/** One entry in `procedures.json`. */
+export interface ProcedureEntry {
+    /** The `config` path, in `agents.json`, of the agent or the branch the procedure belongs to. */
+    agent: string;
+    /** `"deterministic"`, `"free_form"` or `"folder"`. */
+    type: string;
+    /** Path to the procedure's config file, relative to the project root. */
     config: string;
     id?: string;
 }
@@ -49,9 +65,15 @@ interface ToolSlot {
     baseline?: string;
 }
 
+interface ProcedureSlot {
+    entry: ProcedureEntry;
+    procedure: Procedure;
+}
+
 /**
  * An agents-as-code project in the CLI's layout: `agents.json` and `tools.json` list the agents and tools with their
- * ids, and each one's config sits in `agent_configs/` or `tool_configs/` in API format. A project made by
+ * ids, and each one's config sits in `agent_configs/` or `tool_configs/` in API format. `procedures.json` lists each
+ * agent's procedures the same way, with their configs in `procedure_configs/`. A project made by
  * `elevenlabs agents init` / `pull` works here, and one written here works with the CLI.
  *
  * Pass it to `agents.push(agent, { project })` and `agents.pull(agentId, { project })`: the project records which
@@ -69,6 +91,7 @@ export class AgentProject {
     private readonly _files: Map<string, string>;
     private readonly _agents: AgentSlot[] = [];
     private readonly _tools: ToolSlot[] = [];
+    private _procedures: ProcedureSlot[] = [];
     /** Paths written since loading, with their new contents. */
     private readonly _changed = new Map<string, string>();
     /** Paths in use on disk, so new files don't overwrite one the project doesn't list. */
@@ -128,6 +151,27 @@ export class AgentProject {
         return this._tools.map((slot) => slot.tool);
     }
 
+    /**
+     * The procedures `procedures.json` lists for this agent, in order: its main branch's, or those of `branchId`.
+     * `agent(name)` already has its main branch's procedures attached.
+     */
+    procedures(agent: Agent, branchId?: string): Procedure[] {
+        return this._procedureSlots(agent, branchId).map((slot) => slot.procedure);
+    }
+
+    /** The id `procedures.json` records for this procedure of the agent, if it was pushed or pulled. */
+    procedureId(agent: Agent, procedure: Procedure, branchId?: string): string | undefined {
+        const slots = this._procedureSlots(agent, branchId);
+        return (
+            slots.find((slot) => slot.procedure === procedure) ??
+            single(
+                slots.filter((slot) => slot.procedure.name === procedure.name),
+                PROCEDURES_FILE,
+                procedure.name,
+            )
+        )?.entry.id;
+    }
+
     /** The id `agents.json` records for this agent, if it was pushed or pulled. */
     agentId(agent: Agent): string | undefined {
         return this._agentSlot(agent)?.entry.id;
@@ -146,10 +190,16 @@ export class AgentProject {
         const files: Record<string, string> = {};
         files[AGENTS_FILE] = this._changed.get(AGENTS_FILE) ?? this._files.get(AGENTS_FILE) ?? this._agentsIndex();
         files[TOOLS_FILE] = this._changed.get(TOOLS_FILE) ?? this._files.get(TOOLS_FILE) ?? this._toolsIndex();
+        // Written only once a project has procedures, so one without them stays as older versions wrote it.
+        const procedures = this._changed.get(PROCEDURES_FILE) ?? this._files.get(PROCEDURES_FILE);
+        if (procedures !== undefined) {
+            files[PROCEDURES_FILE] = procedures;
+        }
         for (const path of [
             ...this._agents.map((slot) => slot.entry.config),
             ...this._agents.flatMap((slot) => Object.values(slot.entry.branches ?? {}).map((b) => b.config)),
             ...this._tools.map((slot) => slot.entry.config),
+            ...this._procedures.flatMap((slot) => [slot.entry.config, contentPath(slot.entry.config)]),
         ]) {
             const text = this._changed.get(normalizePath(path)) ?? this._files.get(normalizePath(path));
             if (text !== undefined) {
@@ -290,6 +340,92 @@ export class AgentProject {
         this._write(AGENTS_FILE, this._agentsIndex());
     }
 
+    /** @internal The main branch's id, if `agents.json` records it. */
+    _mainBranchId(agent: Agent): string | undefined {
+        return this._agentSlot(agent)?.entry.branch_id;
+    }
+
+    /** @internal The config path, as `agents.json` spells it, of the agent or of one of its branches. */
+    private _agentConfigPath(agent: Agent, branchId: string | undefined): string | undefined {
+        const entry = this._agentSlot(agent)?.entry;
+        if (entry === undefined || branchId === undefined || entry.branch_id === branchId) {
+            return entry?.config;
+        }
+        return Object.values(entry.branches ?? {}).find((b) => b.branch_id === branchId)?.config;
+    }
+
+    private _procedureSlots(agent: Agent, branchId: string | undefined): ProcedureSlot[] {
+        const path = this._agentConfigPath(agent, branchId);
+        return path === undefined ? [] : this._procedures.filter((slot) => sameFile(slot.entry.agent, path));
+    }
+
+    /**
+     * @internal Makes `procedures.json` list exactly these procedures for the agent (or its branch), in this order,
+     * and writes their configs. A procedure keeps the file it already has: the one it was loaded from, else the one
+     * with its id, else the one with its name. The agent must be recorded first.
+     */
+    _recordProcedures(
+        agent: Agent,
+        branchId: string | undefined,
+        recorded: { procedure: Procedure; id: string; config: WireObject }[],
+    ): void {
+        const agentPath = this._agentConfigPath(agent, branchId);
+        if (agentPath === undefined) {
+            throw new AgentProjectError(`"${agent.name}" isn't in ${AGENTS_FILE} yet, so its procedures can't be`);
+        }
+        const before = this._procedures.filter((slot) => sameFile(slot.entry.agent, agentPath));
+        if (before.length === 0 && recorded.length === 0) {
+            return;
+        }
+        const free = [...before];
+        const take = (match: (slot: ProcedureSlot) => boolean): ProcedureSlot | undefined => {
+            const i = free.findIndex(match);
+            return i === -1 ? undefined : free.splice(i, 1)[0];
+        };
+        // Exact matches first, so a procedure never takes the file another one was loaded from.
+        const slots = recorded.map(({ procedure }) => take((slot) => slot.procedure === procedure));
+        recorded.forEach(({ id }, i) => {
+            slots[i] = slots[i] ?? take((slot) => slot.entry.id === id);
+        });
+        recorded.forEach(({ procedure }, i) => {
+            slots[i] = slots[i] ?? take((slot) => slot.procedure.name === procedure.name);
+        });
+        const dir = `${PROCEDURE_CONFIGS_DIR}/${normalizePath(agentPath)
+            .split("/")
+            .pop()
+            ?.replace(/\.json$/i, "")}`;
+        const after = recorded.map(({ procedure, id, config }, i) => {
+            let slot = slots[i];
+            if (slot === undefined) {
+                const path = uniquePath(dir, procedure.name, this._taken);
+                this._taken.add(path);
+                slot = { entry: { agent: agentPath, type: "", config: path }, procedure };
+            }
+            slot.procedure = procedure;
+            slot.entry.id = id;
+            slot.entry.type = String(config.type);
+            if (config.type === "free_form" && typeof config.content === "string") {
+                // The content gets its own file, where it reads and diffs as markdown.
+                const { content, ...rest } = config;
+                const markdown = contentPath(slot.entry.config);
+                this._taken.add(markdown);
+                this._write(markdown, content as string);
+                this._write(
+                    slot.entry.config,
+                    formatConfig({ ...rest, [CONTENT_FILE_KEY]: markdown.split("/").pop() }),
+                );
+            } else {
+                this._write(slot.entry.config, formatConfig(config));
+            }
+            return slot;
+        });
+        const at = before.length === 0 ? this._procedures.length : this._procedures.indexOf(before[0]);
+        const others = this._procedures.filter((slot) => !before.includes(slot));
+        const position = this._procedures.slice(0, at).filter((slot) => !before.includes(slot)).length;
+        this._procedures = [...others.slice(0, position), ...after, ...others.slice(position)];
+        this._write(PROCEDURES_FILE, this._proceduresIndex());
+    }
+
     /**
      * @internal Rejects a branch the project has no file for, before anything is written: its settings would otherwise
      * land in the main branch's file, and a later CLI push would send them to the main branch.
@@ -348,9 +484,52 @@ export class AgentProject {
                 byId.set(entry.id, tool);
             }
         }
+        // Procedures reference each other in any direction: load them all, then link each agent's by id.
+        const proceduresIndex = this._readIndex<{ procedures?: ProcedureEntry[] }>(PROCEDURES_FILE).procedures ?? [];
+        const toolsById = Object.fromEntries(byId);
+        for (const entry of proceduresIndex) {
+            const raw = this._readConfig(entry.config, PROCEDURES_FILE);
+            const { [CONTENT_FILE_KEY]: contentFile, ...config } = raw;
+            if (typeof contentFile === "string") {
+                const path = normalizePath(
+                    `${normalizePath(entry.config).split("/").slice(0, -1).join("/")}/${contentFile}`,
+                );
+                const content = this._files.get(path);
+                if (content === undefined) {
+                    throw new AgentProjectError(`${entry.config} points at ${path}, which doesn't exist`);
+                }
+                config.content = content;
+            }
+            let procedure: Procedure;
+            try {
+                procedure = Procedure.fromJSON(config, { toolsById });
+            } catch (err) {
+                throw new AgentProjectError(
+                    `${entry.config} isn't a valid procedure config: ${(err as Error).message}`,
+                );
+            }
+            this._procedures.push({ entry: { ...entry }, procedure });
+        }
+        const groups = new Map<string, ProcedureSlot[]>();
+        for (const slot of this._procedures) {
+            const key = normalizePath(String(slot.entry.agent));
+            groups.set(key, [...(groups.get(key) ?? []), slot]);
+        }
+        for (const slots of groups.values()) {
+            const proceduresById = Object.fromEntries(
+                slots.flatMap((slot) => (slot.entry.id === undefined ? [] : [[slot.entry.id, slot.procedure]])),
+            );
+            for (const slot of slots) {
+                slot.procedure._link(proceduresById);
+            }
+        }
         for (const entry of agentsIndex) {
             const raw = this._readConfig(entry.config, AGENTS_FILE);
-            this._agents.push({ entry: { ...entry }, agent: Agent.fromJSON(raw, { toolsById: byId }) });
+            const procedures = (groups.get(normalizePath(entry.config)) ?? []).map((slot) => slot.procedure);
+            this._agents.push({
+                entry: { ...entry },
+                agent: Agent.fromJSON(raw, { toolsById: byId, procedures }),
+            });
         }
     }
 
@@ -398,6 +577,14 @@ export class AgentProject {
         });
     }
 
+    private _proceduresIndex(): string {
+        return formatIndex({
+            procedures: this._procedures.map(({ entry }) =>
+                dropUndefined({ agent: entry.agent, type: entry.type, config: entry.config, id: entry.id }),
+            ),
+        });
+    }
+
     private _toolsIndex(): string {
         return formatIndex({
             tools: this._tools.map(({ entry }) =>
@@ -405,6 +592,15 @@ export class AgentProject {
             ),
         });
     }
+}
+
+/** Where a free-form procedure's content sits: next to its config, with the same name. */
+function contentPath(config: string): string {
+    return normalizePath(config).replace(/\.json$/i, "") + ".md";
+}
+
+function sameFile(a: string, b: string): boolean {
+    return normalizePath(a) === normalizePath(b);
 }
 
 function single<T>(matches: T[], index: string, name: string): T | undefined {

@@ -1,0 +1,71 @@
+{
+  "name": "Errors: procedure",
+  "description": "No name, visibility using an LLM value, and edits at indexes that don't exist.",
+  "procedure": {
+    "structured": [
+      "",
+      {
+        "visibility": {
+          "type": "llm",
+          "value_schema": {
+            "type": "boolean",
+            "description": "The caller is upset"
+          }
+        }
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "tell",
+      "args": [
+        "x"
+      ]
+    },
+    {
+      "op": "removeStep",
+      "args": [
+        4
+      ]
+    },
+    {
+      "op": "insertAt",
+      "args": [
+        3,
+        {
+          "steps": [
+            {
+              "op": "tell",
+              "args": [
+                "y"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "replaceStep",
+      "args": [
+        -1,
+        {
+          "steps": [
+            {
+              "op": "tell",
+              "args": [
+                "z"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [
+    "missing_name",
+    "invalid_visibility",
+    "unknown_step",
+    "unknown_step",
+    "unknown_step"
+  ]
+}

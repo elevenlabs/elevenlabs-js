@@ -95,14 +95,14 @@ While the workflow is being built, a `Tool` object stands under the placeholder 
 Steps:
 
 1. **Validate.** Call `agent.validate()`, which throws before any request.
-2. **Find the tools the agent already uses.** This needs the agent's id: `options.agentId`, or with a project, the id recorded for it. Call `GET /v1/convai/tools?used_by_agent_id=…&page_size=100` and follow the cursor. That filter covers the agent's main branch only, so with `branchId`, instead read the branch's config (`GET /v1/convai/agents/{id}?branch_id=…`) and get each tool id it uses (`prompt.tool_ids` and the workflow's nodes) with `GET /v1/convai/tools/{id}`.
+2. **Find the tools the agent already uses.** This needs the agent's id: `options.agentId`, or with a project, the id recorded for it. Call `GET /v1/convai/tools?used_by_agent_id=…&page_size=100` and follow the cursor. That filter covers the agent's main branch only, so with `branchId`, instead read the branch's config (`GET /v1/convai/agents/{id}?branch_id=…&include_procedure_generated_workflow_elements=false`) and get each tool id it uses (`prompt.tool_ids` and the workflow's nodes) with `GET /v1/convai/tools/{id}`.
 3. **Push each tool in `agent.tools()`, in order.**
    - **Its known id:**
      - With a project, the id recorded for the tool. A project entry matches a tool by object if the project loaded it, otherwise by name. More than one entry with the same name is an error.
      - Without a project, the id of the tool with the same name among the tools from step 2.
      - Tools no other route reaches are never matched. In particular, a tool with the same name that only another agent uses is never touched.
    - **Fetch it:** if there's a known id, `GET /v1/convai/tools/{id}`, unless step 2 already returned it.
-   - **Compare.** The tool is `"unchanged"` if `Tool.fromResponse(remote).toJSON()` equals `tool.toJSON()`, and then it makes no request.
+   - **Compare.** The tool is `"unchanged"` if `Tool.fromResponse(remote).toJSON()` equals `tool.toJSON()` once the API's defaults are taken out of both (`tool-spec.md`, "Comparing with the API"), and then it makes no request.
    - **Otherwise update or create:** `PATCH /v1/convai/tools/{id}` (`"updated"`), or `POST /v1/convai/tools` (`"created"`).
    - **Request body:** the tool's wire config. For a tool loaded from a project and not edited since, that's the loaded config exactly, so fields the SDK doesn't model survive.
 4. **Mark detached tools.** Tools from step 2 that the agent no longer references, by managed id or `toolIds`, are reported as `"detached"`. They are never deleted.
@@ -119,7 +119,7 @@ Steps:
 
 ## `agents.pull(agentId, options?)`
 
-1. **Fetch the agent.** `GET /v1/convai/agents/{id}` (with `branch_id`). Build the CLI's pulled-config shape: `name`, `conversation_config`, `platform_settings`, `tags`, and `workflow` only when present.
+1. **Fetch the agent.** `GET /v1/convai/agents/{id}` (with `branch_id`, and `include_procedure_generated_workflow_elements=false` so the nodes the API compiles from structured procedures stay out of the config; see `procedure-spec.md`). Build the CLI's pulled-config shape: `name`, `conversation_config`, `platform_settings`, `tags`, and `workflow` only when present.
 2. **Fetch its tools.** For each id in `tool_ids` and in the workflow's tool nodes and `additional_tool_ids`, call `GET /v1/convai/tools/{id}`. Webhook and client tools become `Tool` objects; other kinds stay attached by id.
 3. **Return the agent:** `Agent.fromJSON(config, { toolsById })`.
 4. **Write the project, if one was given.** Record each tool and the agent, matching entries **by id**: an entry with that id is updated, and anything else gets a new file. Then save if the project was opened from a directory.

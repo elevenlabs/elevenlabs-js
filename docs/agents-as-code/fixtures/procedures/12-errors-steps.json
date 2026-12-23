@@ -1,0 +1,56 @@
+{
+  "name": "Errors: steps",
+  "description": "Empty texts, an empty arm, end_call and retry in the wrong place.",
+  "procedure": {
+    "structured": [
+      "Bad"
+    ]
+  },
+  "ops": [
+    {
+      "op": "ask",
+      "args": [
+        ""
+      ]
+    },
+    {
+      "op": "tell",
+      "args": [
+        " "
+      ]
+    },
+    {
+      "op": "say",
+      "args": [
+        ""
+      ]
+    },
+    {
+      "op": "endCall"
+    },
+    {
+      "op": "retry",
+      "args": [
+        5
+      ]
+    },
+    {
+      "op": "when",
+      "args": [
+        "x",
+        {
+          "steps": []
+        }
+      ]
+    }
+  ],
+  "errors": [
+    "missing_instruction",
+    "missing_instruction",
+    "missing_message",
+    "end_call_not_last",
+    "retry_outside_failure_handler",
+    "invalid_max_retries",
+    "empty_steps"
+  ]
+}

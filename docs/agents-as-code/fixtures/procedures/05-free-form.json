@@ -1,0 +1,88 @@
+{
+  "name": "Free-form references",
+  "description": "A free-form body with every kind of reference, and a reference in the trigger.",
+  "procedure": {
+    "freeForm": [
+      "Refund request",
+      {
+        "trigger": "When the user asks to refund an order"
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "content",
+      "args": [
+        [
+          "1. Ask for the order ID ",
+          {
+            "variable": "order_id"
+          },
+          ".\n2. Look it up with "
+        ]
+      ]
+    },
+    {
+      "op": "tool",
+      "args": [
+        {
+          "tool": "get_order"
+        }
+      ]
+    },
+    {
+      "op": "write",
+      "args": [
+        [
+          " or ",
+          {
+            "toolId": "tool_legacy"
+          },
+          ".\n3. Check ",
+          {
+            "kb": "kb_refund_policy"
+          },
+          ".\n4. If the caller is upset, follow "
+        ]
+      ]
+    },
+    {
+      "op": "procedure",
+      "args": [
+        {
+          "procedure": "Escalate to a human"
+        }
+      ]
+    },
+    {
+      "op": "write",
+      "args": [
+        [
+          " or ",
+          {
+            "procedureId": "agtprc_old"
+          },
+          ".\n5. Then ",
+          {
+            "systemTool": "end_call"
+          },
+          ".\n"
+        ]
+      ]
+    }
+  ],
+  "ids": {
+    "tools": {
+      "get_order": "tool_1"
+    },
+    "procedures": {
+      "Escalate to a human": "agtprc_1"
+    }
+  },
+  "expected": {
+    "content": "1. Ask for the order ID {{order_id}}.\n2. Look it up with [tool id=\"tool_1\"] or [tool id=\"tool_legacy\"].\n3. Check [kb id=\"kb_refund_policy\"].\n4. If the caller is upset, follow [procedure id=\"agtprc_1\"] or [procedure id=\"agtprc_old\"].\n5. Then [system_tool id=\"end_call\"].\n",
+    "name": "Refund request",
+    "trigger": "When the user asks to refund an order",
+    "type": "free_form"
+  }
+}

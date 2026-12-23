@@ -1,1 +1,1 @@
-export { type AgentEntry, AgentProject, AgentProjectError, type ToolEntry } from "./AgentProject";
+export { type AgentEntry, AgentProject, AgentProjectError, type ProcedureEntry, type ToolEntry } from "./AgentProject";

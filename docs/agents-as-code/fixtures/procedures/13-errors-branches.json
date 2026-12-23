@@ -1,0 +1,159 @@
+{
+  "name": "Errors: branches",
+  "description": "An unconditional condition, mixed condition types, an expression after ask, a nested branch, otherwise misuse and back-to-back branches.",
+  "procedure": {
+    "structured": [
+      "Bad"
+    ]
+  },
+  "ops": [
+    {
+      "op": "otherwise",
+      "args": [
+        {
+          "steps": [
+            {
+              "op": "tell",
+              "args": [
+                "a"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "ask",
+      "args": [
+        "Ask."
+      ]
+    },
+    {
+      "op": "when",
+      "args": [
+        {
+          "expr": {
+            "type": "eq_operator",
+            "left": {
+              "type": "dynamic_variable",
+              "name": "order_status"
+            },
+            "right": {
+              "type": "string_literal",
+              "value": "shipped"
+            }
+          }
+        },
+        {
+          "steps": [
+            {
+              "op": "tell",
+              "args": [
+                "a"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "when",
+      "args": [
+        "llm",
+        {
+          "steps": [
+            {
+              "op": "when",
+              "args": [
+                "inner",
+                {
+                  "steps": [
+                    {
+                      "op": "tell",
+                      "args": [
+                        "b"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "when",
+      "args": [
+        {
+          "always": true
+        },
+        {
+          "steps": [
+            {
+              "op": "tell",
+              "args": [
+                "c"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "otherwise",
+      "args": [
+        {
+          "steps": [
+            {
+              "op": "tell",
+              "args": [
+                "d"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "otherwise",
+      "args": [
+        {
+          "steps": [
+            {
+              "op": "tell",
+              "args": [
+                "e"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "when",
+      "args": [
+        "again",
+        {
+          "steps": [
+            {
+              "op": "tell",
+              "args": [
+                "f"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [
+    "otherwise_without_when",
+    "otherwise_without_when",
+    "mixed_condition_types",
+    "expression_after_ask",
+    "nested_branch",
+    "invalid_condition",
+    "consecutive_branches"
+  ]
+}

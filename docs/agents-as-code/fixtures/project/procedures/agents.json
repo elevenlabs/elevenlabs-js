@@ -1,0 +1,9 @@
+{
+    "agents": [
+        {
+            "config": "agent_configs/support.json",
+            "id": "agent_support",
+            "branch_id": "agtbrch_main"
+        }
+    ]
+}

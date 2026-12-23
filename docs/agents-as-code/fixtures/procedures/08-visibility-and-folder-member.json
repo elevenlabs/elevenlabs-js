@@ -1,0 +1,54 @@
+{
+  "name": "Visibility and folder membership",
+  "description": "A procedure with a visibility condition, loaded as a member of a known folder; its folder id comes from the id map.",
+  "from": {
+    "name": "Refund request",
+    "type": "free_form",
+    "trigger": "When the user asks for a refund",
+    "content": "Help with the refund.",
+    "folder_parent_id": "agtprc_folder",
+    "visibility": {
+      "expression": {
+        "type": "eq_operator",
+        "left": {
+          "type": "dynamic_variable",
+          "name": "has_open_order"
+        },
+        "right": {
+          "type": "boolean_literal",
+          "value": true
+        }
+      }
+    }
+  },
+  "load": {
+    "procedures": {
+      "agtprc_folder": "folder:Billing"
+    }
+  },
+  "ids": {
+    "procedures": {
+      "Billing": "agtprc_new_folder"
+    }
+  },
+  "expected": {
+    "content": "Help with the refund.",
+    "folder_parent_id": "agtprc_new_folder",
+    "name": "Refund request",
+    "trigger": "When the user asks for a refund",
+    "type": "free_form",
+    "visibility": {
+      "expression": {
+        "left": {
+          "name": "has_open_order",
+          "type": "dynamic_variable"
+        },
+        "right": {
+          "type": "boolean_literal",
+          "value": true
+        },
+        "type": "eq_operator"
+      }
+    }
+  }
+}

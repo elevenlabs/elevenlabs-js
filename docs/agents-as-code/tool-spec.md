@@ -198,6 +198,30 @@ The workflow spec's rules apply. Tool-specific notes:
 - **`required`.** Emitted in property insertion order, and left out when empty. A loaded schema keeps its `required` order for the properties it still has; new required properties follow in insertion order.
 - **Arrays the program builds** (`assignments`, `transfers`, `required_constraints`) keep call order.
 - **API defaults.** A config pulled from the API fills unset fields with defaults: `""` for `description` and `dynamic_variable`, `""` for a literal's `constant_value`, `false` for `is_system_provided` and `is_omitted`, and empty `required` and `properties`. A loaded default is not a value source. It is written back as loaded, and setting that field replaces it. `null` values are read as absent and are not written back.
+
+### Comparing with the API
+
+The API fills a stored tool with defaults for every field nobody set, so a tool read back never has the same JSON as the one that was sent. `push` therefore compares two configs only after taking these out of both:
+
+1. **Empty values, at every level, innermost first:** `null`, `false`, `""`, `[]` and `{}`. An object left with no keys is empty too.
+2. **Named defaults**, when the field has exactly this value:
+
+| Where | Field | Default |
+|---|---|---|
+| top level | `response_timeout_secs` | `20` |
+| top level | `execution_mode` | `"immediate"` |
+| top level | `interruption_mode` | `"allow"` |
+| top level | `pre_tool_speech` | `"auto"` |
+| top level | `tool_call_sound_behavior` | `"auto"` |
+| top level | `tool_error_handling_mode` | `"auto"` |
+| top level | `large_result_handling` | `{ "enabled": true }` (what is left of it after step 1) |
+| `api_schema` | `content_type` | `"application/json"` |
+
+The named defaults apply only at those two levels, so a header or a parameter that happens to have one of these names is never touched. The result is used for the comparison and nothing else: it is not sent and not written to a file.
+
+- A field set in code to its default equals an unset one, which is what the API stores either way.
+- The table was read from a webhook tool on 2026-12-23. A default the API adds later, or one for another tool type, shows as a tool that is `"updated"` on every push; add it here and in every implementation.
+- Known gap: a header whose value is the empty string compares equal to no header.
 - **Loaded fields the builder doesn't model** (such as a loaded `request_headers` value of a kind `Header` doesn't cover) are kept exactly as loaded.
 
 ## Validation

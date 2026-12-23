@@ -15,6 +15,13 @@ export class FakeServer {
     readonly agents = new Map<string, Json>();
     /** Branch configs by `agentId/branchId`. Only the main branch counts for `used_by_agent_id`, as in the API. */
     readonly branches = new Map<string, Json>();
+    /**
+     * Procedures by `agentId/branchId`, then by id. `published` is what the last agent update published; `draft`
+     * holds unpublished changes; `removed` is a staged removal.
+     */
+    readonly procedures = new Map<string, Map<string, Json>>();
+    /** Makes the next agent update fail procedure validation with these errors, by procedure id. */
+    procedureErrors: Json | undefined;
     readonly calls: Call[] = [];
     /** Fails every request whose `METHOD path` matches. */
     failOn: RegExp | undefined;
@@ -26,6 +33,127 @@ export class FakeServer {
 
     addAgent(id: string, config: Json): void {
         this.agents.set(id, config);
+    }
+
+    /** A published procedure on a branch (the main one by default). `draft` adds unpublished changes on top. */
+    addProcedure(
+        agentId: string,
+        id: string,
+        published: Json,
+        options: { branchId?: string; draft?: Json } = {},
+    ): void {
+        const { folder_parent_id, ...fields } = published;
+        this._procedures(agentId, options.branchId ?? MAIN_BRANCH).set(id, {
+            published: { trigger: "", content: "", visibility: null, ...fields },
+            draft: options.draft === undefined ? undefined : { ...fields, ...options.draft },
+            folder_parent_id: folder_parent_id ?? null,
+        });
+    }
+
+    /** What a branch's procedures look like to a conversation: the published ones, by name. */
+    published(agentId: string, branchId: string = MAIN_BRANCH): Record<string, Json> {
+        return Object.fromEntries(
+            [...this._procedures(agentId, branchId).values()]
+                .filter((p) => p.published !== undefined)
+                .map((p) => [p.published.name, p.published]),
+        );
+    }
+
+    private _procedures(agentId: string, branchId: string): Map<string, Json> {
+        const key = `${agentId}/${branchId}`;
+        if (!this.procedures.has(key)) {
+            this.procedures.set(key, new Map());
+        }
+        return this.procedures.get(key) as Map<string, Json>;
+    }
+
+    /** An agent update publishes every draft on the branch and applies staged removals. */
+    private _publish(agentId: string, branchId: string): void {
+        const procedures = this._procedures(agentId, branchId);
+        for (const [id, p] of procedures) {
+            if (p.removed) {
+                procedures.delete(id);
+            } else if (p.draft !== undefined) {
+                p.published = p.draft;
+                p.draft = undefined;
+                p.version = `prcver_${this._next++}`;
+            }
+        }
+    }
+
+    private _procedureRequest(method: string, parts: string[], body: Json | undefined): Response {
+        const [agentId, , branchId, , procedureId, sub] = parts; // <agent>/branches/<branch>/procedures/<id>/<sub>
+        const procedures = this._procedures(agentId, branchId);
+        const current = (p: Json): Json => p.draft ?? p.published;
+        if (procedureId === undefined) {
+            if (method === "POST") {
+                const id = `agtprc_new_${this._next++}`;
+                procedures.set(id, {
+                    draft: {
+                        name: body?.name ?? "",
+                        type: body?.type ?? "free_form",
+                        trigger: "",
+                        content: "",
+                        visibility: null,
+                    },
+                    folder_parent_id: body?.folder_parent_id ?? null,
+                });
+                return json({ procedure_id: id });
+            }
+            return json({
+                procedures: [...procedures]
+                    .filter(([, p]) => !p.removed)
+                    .map(([id, p]) => ({
+                        procedure_id: id,
+                        // As in the API: null while there is a draft, published or not.
+                        version_id: p.draft !== undefined ? null : (p.version ?? "prcver_0"),
+                        name: current(p).name,
+                        type: current(p).type,
+                        trigger: current(p).trigger,
+                        visibility: current(p).visibility ?? null,
+                        has_draft: p.draft !== undefined,
+                        referenced_tool_ids: referenced(current(p).content, "tool"),
+                        referenced_procedure_ids: referenced(current(p).content, "procedure"),
+                        folder_parent_id: p.folder_parent_id,
+                    })),
+            });
+        }
+        const p = procedures.get(procedureId);
+        if (p === undefined || p.removed) {
+            return json({ detail: "not found" }, 404);
+        }
+        const response = (fields: Json): Json => ({
+            procedure_id: procedureId,
+            guardrails: [],
+            folder_parent_id: p.folder_parent_id,
+            ...fields,
+        });
+        if (sub === "draft") {
+            if (method === "PATCH") {
+                p.draft = { ...current(p), ...body };
+            }
+            return json(response(current(p)));
+        }
+        if (sub === "visibility") {
+            p.draft = { ...current(p), visibility: body?.visibility ?? null };
+            return json(response(p.draft));
+        }
+        if (method === "DELETE") {
+            const referrer = [...procedures].find(
+                ([id, other]) =>
+                    id !== procedureId &&
+                    !other.removed &&
+                    (other.folder_parent_id === procedureId || String(current(other).content).includes(procedureId)),
+            );
+            if (referrer !== undefined) {
+                return json({ detail: { status: "procedure_referenced", message: `used by ${referrer[0]}` } }, 400);
+            }
+            p.removed = true;
+            return json({});
+        }
+        return p.published === undefined
+            ? json({ detail: "not found" }, 404)
+            : json(response({ ...p.published, version_id: p.version ?? "prcver_0" }));
     }
 
     client(): ElevenLabsClient {
@@ -66,7 +194,27 @@ export class FakeServer {
             }
             return json(toolResponse(id, tool.config));
         }
+        if (kind === "agents" && url.pathname.split("/")[5] === "branches") {
+            return this._procedureRequest(method, url.pathname.split("/").slice(4), body);
+        }
         if (kind === "agents") {
+            if (method === "PATCH" && this.procedureErrors !== undefined) {
+                const errors = this.procedureErrors;
+                this.procedureErrors = undefined;
+                return json(
+                    {
+                        detail: {
+                            status: "procedure_validation_failed",
+                            message: "Structured procedures failed validation.",
+                            data: { errors },
+                        },
+                    },
+                    400,
+                );
+            }
+            if (method === "PATCH") {
+                this._publish(id, url.searchParams.get("branch_id") ?? MAIN_BRANCH);
+            }
             if (method === "POST" && id === "create") {
                 const agentId = `agent_new_${this._next++}`;
                 this._storeAgent(agentId, body);
@@ -107,6 +255,14 @@ export class FakeServer {
             }
         }
     }
+}
+
+export const MAIN_BRANCH = "agtbrch_main";
+
+/** The tool or procedure ids a procedure's content uses, in steps or inline. */
+function referenced(content: unknown, kind: "tool" | "procedure"): string[] {
+    const pattern = new RegExp(`(?:"${kind}_id":\\s*"|\\[${kind} id=")([^"]+)"`, "g");
+    return [...new Set([...String(content).matchAll(pattern)].map((m) => m[1]))];
 }
 
 function toolResponse(id: string, config: Json): Json {
@@ -151,6 +307,7 @@ function agentResponse(id: string, config: Json): Json {
         created_at_unix_secs: 1,
         updated_at_unix_secs: 1,
         version_id: "ver_1",
+        main_branch_id: MAIN_BRANCH,
         ...config,
         ...(config.workflow !== undefined && { workflow: withServerDefaults(config.workflow) }),
     };
