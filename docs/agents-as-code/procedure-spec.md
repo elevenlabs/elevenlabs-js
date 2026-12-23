@@ -134,7 +134,7 @@ A reference to an object is a verb, not a string, because the procedure has to h
 | `Ref.systemTool(name)` | `[system_tool id="<name>"]` |
 | `Ref.variable(name)` | `{{name}}` |
 
-A reference to an object carries a placeholder until ids are known: `[tool id="<tool:NAME>"]` (the workflow spec's placeholder) and `[procedure id="<procedure:#N>"]`, where `#N` is a key the referencing procedure gives each procedure object it references (`#1`, `#2`, … in first-use order). A procedure's name can hold any character and can change, so it is never part of the placeholder. `toJSON` / `build` swap in the ids. On load, an id found in `toolsById` / `proceduresById` becomes the placeholder for that object, so `tools()` and `procedures()` work for loaded procedures.
+A reference to an object carries a placeholder until ids are known: `[tool id="<tool:NAME>"]` (the workflow spec's placeholder; a second tool object with a name already referenced gets `<tool:NAME#2>`, so `tools()` lists both and the agent reports `duplicate_tool_name`) and `[procedure id="<procedure:#N>"]`, where `#N` is a key the referencing procedure gives each procedure object it references (`#1`, `#2`, … in first-use order). A procedure's name can hold any character and can change, so it is never part of the placeholder. `toJSON` / `build` swap in the ids. On load, an id found in `toolsById` / `proceduresById` becomes the placeholder for that object, so `tools()` and `procedures()` work for loaded procedures.
 
 ### Folders and visibility
 
@@ -195,7 +195,7 @@ Steps 1 to 4 are unchanged, except that for an existing agent the remote procedu
    - If `name`, `trigger` or `content` differ, `PATCH …/procedures/{id}/draft` with `build()`'s output. A folder sends an empty `content`.
    - If `visibility` differs, `PATCH …/procedures/{id}/visibility` with `{ visibility: { expression } }`, or `{ visibility: null }` to clear it.
    - The action is `"created"` or `"updated"`.
-9. **Handle procedures that aren't in code.** They are reported as `"unmanaged"` and left alone. With `pruneProcedures`, `DELETE …/procedures/{id}` stages their removal and they are reported as `"removed"`. The API refuses to remove a procedure that another one references, so removals run after step 8 has rewritten the managed procedures, and referrers are removed before what they reference. Procedures to remove that reference each other in a cycle have no such order: the push fails in step 6, before any write, and names them. An unmanaged procedure that a managed one still references by id is kept and reported as `"unmanaged"`.
+9. **Handle procedures that aren't in code.** They are reported as `"unmanaged"` and left alone. With `pruneProcedures`, `DELETE …/procedures/{id}` stages their removal and they are reported as `"removed"`. The API refuses to remove a procedure that another one references, so removals run after step 8 has rewritten the managed procedures, and referrers are removed before what they reference. Procedures to remove that reference each other in a cycle have no such order: the push fails in step 6, before any write, and names them. An unmanaged procedure that a managed one still references by id is kept and reported as `"unmanaged"`, and so is the folder named by any local procedure's `folder_parent_id`, whether that procedure is matched or about to be created.
 10. **Publish.** `PATCH /v1/convai/agents/{id}` with `branch_id` and the agent config, as before, without a `procedures` field, so the API publishes the drafts. A new agent gets this request too, after its create, when it has procedures.
     - Not yet implemented: skipping the request when neither the agent config nor a procedure changed. `push` has no agent-config comparison, so an existing agent is always updated, as before procedures. Every agent update creates a new agent version, so contract rule 6 below holds for procedures and tools but not yet for the agent itself.
     - The `procedures` map on that request can't be used to publish only the procedures `push` wrote: each entry needs a `version_id`, and a draft has none. That is why step 6 exists.
@@ -325,7 +325,9 @@ The CLI validates procedure configs with the same rules and codes as `validate()
 
 ## Portability
 
-- **The visibility call may not be in a generated client.** The JS SDK's generated client has no `PATCH …/procedures/{id}/visibility`, and its response types don't list `visibility`. The reference implementation sends that request through the client's own transport and reads `visibility` from the parsed responses, which keep unknown keys. Other SDKs need the same until the endpoint is generated.
+- **The visibility call may not be in a generated client.** When the reference implementation was written, the JS SDK's generated client had no `PATCH …/procedures/{id}/visibility`, so it sends that request through the client's own transport. An SDK whose generated client has the endpoint should call it instead.
+- **A step's `constant_value` is opaque.** Everything that walks steps for `tool_id` and `procedure_id` (loading, resolving ids, collecting the tools to attach or fetch) skips the inside of a schema override's `constant_value`: it is the user's data, even when it looks like a step.
+- **`fromJSON` takes the client's response objects too.** An SDK whose client returns models with other key names than the API's (camelCase `procedureId`, `folderParentId`) converts them to API JSON first, so the folder isn't lost and response metadata stays out of the config.
 
 The workflow spec's rules apply. Procedure-specific notes:
 

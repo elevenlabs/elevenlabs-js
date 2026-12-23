@@ -5,7 +5,6 @@ import { ToolValidationError } from "../tools/errors";
 import type { ConditionInput } from "../workflow/Condition";
 import { Expr } from "../workflow/Expr";
 import { sortKeys } from "../workflow/util";
-import { toolPlaceholder } from "../workflow/WorkflowGraph";
 import { error, type ProcedureIssue, ProcedureValidationError } from "./errors";
 import {
     ProcedureContext,
@@ -86,6 +85,9 @@ function usesLlm(node: unknown): boolean {
     return false;
 }
 
+/** An override's constant is the user's data, whatever it looks like: nothing inside it is a step. */
+const OPAQUE_KEY = "constant_value";
+
 /** Rewrites every `tool_id` and `procedure_id` in a tree of steps. */
 function mapIds(value: unknown, tool: (id: string) => string, procedure: (id: string) => string): unknown {
     if (Array.isArray(value)) {
@@ -102,7 +104,7 @@ function mapIds(value: unknown, tool: (id: string) => string, procedure: (id: st
             if (key === "procedure_id" && typeof item === "string" && value.type === "sub_procedure") {
                 return [key, procedure(item)];
             }
-            return [key, mapIds(item, tool, procedure)];
+            return [key, key === OPAQUE_KEY ? item : mapIds(item, tool, procedure)];
         }),
     );
 }
@@ -166,10 +168,18 @@ export abstract class Procedure {
      * `toolsById` and `proceduresById` become references to those objects; other ids stay as they are.
      */
     static fromJSON(json: string | object, options: ProcedureLoadOptions = {}): Procedure {
-        const raw: unknown = typeof json === "string" ? JSON.parse(json) : json;
-        if (!isRecord(raw)) {
+        const parsed: unknown = typeof json === "string" ? JSON.parse(json) : json;
+        if (!isRecord(parsed)) {
             throw new Error("A procedure config must be a JSON object.");
         }
+        // What the client's get() and drafts.get() return is an SDK model, with camelCase keys: bring it to API JSON.
+        const raw: Record<string, unknown> =
+            typeof parsed.procedureId === "string" && !("procedure_id" in parsed)
+                ? (serializers.ProcedureAtVersionResponseModel.jsonOrThrow(
+                      parsed as never,
+                      SERIALIZER_OPTIONS,
+                  ) as unknown as Record<string, unknown>)
+                : parsed;
         const name = typeof raw.name === "string" ? raw.name : "";
         const base: ProcedureOptions = { trigger: typeof raw.trigger === "string" ? raw.trigger : undefined };
         const type = raw.type ?? ("steps" in raw ? "deterministic" : "free_form");
@@ -258,8 +268,8 @@ export abstract class Procedure {
 
     /** The `Tool` objects the procedure references, each once, in first-use order. */
     tools(): Tool[] {
-        const names = [...new Set(this._references().tools)];
-        return names.map((name) => this._context.tools.get(name)).filter((tool): tool is Tool => tool !== undefined);
+        const keys = [...new Set(this._references().tools)];
+        return keys.map((key) => this._context.tools.get(key)).filter((tool): tool is Tool => tool !== undefined);
     }
 
     /** The `Procedure` objects the procedure references, each once, in first-use order. */
@@ -444,8 +454,7 @@ export abstract class Procedure {
                 if (tool === undefined) {
                     return match;
                 }
-                this._context.tools.set(tool.name, tool);
-                return `[tool id="${toolPlaceholder(tool.name)}"]`;
+                return `[tool id="${this._context.toolToken(tool)}"]`;
             }
             const procedure = options.proceduresById?.[id];
             if (procedure === undefined) {
@@ -610,8 +619,7 @@ export class StructuredProcedure extends Procedure {
                 if (tool === undefined) {
                     return id;
                 }
-                this._context.tools.set(tool.name, tool);
-                return toolPlaceholder(tool.name);
+                return this._context.toolToken(tool);
             },
             (id) => {
                 const procedure = options.proceduresById?.[id];
@@ -782,8 +790,7 @@ export class FreeFormProcedure extends Procedure {
 
     /** Appends a reference to a tool defined in code. */
     tool(tool: Tool): this {
-        this._context.tools.set(tool.name, tool);
-        this._text += `[tool id="${toolPlaceholder(tool.name)}"]`;
+        this._text += `[tool id="${this._context.toolToken(tool)}"]`;
         return this;
     }
 

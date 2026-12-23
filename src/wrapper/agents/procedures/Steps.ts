@@ -31,7 +31,7 @@ export function procedurePlaceholder(key: string): string {
 const TOOL_PLACEHOLDER = /^<tool:([\s\S]*)>$/;
 const PROCEDURE_PLACEHOLDER = /^<procedure:(#\d+)>$/;
 
-/** The name inside a `<tool:NAME>` placeholder, if `value` is one. */
+/** The context key inside a `<tool:KEY>` placeholder, if `value` is one. */
 export function toolPlaceholderName(value: unknown): string | undefined {
     return typeof value === "string" ? TOOL_PLACEHOLDER.exec(value)?.[1] : undefined;
 }
@@ -43,12 +43,31 @@ export function procedurePlaceholderName(value: unknown): string | undefined {
 
 /** State shared by a procedure and every step list created for it. @internal */
 export class ProcedureContext {
+    /**
+     * The tools referenced, by context key. One key per object: the tool's name, or `NAME#2`, `NAME#3`... for another
+     * object with a name already in use, so two tools that share a name stay two references.
+     */
     readonly tools: Map<string, Tool> = new Map();
     /** The procedures referenced, by context key. One key per object, for as long as the context lives. */
     readonly procedures: Map<string, ProcedureRef> = new Map();
     /** Problems found while chaining that the steps themselves can't show. */
     readonly issues: ProcedureIssue[] = [];
     owner?: ProcedureRef;
+
+    /** The placeholder for `tool` in this context, registering it on first use. */
+    toolToken(tool: Tool): string {
+        for (const [key, known] of this.tools) {
+            if (known === tool) {
+                return toolPlaceholder(key);
+            }
+        }
+        let key = tool.name;
+        for (let n = 2; this.tools.has(key); n++) {
+            key = `${tool.name}#${n}`;
+        }
+        this.tools.set(key, tool);
+        return toolPlaceholder(key);
+    }
 
     /** The placeholder for `procedure` in this context, registering it on first use. */
     procedureToken(procedure: ProcedureRef): string {
@@ -132,8 +151,7 @@ export class StepList {
 
     /** Calls a tool defined in code. */
     tool(tool: Tool, options: ToolStepOptions = {}): this {
-        this._context.tools.set(tool.name, tool);
-        return this._toolStep(toolPlaceholder(tool.name), tool.name, options);
+        return this._toolStep(this._context.toolToken(tool), tool.name, options);
     }
 
     /** Calls an existing tool that isn't defined in code. */

@@ -5,6 +5,7 @@ import * as core from "../../../core";
 import { mergeHeaders, mergeOnlyDefinedHeaders } from "../../../core/headers";
 import * as environments from "../../../environments";
 import * as errors from "../../../errors/index";
+import * as serializers from "../../../serialization/index";
 import { Procedure } from "../procedures/Procedure";
 import type { Tool } from "../tools/Tool";
 import { sortKeys } from "../workflow/util";
@@ -105,6 +106,12 @@ export function planProcedures(
         for (const r of taken) {
             if (r.folderParentId != null) {
                 keep.add(r.folderParentId);
+            }
+        }
+        // A procedure loaded with a folder id that isn't a folder in code still lives in that folder, new or not.
+        for (const procedure of procedures) {
+            if (procedure._folderId !== undefined) {
+                keep.add(procedure._folderId);
             }
         }
         for (let grew = true; grew; ) {
@@ -352,7 +359,9 @@ function stepToolIds(value: unknown): string[] {
         return [];
     }
     const own = value.type === "tool_call" && typeof value.tool_id === "string" ? [value.tool_id] : [];
-    return [...own, ...Object.values(value).flatMap(stepToolIds)];
+    // An override's constant is the user's data: a tool_call-shaped value in it isn't a step.
+    const nested = Object.entries(value).flatMap(([key, item]) => (key === "constant_value" ? [] : stepToolIds(item)));
+    return [...own, ...nested];
 }
 
 /** Turns fetched procedures into `Procedure` objects, linked to each other and to `toolsById`, with each one's id. */
@@ -372,15 +381,14 @@ export function loadProcedures(
         }
         // The generated types don't list visibility; the parsed responses keep it under its API name.
         // The list shows a draft's visibility when there is one, so it only stands in for a procedure without a draft.
-        const fullWire = full as unknown as WireObject | undefined;
-        const visibility =
-            fullWire !== undefined && "visibility" in fullWire
-                ? fullWire.visibility
-                : item.hasDraft
-                  ? undefined
-                  : (item as unknown as WireObject).visibility;
+        const visibility = full !== undefined ? full.visibility : item.hasDraft ? undefined : item.visibility;
         if (visibility != null) {
-            config.visibility = visibility;
+            // The responses are SDK models; a config holds API JSON.
+            config.visibility = serializers.ProcedureVisibilityOutput.jsonOrThrow(visibility, {
+                unrecognizedObjectKeys: "passthrough",
+                allowUnrecognizedUnionMembers: true,
+                allowUnrecognizedEnumValues: true,
+            });
         }
         if (item.folderParentId != null) {
             config.folder_parent_id = item.folderParentId;

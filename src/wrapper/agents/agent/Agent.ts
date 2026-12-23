@@ -641,7 +641,9 @@ function stepToolIds(value: unknown): string[] {
         toolPlaceholderName(value.tool_id) === undefined
             ? [value.tool_id]
             : [];
-    return [...own, ...Object.values(value).flatMap(stepToolIds)];
+    // An override's constant is the user's data: a tool_call-shaped value in it isn't a step.
+    const nested = Object.entries(value).flatMap(([key, item]) => (key === "constant_value" ? [] : stepToolIds(item)));
+    return [...own, ...nested];
 }
 
 /** The agent-level procedure checks: each one's own, names, folders, and sub-procedures nothing calls. */

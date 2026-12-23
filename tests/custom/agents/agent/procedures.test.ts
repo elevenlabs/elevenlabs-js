@@ -606,6 +606,40 @@ describe("review fixes", () => {
         ]);
     });
 
+    it("keeps the folder a new procedure was loaded into when pruning", async () => {
+        const server = new FakeServer();
+        server.addAgent("agent_1", { name: "A", conversation_config: {} });
+        server.addProcedure("agent_1", "agtprc_folder", { name: "Billing", type: "folder" });
+        const member = Procedure.fromJSON({
+            name: "Member",
+            type: "deterministic",
+            trigger: "Always",
+            steps: [{ type: "tell", instruction: "Hi" }],
+            folder_parent_id: "agtprc_folder",
+        });
+        const result = await server
+            .client()
+            .conversationalAi.agents.push(new Agent("A", { prompt: "p", procedures: [member] }), {
+                agentId: "agent_1",
+                pruneProcedures: true,
+            });
+        expect(result.procedures.Billing).toEqual({ id: "agtprc_folder", action: "unmanaged" });
+        expect(result.procedures.Member.action).toBe("created");
+        expect(server.writes().filter((w) => w.startsWith("DELETE"))).toEqual([]);
+    });
+
+    it("reports two different tools with one name, wherever procedures use them", () => {
+        const agent = new Agent("A", {
+            prompt: "p",
+            procedures: [
+                Procedure.structured("Main", { trigger: "Always" })
+                    .tool(getOrder(), { onFailure: (h) => h.tell("Sorry.") })
+                    .tool(getOrder(), { onFailure: (h) => h.tell("Sorry.") }),
+            ],
+        });
+        expect(() => agent.validate()).toThrow(/Two different tools are named "get_order"/);
+    });
+
     it("never gives a new procedure the file name of another one's markdown", () => {
         const tree = readTree(PROJECT);
         const config = "procedure_configs/support/Refund-policy.json";

@@ -219,3 +219,58 @@ describe("references to other procedures", () => {
         expect(() => notes.validate()).not.toThrow();
     });
 });
+
+describe("references to tools", () => {
+    it("keeps two tools with the same name as two references", () => {
+        const twin = Tool.client("get_order", "Another tool with the same name");
+        const procedure = Procedure.structured("Main")
+            .tool(getOrder, { onFailure: (h) => h.tell("Sorry.") })
+            .tool(twin, { onFailure: (h) => h.tell("Sorry.") })
+            .tool(getOrder, { onFailure: (h) => h.tell("Sorry.") });
+        expect(procedure.steps.map((step) => step.tool_id)).toEqual([
+            "<tool:get_order>",
+            "<tool:get_order#2>",
+            "<tool:get_order>",
+        ]);
+        expect(procedure.tools()).toEqual([getOrder, twin]);
+
+        const notes = Procedure.freeForm("Notes").tool(getOrder).write(" or ").tool(twin);
+        expect(notes.tools()).toEqual([getOrder, twin]);
+    });
+
+    it("leaves an override's constant alone, even when it looks like a step", () => {
+        const payload = { type: "tool_call", tool_id: "tool_other", procedure_id: "agtprc_other" };
+        const procedure = Procedure.structured("Main").tool(getOrder, {
+            schemaOverrides: { "request_body.payload": Override.constant(payload) },
+            onFailure: (h) => h.tell("Sorry."),
+        });
+        const config = procedure.toJSON({ toolIds: { get_order: "tool_1" } }) as any;
+        expect(config.steps[0].tool_id).toBe("tool_1");
+        expect(config.steps[0].schema_overrides["request_body.payload"].constant_value).toEqual(payload);
+
+        const loaded = Procedure.fromJSON(config, { toolsById: { tool_1: getOrder, tool_other: cancelOrder } });
+        expect(loaded.tools()).toEqual([getOrder]);
+        expect(loaded.toJSON({ toolIds: { get_order: "tool_1" } })).toEqual(config);
+    });
+});
+
+describe("loading a client response", () => {
+    it("reads the SDK model the client returns, folder included, and keeps its metadata out of the config", () => {
+        const loaded = Procedure.fromJSON({
+            procedureId: "agtprc_1",
+            versionId: "prcver_1",
+            name: "Member",
+            type: "deterministic",
+            trigger: "Always",
+            content: '{"steps":[{"type":"tell","instruction":"Hi"}]}',
+            folderParentId: "agtprc_folder",
+        });
+        expect(loaded.toJSON()).toEqual({
+            folder_parent_id: "agtprc_folder",
+            name: "Member",
+            steps: [{ instruction: "Hi", type: "tell" }],
+            trigger: "Always",
+            type: "deterministic",
+        });
+    });
+});
