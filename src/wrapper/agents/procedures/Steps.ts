@@ -20,20 +20,23 @@ export interface ProcedureRef {
     readonly kind: string;
 }
 
-/** Stands in for a procedure's id until it is known. */
-export function procedurePlaceholder(name: string): string {
-    return `<procedure:${name}>`;
+/**
+ * Stands in for a procedure's id until it is known. `key` is the procedure's key in its referrer's context (`#1`,
+ * `#2`...), not its name: a name can change, can contain any character, and two procedures can share one.
+ */
+export function procedurePlaceholder(key: string): string {
+    return `<procedure:${key}>`;
 }
 
 const TOOL_PLACEHOLDER = /^<tool:([\s\S]*)>$/;
-const PROCEDURE_PLACEHOLDER = /^<procedure:([\s\S]*)>$/;
+const PROCEDURE_PLACEHOLDER = /^<procedure:(#\d+)>$/;
 
 /** The name inside a `<tool:NAME>` placeholder, if `value` is one. */
 export function toolPlaceholderName(value: unknown): string | undefined {
     return typeof value === "string" ? TOOL_PLACEHOLDER.exec(value)?.[1] : undefined;
 }
 
-/** The name inside a `<procedure:NAME>` placeholder, if `value` is one. */
+/** The context key inside a `<procedure:#N>` placeholder, if `value` is one. */
 export function procedurePlaceholderName(value: unknown): string | undefined {
     return typeof value === "string" ? PROCEDURE_PLACEHOLDER.exec(value)?.[1] : undefined;
 }
@@ -41,10 +44,23 @@ export function procedurePlaceholderName(value: unknown): string | undefined {
 /** State shared by a procedure and every step list created for it. @internal */
 export class ProcedureContext {
     readonly tools: Map<string, Tool> = new Map();
+    /** The procedures referenced, by context key. One key per object, for as long as the context lives. */
     readonly procedures: Map<string, ProcedureRef> = new Map();
     /** Problems found while chaining that the steps themselves can't show. */
     readonly issues: ProcedureIssue[] = [];
     owner?: ProcedureRef;
+
+    /** The placeholder for `procedure` in this context, registering it on first use. */
+    procedureToken(procedure: ProcedureRef): string {
+        for (const [key, known] of this.procedures) {
+            if (known === procedure) {
+                return procedurePlaceholder(key);
+            }
+        }
+        const key = `#${this.procedures.size + 1}`;
+        this.procedures.set(key, procedure);
+        return procedurePlaceholder(key);
+    }
 }
 
 /** Options for {@link StepList.say}. */
@@ -116,11 +132,6 @@ export class StepList {
 
     /** Calls a tool defined in code. */
     tool(tool: Tool, options: ToolStepOptions = {}): this {
-        if (tool.asSystem() !== undefined) {
-            this._context.issues.push(
-                error("invalid_tool", `"${tool.name}" is a system tool, which a tool step can't call. Use endCall().`),
-            );
-        }
         this._context.tools.set(tool.name, tool);
         return this._toolStep(toolPlaceholder(tool.name), tool.name, options);
     }
@@ -161,22 +172,7 @@ export class StepList {
 
     /** Runs another structured procedure of the same agent, then continues. */
     subProcedure(procedure: ProcedureRef): this {
-        if (procedure === this._context.owner) {
-            this._context.issues.push(error("self_reference", `Procedure "${procedure.name}" can't call itself.`));
-        } else if (procedure.kind === "folder") {
-            this._context.issues.push(
-                error("folder_has_content", `"${procedure.name}" is a folder, which can't be run as a sub-procedure.`),
-            );
-        } else if (procedure.kind !== "structured") {
-            this._context.issues.push(
-                error(
-                    "sub_procedure_not_structured",
-                    `Sub-procedure "${procedure.name}" must be a structured procedure.`,
-                ),
-            );
-        }
-        this._context.procedures.set(procedure.name, procedure);
-        return this._add({ type: "sub_procedure", procedure_id: procedurePlaceholder(procedure.name) });
+        return this._add({ type: "sub_procedure", procedure_id: this._context.procedureToken(procedure) });
     }
 
     /** Runs an existing structured procedure that isn't defined in code. */

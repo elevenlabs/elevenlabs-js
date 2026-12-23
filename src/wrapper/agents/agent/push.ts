@@ -3,6 +3,7 @@ import type { AgentsClient as GeneratedAgentsClient } from "../../../api/resourc
 import type { ToolsClient as GeneratedToolsClient } from "../../../api/resources/conversationalAi/resources/tools/client/Client";
 import type { BaseClientOptions, BaseRequestOptions, NormalizedClientOptions } from "../../../BaseClient";
 import * as serializers from "../../../serialization/index";
+import type { Procedure } from "../procedures/Procedure";
 import type { AgentProject } from "../project/AgentProject";
 import { withoutApiDefaults } from "../tools/apiDefaults";
 import { Tool } from "../tools/Tool";
@@ -17,6 +18,7 @@ import {
     type ProcedureScope,
     planProcedures,
     procedureValidationIssues,
+    publishedToolIds,
     updateProcedureDrafts,
 } from "./procedures";
 import { getPath, isObject, isSubset, type WireObject } from "./wire";
@@ -96,6 +98,8 @@ export async function pushAgent(clients: Clients, agent: Agent, options: AgentPu
         // Procedures are read and checked before the first write, so a push that can't finish doesn't start.
         let scope: ProcedureScope | undefined;
         let plan: ProcedurePlan = { matched: new Map(), kept: [], removed: [] };
+        // Tools only a procedure references aren't in the agent's tool_ids, so they aren't in `inUse`.
+        const procedureTools: ElevenLabs.ToolResponseModel[] = [];
         if (manageProcedures && agentId !== undefined) {
             step = "Couldn't read the agent's procedures";
             scope = await procedureScope(clients, agentId, branchId ?? project?._mainBranchId(agent), requestOptions);
@@ -107,10 +111,30 @@ export async function pushAgent(clients: Clients, agent: Agent, options: AgentPu
                 (procedure) => project?.procedureId(agent, procedure, branchId),
                 options.pruneProcedures === true,
             );
+            if (project === undefined) {
+                // Without a project tools are matched by name, so these have to be known too, or a tool that only a
+                // free-form procedure references would be created again on every push.
+                step = "Couldn't read the tools the agent's procedures use";
+                const seen = new Set(inUse.map((t) => t.id));
+                for (const id of listed.procedures.flatMap((r) => r.referencedToolIds ?? [])) {
+                    if (seen.has(id)) {
+                        continue;
+                    }
+                    seen.add(id);
+                    try {
+                        procedureTools.push(await clients.tools.get(id, {}, requestOptions));
+                    } catch (err) {
+                        if ((err as { statusCode?: number }).statusCode !== 404) {
+                            throw err;
+                        }
+                    }
+                }
+            }
         }
 
         const usedByName = new Map<string, ElevenLabs.ToolResponseModel>();
-        for (const remote of inUse) {
+        // The agent's own tools win a name both have.
+        for (const remote of [...procedureTools, ...inUse]) {
             usedByName.set(toolName(remote), remote);
         }
 
@@ -119,7 +143,9 @@ export async function pushAgent(clients: Clients, agent: Agent, options: AgentPu
             let remote: ElevenLabs.ToolResponseModel | undefined;
             if (knownId !== undefined) {
                 step = `Couldn't read tool "${tool.name}" (${knownId})`;
-                remote = inUse.find((t) => t.id === knownId) ?? (await clients.tools.get(knownId, {}, requestOptions));
+                remote =
+                    [...inUse, ...procedureTools].find((t) => t.id === knownId) ??
+                    (await clients.tools.get(knownId, {}, requestOptions));
             }
             const config = project?._unchangedRaw(tool) ?? toolWire(tool);
             const body = { ...requestOptions, additionalBodyParameters: { tool_config: config } };
@@ -187,15 +213,15 @@ export async function pushAgent(clients: Clients, agent: Agent, options: AgentPu
             const onStep = (next: string): void => {
                 step = next;
             };
-            const { ids: created, created: isNew } = await createMissingProcedures(
-                scope,
-                procedures,
-                plan,
-                result,
-                onStep,
-            );
-            Object.assign(procedureIds, created);
+            const isNew = new Set<Procedure>();
             const resolved = { toolIds: ids, procedureIds };
+            try {
+                await createMissingProcedures(scope, procedures, plan, result, onStep, procedureIds, isNew);
+            } catch (err) {
+                // Keep the ids of the ones that were created, so the next push updates them instead of making more.
+                recordCreated(project, agent, branchId, procedures, resolved);
+                throw err;
+            }
             project?._recordProcedures(
                 agent,
                 branchId,
@@ -264,9 +290,7 @@ export async function pullAgent(clients: Clients, agentId: string, options: Agen
                   (await clients.agents.procedures.list(agentId, procedureBranch, {}, requestOptions)).procedures,
               );
     // A free-form procedure can reference a tool that isn't attached to the agent.
-    const wanted = [
-        ...new Set([...toolIdsIn(config), ...published.flatMap(({ item }) => item.referencedToolIds ?? [])]),
-    ];
+    const wanted = [...new Set([...toolIdsIn(config), ...publishedToolIds(published)])];
     const toolsById = new Map<string, Tool>();
     const toolConfigs = new Map<string, WireObject>();
     for (const id of wanted) {
@@ -295,6 +319,7 @@ export async function pullAgent(clients: Clients, agentId: string, options: Agen
             agent,
             branchId,
             pulled.map(({ procedure, id }) => ({ procedure, id, config: procedure.toJSON(resolved) })),
+            { agentId },
         );
         if (project.dir !== undefined) {
             await project.save();
@@ -395,6 +420,39 @@ function sameTool(remote: ElevenLabs.ToolResponseModel, tool: Tool, config: Wire
         return canonical(Tool.fromResponse(remote)) === canonical(tool) && isSubset(config, wire);
     } catch {
         return false;
+    }
+}
+
+/**
+ * Records the procedures that have an id after a create pass that failed part-way. One whose config can't resolve
+ * yet, because it references a procedure that wasn't created, is left for the next push to match by name.
+ */
+function recordCreated(
+    project: AgentProject | undefined,
+    agent: Agent,
+    branchId: string | undefined,
+    procedures: Procedure[],
+    resolved: { toolIds: Record<string, string>; procedureIds: Record<string, string> },
+): void {
+    if (project === undefined) {
+        return;
+    }
+    const recorded: { procedure: Procedure; id: string; config: WireObject }[] = [];
+    for (const procedure of procedures) {
+        const id = resolved.procedureIds[procedure.name];
+        if (id === undefined) {
+            continue;
+        }
+        try {
+            recorded.push({ procedure, id, config: procedure.toJSON(resolved) as WireObject });
+        } catch {
+            // Unresolved reference.
+        }
+    }
+    try {
+        project._recordProcedures(agent, branchId, recorded, { keepOthers: true });
+    } catch {
+        // The create error is the one to report.
     }
 }
 

@@ -74,7 +74,7 @@ A procedure holds no client and no id. Ids live in the project or come from the 
 
 ### Structured procedures: steps
 
-Each verb appends a step and returns the list it was called on, so a procedure is written as one chain. The same verbs exist on `StructuredProcedure` and on the `StepList` handed to an arm or failure-handler callback. A verb used where its step isn't allowed is recorded and reported by `validate()`, never thrown while chaining.
+Each verb appends a step and returns the list it was called on, so a procedure is written as one chain. The same verbs exist on `StructuredProcedure` and on the `StepList` handed to an arm or failure-handler callback. A verb used where its step isn't allowed is recorded and reported by `validate()`, never thrown while chaining. A problem with what a step references (a system tool, the procedure itself, a folder, a free-form procedure as a sub-procedure) is worked out from the steps as they are when `validate()` runs, so removing or replacing the step clears it.
 
 | Verb | Wire step |
 |---|---|
@@ -134,7 +134,7 @@ A reference to an object is a verb, not a string, because the procedure has to h
 | `Ref.systemTool(name)` | `[system_tool id="<name>"]` |
 | `Ref.variable(name)` | `{{name}}` |
 
-A reference to an object carries a placeholder until ids are known: `[tool id="<tool:NAME>"]` (the workflow spec's placeholder) and `[procedure id="<procedure:NAME>"]`. `toJSON` / `build` swap in the ids. On load, an id found in `toolsById` / `proceduresById` becomes the placeholder for that object, so `tools()` and `procedures()` work for loaded procedures.
+A reference to an object carries a placeholder until ids are known: `[tool id="<tool:NAME>"]` (the workflow spec's placeholder) and `[procedure id="<procedure:#N>"]`, where `#N` is a key the referencing procedure gives each procedure object it references (`#1`, `#2`, … in first-use order). A procedure's name can hold any character and can change, so it is never part of the placeholder. `toJSON` / `build` swap in the ids. On load, an id found in `toolsById` / `proceduresById` becomes the placeholder for that object, so `tools()` and `procedures()` work for loaded procedures.
 
 ### Folders and visibility
 
@@ -165,10 +165,10 @@ This extends `agent-spec.md`. `procedures` may hold folders; `agent.procedures()
 | `new Agent(name, { procedures })` | The procedures `push` manages. |
 | `addProcedure(procedure)` | Appends one. |
 | `procedures()` | The agent's procedures plus every procedure they reference, each once, in first-use order. |
-| `tools()` | Now also lists the tools the procedures reference. Structured procedures need their tools attached to the agent, so those ids are added to `prompt.tool_ids`. A tool that only a free-form procedure references is created or updated by `push` but not attached. |
+| `tools()` | Now also lists the tools the procedures reference. Structured procedures need their tools attached to the agent, so those ids are added to `prompt.tool_ids`, including the id of a step added with `toolById`. A tool that only a free-form procedure references is created or updated by `push` but not attached. |
 | `Agent.fromJSON(config, { procedures })` | Procedures aren't part of the agent config, so a loader passes them alongside it. `toJSON()` never contains them. |
 
-**References follow the object, not its name.** A reference is stored as a placeholder holding the name the target had when it was referenced. Its id is looked up under the name the target has now, so renaming a referenced procedure doesn't break the reference.
+**References follow the object, not its name.** A reference is stored as a placeholder holding a key for the target object, one key per object. Its id is looked up under the name the target has when ids are resolved, so renaming a referenced procedure doesn't break the reference, a name with quotes or brackets in it resolves like any other, and a second procedure that takes a name the first one used to have stays a separate reference.
 
 **Identity.** The API doesn't require procedure names to be unique, but code does: within one agent, two different `Procedure` objects with the same name are an error. A local procedure matches a remote one by the id the project recorded for it, otherwise by name among the agent's procedures.
 
@@ -187,14 +187,15 @@ Steps 1 to 4 are unchanged, except that for an existing agent the remote procedu
    - A matched procedure whose remote `folder_parent_id` differs from its folder in code fails with `AgentPushError` (`procedure_folder_changed`); the API can't move it.
    - Two or more unmatched remote procedures with the local one's name fail with `AgentPushError`: `push` can't tell which one it is.
    - All of these are checked for every procedure before the first write.
-   - With a project, the procedures are recorded (step 11) right after this pass, so ids created before a later failure aren't lost.
+   - With a project, the procedures are recorded (step 11) right after this pass, so ids created before a later failure aren't lost. If the pass itself fails part-way, the ones it did create are recorded before the error is raised, and the agent's other entries are left as they were. A created procedure whose config can't be written yet, because it references one that wasn't created, is skipped; the next push matches it by name.
+   - Without a project, tools are matched by name among the tools the agent uses. A tool only a procedure references isn't attached to the agent, so the tools in the listed procedures' `referenced_tool_ids` are read too (`404` skipped) and matched the same way; they are never reported as `"detached"`.
 8. **Update the drafts, in `agent.procedures()` order.**
    - Read the current state with `GET …/procedures/{id}/draft`, which returns the published version when there is no draft.
    - The procedure is `"unchanged"` if `name`, `trigger`, `content` and `visibility` are equal, and then it makes no request. Structured content and visibility are compared as parsed JSON with sorted keys, free-form content as text.
    - If `name`, `trigger` or `content` differ, `PATCH …/procedures/{id}/draft` with `build()`'s output. A folder sends an empty `content`.
    - If `visibility` differs, `PATCH …/procedures/{id}/visibility` with `{ visibility: { expression } }`, or `{ visibility: null }` to clear it.
    - The action is `"created"` or `"updated"`.
-9. **Handle procedures that aren't in code.** They are reported as `"unmanaged"` and left alone. With `pruneProcedures`, `DELETE …/procedures/{id}` stages their removal and they are reported as `"removed"`. The API refuses to remove a procedure that another one references, so removals run after step 8 has rewritten the managed procedures, and referrers are removed before what they reference. An unmanaged procedure that a managed one still references by id is kept and reported as `"unmanaged"`.
+9. **Handle procedures that aren't in code.** They are reported as `"unmanaged"` and left alone. With `pruneProcedures`, `DELETE …/procedures/{id}` stages their removal and they are reported as `"removed"`. The API refuses to remove a procedure that another one references, so removals run after step 8 has rewritten the managed procedures, and referrers are removed before what they reference. Procedures to remove that reference each other in a cycle have no such order: the push fails in step 6, before any write, and names them. An unmanaged procedure that a managed one still references by id is kept and reported as `"unmanaged"`.
 10. **Publish.** `PATCH /v1/convai/agents/{id}` with `branch_id` and the agent config, as before, without a `procedures` field, so the API publishes the drafts. A new agent gets this request too, after its create, when it has procedures.
     - Not yet implemented: skipping the request when neither the agent config nor a procedure changed. `push` has no agent-config comparison, so an existing agent is always updated, as before procedures. Every agent update creates a new agent version, so contract rule 6 below holds for procedures and tools but not yet for the agent itself.
     - The `procedures` map on that request can't be used to publish only the procedures `push` wrote: each entry needs a `version_id`, and a draft has none. That is why step 6 exists.
@@ -208,7 +209,7 @@ Steps 1 to 4 are unchanged, except that for an existing agent the remote procedu
 
 **Fetch the agent without generated workflow elements.** The API compiles structured procedures into workflow nodes and edges and, by default, returns them inside the agent's `workflow`. `pull` (and the branch-config read in `push` step 2) must call `GET /v1/convai/agents/{id}` with `include_procedure_generated_workflow_elements=false`. Otherwise the generated nodes land in the project's agent config, where they are noise in every diff and look authored. The API itself is unharmed if they are sent back: it recompiles and discards them. This changes `agent-spec.md`, "`agents.pull`", step 1.
 
-`GET …/procedures` on `branchId`, or on the agent's `main_branch_id`; an agent without one has no procedures to pull. The list can't tell which procedures are published (see "Spike findings": `version_id` is `null` whenever there is a draft), so each non-folder is read with `GET …/procedures/{id}`, and one that answers `404` was never published and is skipped. The tools to fetch are the agent's plus the `referenced_tool_ids` of the procedures kept, since a free-form procedure can reference a tool that isn't attached. A folder's `name`, `visibility` and `folder_parent_id` come from the list. That reads the published version, never a draft. Each becomes `Procedure.fromJSON(config, { toolsById, proceduresById })`, and folders get their members from `folder_parent_id`. Loading needs two passes, since procedures reference each other.
+`GET …/procedures` on `branchId`, or on the agent's `main_branch_id`; an agent without one has no procedures to pull. The list can't tell which procedures are published (see "Spike findings": `version_id` is `null` whenever there is a draft), so each procedure is read with `GET …/procedures/{id}`, and one that answers `404` was never published and is skipped. A folder with `has_draft: false` skips that request: its `name`, `visibility` and `folder_parent_id` come from the list, which then shows the published version. A folder with a draft is read like any other procedure, so a folder that was never published isn't pulled and a renamed one keeps its published name. `visibility` comes from the fetched version; the list's value is used only for a procedure without a draft, since the list shows the draft's. The tools to fetch are the agent's plus the ones the published content references (`tool_id` of a structured procedure's `tool_call` steps, `[tool id="…"]` in free-form text), since a free-form procedure can reference a tool that isn't attached. The list's `referenced_tool_ids` isn't used here: it describes the draft when there is one. All of that reads the published version, never a draft. Each becomes `Procedure.fromJSON(config, { toolsById, proceduresById })`, and folders get their members from `folder_parent_id`. Loading needs two passes, since procedures reference each other.
 
 ## Wire format
 
@@ -244,10 +245,10 @@ Any config may carry `visibility` and, for a member of a folder, `folder_parent_
 | `procedure_configs/<agent>/<name>.json` | The procedure config. For a free-form procedure, `content` is replaced by `"content_file": "<name>.md"`. |
 | `procedure_configs/<agent>/<name>.md` | A free-form procedure's content, byte for byte. |
 
-`<agent>` is the file name of the agent's (or branch's) config without `.json`: `agent_configs/support.beta.json` gives `procedure_configs/support.beta/`. `content_file` is relative to the config's directory, and the `.md` file has the config's name.
+`<agent>` is the file name of the agent's (or branch's) config without `.json`: `agent_configs/support.beta.json` gives `procedure_configs/support.beta/`. `content_file` is relative to the config's directory, and the `.md` file has the config's name. A loaded config whose `content_file` has another name keeps it. A new procedure never takes a file name whose `.json` or `.md` already exists, whatever its type: it gets the next free `<name>-N`.
 
 - `procedures.json` is written only once a project has a procedure, so a project without them stays byte-identical to what older versions write.
-- After a push or pull, `procedures.json` lists exactly the agent's procedures, in `agent.procedures()` order. A procedure keeps its file: the one it was loaded from, else the one recorded with its id, else the one with its name. An entry whose procedure is no longer in code is dropped from the index; its files are left on disk.
+- After a push or pull, `procedures.json` lists exactly the agent's procedures, in `agent.procedures()` order. A procedure keeps its file: the one it was loaded from, else the one recorded with its id, else the one with its name. Pull finds the agent's entry by its recorded id, since a branch's agent can be named differently from the main branch's. An entry whose procedure is no longer in code is dropped from the index; its files are left on disk.
 - A branch's procedures are entries whose `agent` is the branch's config path. They are loaded and kept, but only the main branch's are attached to the `Agent` a project returns.
 - Loading takes two passes: every procedure is loaded with the project's tools, then each agent's procedures are linked to each other by id.
 

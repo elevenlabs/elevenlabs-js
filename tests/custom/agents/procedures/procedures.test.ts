@@ -136,7 +136,7 @@ describe("Procedure", () => {
             .procedure(escalate)
             .write(".");
 
-        expect(procedure.text).toBe('Use [tool id="<tool:get_order>"], then [procedure id="<procedure:Escalate>"].');
+        expect(procedure.text).toBe('Use [tool id="<tool:get_order>"], then [procedure id="<procedure:#1>"].');
         expect(procedure.tools()).toEqual([getOrder]);
         expect(procedure.procedures()).toEqual([escalate]);
         expect(
@@ -177,5 +177,45 @@ describe("Procedure", () => {
 
         expect(Procedure.fromJSON(json).toJSONString()).toBe(json);
         expect(JSON.parse(JSON.stringify(procedure))).toEqual(JSON.parse(json));
+    });
+});
+
+describe("references to other procedures", () => {
+    it("resolves a procedure whose name has quotes and brackets in it", () => {
+        const quoted = Procedure.structured('Say "hi" <now>').tell("Hi");
+        const text = Procedure.freeForm("Notes").write("Run ").procedure(quoted).write(".");
+        const steps = Procedure.structured("Main").subProcedure(quoted);
+        const ids = { procedureIds: { 'Say "hi" <now>': "agtprc_1" } };
+
+        expect(text.build(ids).content).toBe('Run [procedure id="agtprc_1"].');
+        expect(JSON.parse(steps.build(ids).content as string).steps[0].procedure_id).toBe("agtprc_1");
+    });
+
+    it("keeps two procedures apart when one takes the name the other had", () => {
+        const first = Procedure.structured("B").tell("One");
+        const main = Procedure.structured("Main").subProcedure(first);
+        first.update({ name: "C" });
+        const second = Procedure.structured("B").tell("Two");
+        main.subProcedure(second);
+
+        expect(main.procedures()).toEqual([first, second]);
+        const content = main.build({ procedureIds: { C: "agtprc_first", B: "agtprc_second" } }).content as string;
+        expect(JSON.parse(content).steps.map((step: { procedure_id: string }) => step.procedure_id)).toEqual([
+            "agtprc_first",
+            "agtprc_second",
+        ]);
+    });
+
+    it("reports a bad reference only while the reference is there", () => {
+        const loop = Procedure.structured("Loop").tell("Hi");
+        loop.subProcedure(loop);
+        expect(issuesOf(() => loop.validate()).map((issue) => issue.code)).toEqual(["self_reference"]);
+        loop.removeStep(1);
+        expect(() => loop.validate()).not.toThrow();
+
+        const notes = Procedure.freeForm("Notes").write("See ").procedure(Procedure.folder("Orders"));
+        expect(issuesOf(() => notes.validate()).map((issue) => issue.code)).toEqual(["folder_has_content"]);
+        notes.content("Nothing to see.");
+        expect(() => notes.validate()).not.toThrow();
     });
 });

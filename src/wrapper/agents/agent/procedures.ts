@@ -146,14 +146,23 @@ export function planProcedures(
                             (other.referencedProcedureIds ?? []).includes(r.procedureId)),
                 ),
         );
-        removed.push(...remaining.splice(free === -1 ? 0 : free, 1));
+        if (free === -1) {
+            // Whichever went first, the API would refuse it and leave the push half done.
+            const names = remaining.map((r) => `"${r.name ?? r.procedureId}"`).join(", ");
+            throw new Error(
+                `Procedures ${names} reference each other, so none of them can be removed first. Remove the ` +
+                    "references between them, or add them to the agent in code",
+            );
+        }
+        removed.push(...remaining.splice(free, 1));
     }
     return { matched, kept, removed };
 }
 
 /**
  * Creates the procedures that aren't on the server yet, folders before their members, so every procedure has an id
- * and references in any direction resolve. Returns each procedure's id by name.
+ * and references in any direction resolve. Fills `ids` (each procedure's id by name) and `created` as it goes, so
+ * the caller still has the ones that were made when a later create fails.
  */
 export async function createMissingProcedures(
     scope: ProcedureScope,
@@ -161,9 +170,9 @@ export async function createMissingProcedures(
     plan: ProcedurePlan,
     result: { procedures: AgentPushResult["procedures"] },
     onStep: (step: string) => void,
-): Promise<{ ids: Record<string, string>; created: Set<Procedure> }> {
-    const ids: Record<string, string> = {};
-    const created = new Set<Procedure>();
+    ids: Record<string, string>,
+    created: Set<Procedure>,
+): Promise<void> {
     for (const procedure of procedures) {
         const remote = plan.matched.get(procedure);
         if (remote !== undefined) {
@@ -185,7 +194,6 @@ export async function createMissingProcedures(
         created.add(procedure);
         result.procedures[procedure.name] = { id: response.procedureId, action: "created" };
     }
-    return { ids, created };
 }
 
 /**
@@ -274,12 +282,12 @@ export function procedureValidationIssues(
     return issues;
 }
 
-type Published = { item: Remote; full?: ElevenLabs.ProcedureAtVersionResponseModel };
+export type Published = { item: Remote; full?: ElevenLabs.ProcedureAtVersionResponseModel };
 
 /**
  * Reads the published version of each listed procedure, never a draft. One that was never published has none and is
  * left out; the list can't tell, since it shows `version_id: null` for any procedure with a draft. A folder has no
- * content, so it comes from the list.
+ * content, so one without a draft comes from the list, which then shows what is published.
  */
 export async function fetchPublishedProcedures(
     scope: Pick<ProcedureScope, "client" | "agentId" | "branchId" | "requestOptions">,
@@ -287,7 +295,7 @@ export async function fetchPublishedProcedures(
 ): Promise<Published[]> {
     const published: Published[] = [];
     for (const item of listed) {
-        if (item.type === "folder") {
+        if (item.type === "folder" && !item.hasDraft) {
             published.push({ item });
             continue;
         }
@@ -309,6 +317,44 @@ export async function fetchPublishedProcedures(
     return published;
 }
 
+/**
+ * The tools the published procedures use, read from their content. The list's `referencedToolIds` describes the draft
+ * when there is one, so it would miss a tool only the published version uses and add one only the draft does.
+ */
+export function publishedToolIds(published: Published[]): string[] {
+    const ids = new Set<string>();
+    for (const { item, full } of published) {
+        if (full === undefined) {
+            continue;
+        }
+        if ((full.type ?? item.type) === "deterministic") {
+            try {
+                for (const id of stepToolIds(JSON.parse(full.content))) {
+                    ids.add(id);
+                }
+            } catch {
+                // Content that isn't JSON has no steps to read tools from.
+            }
+        } else {
+            for (const match of full.content.matchAll(/\[tool id="([^"]*)"\]/g)) {
+                ids.add(match[1]);
+            }
+        }
+    }
+    return [...ids];
+}
+
+function stepToolIds(value: unknown): string[] {
+    if (Array.isArray(value)) {
+        return value.flatMap(stepToolIds);
+    }
+    if (!isObject(value)) {
+        return [];
+    }
+    const own = value.type === "tool_call" && typeof value.tool_id === "string" ? [value.tool_id] : [];
+    return [...own, ...Object.values(value).flatMap(stepToolIds)];
+}
+
 /** Turns fetched procedures into `Procedure` objects, linked to each other and to `toolsById`, with each one's id. */
 export function loadProcedures(
     published: Published[],
@@ -325,8 +371,14 @@ export function loadProcedures(
             config.content = full.content;
         }
         // The generated types don't list visibility; the parsed responses keep it under its API name.
+        // The list shows a draft's visibility when there is one, so it only stands in for a procedure without a draft.
+        const fullWire = full as unknown as WireObject | undefined;
         const visibility =
-            (full as unknown as WireObject | undefined)?.visibility ?? (item as unknown as WireObject).visibility;
+            fullWire !== undefined && "visibility" in fullWire
+                ? fullWire.visibility
+                : item.hasDraft
+                  ? undefined
+                  : (item as unknown as WireObject).visibility;
         if (visibility != null) {
             config.visibility = visibility;
         }

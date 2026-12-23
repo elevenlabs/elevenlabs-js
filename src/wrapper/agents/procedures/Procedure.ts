@@ -381,6 +381,17 @@ export abstract class Procedure {
                 error("invalid_visibility", "visibility must be an Expr over dynamic variables, without Expr.llm()."),
             );
         }
+        // Checked against what is referenced now, so removing the offending content clears the problem.
+        for (const procedure of this.procedures()) {
+            if (procedure.kind === "folder") {
+                issues.push(
+                    error(
+                        "folder_has_content",
+                        `"${procedure.name}" is a folder, which can't be referenced or run as a procedure.`,
+                    ),
+                );
+            }
+        }
         for (const tool of this.tools()) {
             try {
                 tool.buildConfig();
@@ -402,7 +413,7 @@ export abstract class Procedure {
                 issues.push(
                     error(
                         kind === "tool" ? "unresolved_tool" : "unresolved_procedure",
-                        `No id was given for ${kind} "${name}".`,
+                        `No id was given for ${kind} "${this._nameOf(kind as "tool" | "procedure", name)}".`,
                     ),
                 );
                 return match;
@@ -421,6 +432,11 @@ export abstract class Procedure {
             : ids.procedureIds?.[(this._context.procedures.get(name) as Procedure | undefined)?.name ?? name];
     }
 
+    /** @internal The current name of the object a placeholder stands for, for messages. */
+    protected _nameOf(kind: "tool" | "procedure", key: string): string {
+        return (kind === "tool" ? this._context.tools.get(key)?.name : this._context.procedures.get(key)?.name) ?? key;
+    }
+
     /** @internal Swaps inline ids of known objects for placeholders. */
     protected _loadText(text: string, options: ProcedureLoadOptions): string {
         return text.replace(INLINE_ID, (match, kind: string, id: string) => {
@@ -436,8 +452,7 @@ export abstract class Procedure {
             if (procedure === undefined) {
                 return match;
             }
-            this._context.procedures.set(procedure.name, procedure);
-            return `[procedure id="${procedurePlaceholder(procedure.name)}"]`;
+            return `[procedure id="${this._context.procedureToken(procedure)}"]`;
         });
     }
 
@@ -604,8 +619,7 @@ export class StructuredProcedure extends Procedure {
                 if (procedure === undefined) {
                     return id;
                 }
-                this._context.procedures.set(procedure.name, procedure);
-                return procedurePlaceholder(procedure.name);
+                return this._context.procedureToken(procedure);
             },
         ) as WireStep[];
         this._list._steps.push(...loaded);
@@ -620,8 +634,7 @@ export class StructuredProcedure extends Procedure {
                 if (procedure === undefined) {
                     return id;
                 }
-                this._context.procedures.set(procedure.name, procedure);
-                return procedurePlaceholder(procedure.name);
+                return this._context.procedureToken(procedure);
             },
         ) as WireStep[];
         this._list._steps.splice(0, this._list._steps.length, ...linked);
@@ -629,6 +642,15 @@ export class StructuredProcedure extends Procedure {
 
     protected _references(): { tools: string[]; procedures: string[] } {
         const found = this._textReferences(this.trigger);
+        const steps = this._stepReferences();
+        found.tools.push(...steps.tools);
+        found.procedures.push(...steps.procedures);
+        return found;
+    }
+
+    /** The context keys of the objects the steps reference, in order of use. */
+    private _stepReferences(): { tools: string[]; procedures: string[] } {
+        const found = { tools: [] as string[], procedures: [] as string[] };
         mapIds(
             this._list._steps,
             (id) => {
@@ -651,6 +673,31 @@ export class StructuredProcedure extends Procedure {
 
     protected _issues(): ProcedureIssue[] {
         const issues = super._issues();
+        const used = this._stepReferences();
+        for (const name of new Set(used.tools)) {
+            const tool = this._context.tools.get(name);
+            if (tool?.asSystem() !== undefined) {
+                issues.push(
+                    error(
+                        "invalid_tool",
+                        `"${tool.name}" is a system tool, which a tool step can't call. Use endCall().`,
+                    ),
+                );
+            }
+        }
+        for (const key of new Set(used.procedures)) {
+            const procedure = this._context.procedures.get(key);
+            if (procedure === this) {
+                issues.push(error("self_reference", `Procedure "${this.name}" can't call itself.`));
+            } else if (procedure !== undefined && procedure.kind !== "structured" && procedure.kind !== "folder") {
+                issues.push(
+                    error(
+                        "sub_procedure_not_structured",
+                        `Sub-procedure "${procedure.name}" must be a structured procedure.`,
+                    ),
+                );
+            }
+        }
         validateSteps(this._list._steps, "top", "steps", issues);
         if (JSON.stringify({ steps: this._list._steps }).length > MAX_CONTENT_LENGTH) {
             issues.push(error("content_too_long", `The content is over ${MAX_CONTENT_LENGTH} characters.`));
@@ -678,7 +725,7 @@ export class StructuredProcedure extends Procedure {
                 issues.push(
                     error(
                         kind === "tool" ? "unresolved_tool" : "unresolved_procedure",
-                        `No id was given for ${kind} "${name}".`,
+                        `No id was given for ${kind} "${this._nameOf(kind as "tool" | "procedure", name)}".`,
                     ),
                 );
             }
@@ -743,16 +790,7 @@ export class FreeFormProcedure extends Procedure {
 
     /** Appends a reference to another procedure defined in code. */
     procedure(procedure: Procedure): this {
-        if (procedure.kind === "folder") {
-            this._context.issues.push(
-                error(
-                    "folder_has_content",
-                    `"${procedure.name}" is a folder, which can't be referenced as a procedure.`,
-                ),
-            );
-        }
-        this._context.procedures.set(procedure.name, procedure);
-        this._text += `[procedure id="${procedurePlaceholder(procedure.name)}"]`;
+        this._text += `[procedure id="${this._context.procedureToken(procedure)}"]`;
         return this;
     }
 

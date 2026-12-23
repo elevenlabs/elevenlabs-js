@@ -2,6 +2,7 @@ import type * as ElevenLabs from "../../../api/index";
 import * as serializers from "../../../serialization/index";
 import { ProcedureValidationError } from "../procedures/errors";
 import type { Procedure } from "../procedures/Procedure";
+import { toolPlaceholderName } from "../procedures/Steps";
 import { type SystemTool, Tool } from "../tools/Tool";
 import { sortKeys } from "../workflow/util";
 import { Workflow } from "../workflow/Workflow";
@@ -513,6 +514,14 @@ export class Agent {
                 withProcedureTools.push(id);
             }
         }
+        // So do the tools their steps call by id (toolById(), or a loaded id that matched no Tool object).
+        for (const procedure of this.procedures()) {
+            for (const id of stepToolIds(procedure.asStructured()?.steps)) {
+                if (!withProcedureTools.includes(id)) {
+                    withProcedureTools.push(id);
+                }
+            }
+        }
         if (withProcedureTools.length > (Array.isArray(current) ? current.length : 0)) {
             setPath(config, TOOL_IDS_PATH, withProcedureTools);
         }
@@ -616,6 +625,23 @@ export class Agent {
         config.tags = this._tags ?? [];
         return sortKeys(config) as WireObject;
     }
+}
+
+/** The tool ids a tree of steps calls directly, at any depth, in order. Placeholders for `Tool` objects are left out. */
+function stepToolIds(value: unknown): string[] {
+    if (Array.isArray(value)) {
+        return value.flatMap(stepToolIds);
+    }
+    if (!isObject(value)) {
+        return [];
+    }
+    const own =
+        value.type === "tool_call" &&
+        typeof value.tool_id === "string" &&
+        toolPlaceholderName(value.tool_id) === undefined
+            ? [value.tool_id]
+            : [];
+    return [...own, ...Object.values(value).flatMap(stepToolIds)];
 }
 
 /** The agent-level procedure checks: each one's own, names, folders, and sub-procedures nothing calls. */

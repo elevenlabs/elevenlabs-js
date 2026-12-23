@@ -68,6 +68,8 @@ interface ToolSlot {
 interface ProcedureSlot {
     entry: ProcedureEntry;
     procedure: Procedure;
+    /** The file a free-form procedure's content is in, when that is known: it can have another name than the config. */
+    content?: string;
 }
 
 /**
@@ -199,7 +201,7 @@ export class AgentProject {
             ...this._agents.map((slot) => slot.entry.config),
             ...this._agents.flatMap((slot) => Object.values(slot.entry.branches ?? {}).map((b) => b.config)),
             ...this._tools.map((slot) => slot.entry.config),
-            ...this._procedures.flatMap((slot) => [slot.entry.config, contentPath(slot.entry.config)]),
+            ...this._procedures.flatMap((slot) => [slot.entry.config, slot.content ?? contentPath(slot.entry.config)]),
         ]) {
             const text = this._changed.get(normalizePath(path)) ?? this._files.get(normalizePath(path));
             if (text !== undefined) {
@@ -346,8 +348,10 @@ export class AgentProject {
     }
 
     /** @internal The config path, as `agents.json` spells it, of the agent or of one of its branches. */
-    private _agentConfigPath(agent: Agent, branchId: string | undefined): string | undefined {
-        const entry = this._agentSlot(agent)?.entry;
+    private _agentConfigPath(agent: Agent, branchId: string | undefined, agentId?: string): string | undefined {
+        // Pull knows the agent by id: a branch's agent can have another name than the main branch's.
+        const slot = agentId === undefined ? this._agentSlot(agent) : this._agents.find((s) => s.entry.id === agentId);
+        const entry = slot?.entry;
         if (entry === undefined || branchId === undefined || entry.branch_id === branchId) {
             return entry?.config;
         }
@@ -363,13 +367,17 @@ export class AgentProject {
      * @internal Makes `procedures.json` list exactly these procedures for the agent (or its branch), in this order,
      * and writes their configs. A procedure keeps the file it already has: the one it was loaded from, else the one
      * with its id, else the one with its name. The agent must be recorded first.
+     *
+     * `agentId` finds the agent by its recorded id instead of by definition, as pull does. `keepOthers` leaves the
+     * agent's other entries in place, for recording what a failed push managed to create.
      */
     _recordProcedures(
         agent: Agent,
         branchId: string | undefined,
         recorded: { procedure: Procedure; id: string; config: WireObject }[],
+        options: { agentId?: string; keepOthers?: boolean } = {},
     ): void {
-        const agentPath = this._agentConfigPath(agent, branchId);
+        const agentPath = this._agentConfigPath(agent, branchId, options.agentId);
         if (agentPath === undefined) {
             throw new AgentProjectError(`"${agent.name}" isn't in ${AGENTS_FILE} yet, so its procedures can't be`);
         }
@@ -397,8 +405,16 @@ export class AgentProject {
         const after = recorded.map(({ procedure, id, config }, i) => {
             let slot = slots[i];
             if (slot === undefined) {
-                const path = uniquePath(dir, procedure.name, this._taken);
+                // A name is free only if neither its config nor its content file exists, whatever the kind.
+                const taken = new Set(this._taken);
+                for (const path of this._taken) {
+                    if (/\.md$/i.test(path)) {
+                        taken.add(path.replace(/\.md$/i, ".json"));
+                    }
+                }
+                const path = uniquePath(dir, procedure.name, taken);
                 this._taken.add(path);
+                this._taken.add(contentPath(path));
                 slot = { entry: { agent: agentPath, type: "", config: path }, procedure };
             }
             slot.procedure = procedure;
@@ -407,8 +423,9 @@ export class AgentProject {
             if (config.type === "free_form" && typeof config.content === "string") {
                 // The content gets its own file, where it reads and diffs as markdown.
                 const { content, ...rest } = config;
-                const markdown = contentPath(slot.entry.config);
+                const markdown = slot.content ?? contentPath(slot.entry.config);
                 this._taken.add(markdown);
+                slot.content = markdown;
                 this._write(markdown, content as string);
                 this._write(
                     slot.entry.config,
@@ -422,7 +439,8 @@ export class AgentProject {
         const at = before.length === 0 ? this._procedures.length : this._procedures.indexOf(before[0]);
         const others = this._procedures.filter((slot) => !before.includes(slot));
         const position = this._procedures.slice(0, at).filter((slot) => !before.includes(slot)).length;
-        this._procedures = [...others.slice(0, position), ...after, ...others.slice(position)];
+        const leftover = options.keepOthers === true ? before.filter((slot) => !after.includes(slot)) : [];
+        this._procedures = [...others.slice(0, position), ...after, ...leftover, ...others.slice(position)];
         this._write(PROCEDURES_FILE, this._proceduresIndex());
     }
 
@@ -490,6 +508,7 @@ export class AgentProject {
         for (const entry of proceduresIndex) {
             const raw = this._readConfig(entry.config, PROCEDURES_FILE);
             const { [CONTENT_FILE_KEY]: contentFile, ...config } = raw;
+            let contentAt: string | undefined;
             if (typeof contentFile === "string") {
                 const path = normalizePath(
                     `${normalizePath(entry.config).split("/").slice(0, -1).join("/")}/${contentFile}`,
@@ -499,6 +518,7 @@ export class AgentProject {
                     throw new AgentProjectError(`${entry.config} points at ${path}, which doesn't exist`);
                 }
                 config.content = content;
+                contentAt = path;
             }
             let procedure: Procedure;
             try {
@@ -508,7 +528,7 @@ export class AgentProject {
                     `${entry.config} isn't a valid procedure config: ${(err as Error).message}`,
                 );
             }
-            this._procedures.push({ entry: { ...entry }, procedure });
+            this._procedures.push({ entry: { ...entry }, procedure, content: contentAt });
         }
         const groups = new Map<string, ProcedureSlot[]>();
         for (const slot of this._procedures) {

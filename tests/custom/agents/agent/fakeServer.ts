@@ -25,6 +25,8 @@ export class FakeServer {
     readonly calls: Call[] = [];
     /** Fails every request whose `METHOD path` matches. */
     failOn: RegExp | undefined;
+    /** How many requests matching `failOn` succeed before they start failing. */
+    failAfter = 0;
     private _next = 1;
 
     addTool(id: string, config: Json, usedBy: string[] = []): void {
@@ -170,7 +172,7 @@ export class FakeServer {
         const method = init?.method ?? "GET";
         const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
         this.calls.push({ method, path: url.pathname, query: Object.fromEntries(url.searchParams), body });
-        if (this.failOn?.test(`${method} ${url.pathname}`)) {
+        if (this.failOn?.test(`${method} ${url.pathname}`) && this.failAfter-- <= 0) {
             return json({ detail: "boom" }, 500);
         }
         const [, , , kind, id] = url.pathname.split("/"); // /v1/convai/<kind>/<id>

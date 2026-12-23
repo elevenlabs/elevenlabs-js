@@ -453,3 +453,177 @@ describe("agents.pull with procedures", () => {
         expect(procedureFiles(project.toFiles())).toEqual(procedureFiles(pushed.toFiles()));
     });
 });
+
+describe("review fixes", () => {
+    const main = (): Procedure => Procedure.structured("Main", { trigger: "Always" }).tell("Hi");
+
+    it("attaches a tool a structured procedure calls by id", () => {
+        const agent = new Agent("A", {
+            prompt: "p",
+            procedures: [Procedure.structured("Main", { trigger: "Always" }).toolById("tool_raw", "lookup")],
+        });
+        expect((agent.toJSON() as any).conversation_config.agent.prompt.tool_ids).toEqual(["tool_raw"]);
+    });
+
+    it("refuses to prune procedures that reference each other, before writing", async () => {
+        const server = new FakeServer();
+        server.addAgent("agent_1", { name: "A", conversation_config: {} });
+        server.addProcedure("agent_1", "agtprc_a", {
+            name: "Ping",
+            type: "free_form",
+            content: 'Run [procedure id="agtprc_b"].',
+        });
+        server.addProcedure("agent_1", "agtprc_b", {
+            name: "Pong",
+            type: "free_form",
+            content: 'Run [procedure id="agtprc_a"].',
+        });
+        const err = (await server
+            .client()
+            .conversationalAi.agents.push(new Agent("A", { prompt: "p", procedures: [main()] }), {
+                agentId: "agent_1",
+                pruneProcedures: true,
+            })
+            .catch((e: unknown) => e)) as AgentPushError;
+        expect(err).toBeInstanceOf(AgentPushError);
+        expect(err.message).toMatch(/"Ping", "Pong" reference each other/);
+        expect(server.writes()).toEqual([]);
+    });
+
+    it("doesn't create a tool again that only a free-form procedure uses, without a project", async () => {
+        const server = new FakeServer();
+        server.addAgent("agent_1", { name: "A", conversation_config: {} });
+        server.branches.set("agent_1/agtbrch_beta", { name: "A", conversation_config: {} });
+        const agent = (): Agent =>
+            new Agent("A", {
+                prompt: "p",
+                procedures: [Procedure.freeForm("Notes", { trigger: "Always" }).write("Use ").tool(getOrder())],
+            });
+        const client = server.client().conversationalAi.agents;
+        for (const branchId of [undefined, "agtbrch_beta"]) {
+            const first = await client.push(agent(), { agentId: "agent_1", branchId });
+            expect(first.tools.get_order.action).toBe("created");
+            server.calls.length = 0;
+            const second = await client.push(agent(), { agentId: "agent_1", branchId });
+            expect(second.tools.get_order).toEqual({ id: first.tools.get_order.id, action: "unchanged" });
+            expect(server.writes().filter((w) => w.includes("/tools"))).toEqual([]);
+        }
+    });
+
+    it("records the procedures it created when a later one fails, so a retry makes no duplicates", async () => {
+        const server = new FakeServer();
+        const client = server.client().conversationalAi.agents;
+        const project = AgentProject.fromFiles({});
+        server.failOn = /^POST .*\/procedures$/;
+        server.failAfter = 2;
+        const err = (await client
+            .push(supportAgent(), { project, requestOptions: { maxRetries: 0 } })
+            .catch((e: unknown) => e)) as AgentPushError;
+        expect(err).toBeInstanceOf(AgentPushError);
+        expect(err.message).toMatch(/Couldn't create procedure "Escalate"/);
+        expect(JSON.parse(project.toFiles()["procedures.json"]).procedures.map((p: any) => p.id)).toEqual([
+            err.result.procedures.Orders.id,
+        ]);
+
+        server.failOn = undefined;
+        const retried = await client.push(project.agent("Support line"), { project });
+        expect(retried.procedures.Orders.id).toBe(err.result.procedures.Orders.id);
+        expect(retried.procedures["Cancel order"].id).toBe(err.result.procedures["Cancel order"].id);
+        expect(Object.keys(server.published(retried.agentId)).sort()).toEqual([
+            "Cancel order",
+            "Escalate",
+            "Orders",
+            "Refund policy",
+        ]);
+        expect(server.procedures.get(`${retried.agentId}/${MAIN_BRANCH}`)?.size).toBe(4);
+    });
+
+    it("pulls what is published: no draft-only folder, no draft visibility, no draft-only tool", async () => {
+        const server = new FakeServer();
+        server.addAgent("agent_1", { name: "A", conversation_config: {} });
+        server.addTool("tool_1", getOrder().toJSON());
+        const all = server.procedures;
+        server.addProcedure("agent_1", "agtprc_folder", { name: "Old name", type: "folder" });
+        server.addProcedure("agent_1", "agtprc_new_folder", { name: "Unpublished", type: "folder" });
+        server.addProcedure(
+            "agent_1",
+            "agtprc_notes",
+            { name: "Notes", type: "free_form", trigger: "Always", content: 'Use [tool id="tool_1"].' },
+            {
+                draft: {
+                    content: 'Use [tool id="tool_gone"].',
+                    visibility: { expression: { type: "boolean_literal", value: false } },
+                },
+            },
+        );
+        const stored = (id: string): any => all.get(`agent_1/${MAIN_BRANCH}`)?.get(id);
+        stored("agtprc_folder").draft = { ...stored("agtprc_folder").published, name: "New name" };
+        stored("agtprc_new_folder").draft = stored("agtprc_new_folder").published;
+        stored("agtprc_new_folder").published = undefined;
+
+        const agent = await server.client().conversationalAi.agents.pull("agent_1");
+        expect(agent.procedures().map((p) => p.name)).toEqual(["Old name", "Notes"]);
+        const notes = agent.procedures()[1];
+        expect(notes.visibility).toBeUndefined();
+        expect(notes.tools().map((t) => t.name)).toEqual(["get_order"]);
+        expect(server.calls.some((c) => c.path.endsWith("/tools/tool_gone"))).toBe(false);
+    });
+
+    it("records a pulled branch's procedures under the branch, whatever the branch's agent is named", async () => {
+        const config = (name: string): string =>
+            JSON.stringify({ name, conversation_config: {}, platform_settings: {}, tags: [] });
+        const project = AgentProject.fromFiles({
+            "agents.json": JSON.stringify({
+                agents: [
+                    {
+                        config: "agent_configs/support.json",
+                        id: "agent_1",
+                        branches: { beta: { branch_id: "agtbrch_beta", config: "agent_configs/support.beta.json" } },
+                    },
+                ],
+            }),
+            "agent_configs/support.json": config("Support"),
+            "agent_configs/support.beta.json": config("Support"),
+        });
+        const server = new FakeServer();
+        server.addAgent("agent_1", JSON.parse(config("Support")));
+        server.branches.set("agent_1/agtbrch_beta", JSON.parse(config("Support beta")));
+        server.addProcedure(
+            "agent_1",
+            "agtprc_1",
+            { name: "Main", type: "free_form", trigger: "Always", content: "Hi" },
+            { branchId: "agtbrch_beta" },
+        );
+
+        await server.client().conversationalAi.agents.pull("agent_1", { project, branchId: "agtbrch_beta" });
+        expect(JSON.parse(project.toFiles()["procedures.json"]).procedures).toEqual([
+            {
+                agent: "agent_configs/support.beta.json",
+                type: "free_form",
+                config: "procedure_configs/support.beta/Main.json",
+                id: "agtprc_1",
+            },
+        ]);
+    });
+
+    it("never gives a new procedure the file name of another one's markdown", () => {
+        const tree = readTree(PROJECT);
+        const config = "procedure_configs/support/Refund-policy.json";
+        tree["procedure_configs/support/Notes.md"] = tree["procedure_configs/support/Refund-policy.md"];
+        delete tree["procedure_configs/support/Refund-policy.md"];
+        tree[config] = tree[config].replace("Refund-policy.md", "Notes.md");
+        const project = AgentProject.fromFiles(tree);
+        const notes = Procedure.freeForm("Notes", { trigger: "Always" }).write("Mine.");
+        project._recordProcedures(
+            project.agent("Support"),
+            undefined,
+            [{ procedure: notes, id: "agtprc_notes", config: notes.toJSON() }],
+            { keepOthers: true },
+        );
+
+        const files = project.toFiles();
+        expect(files["procedure_configs/support/Notes.md"]).toBe(tree["procedure_configs/support/Notes.md"]);
+        expect(files["procedure_configs/support/Notes-1.md"]).toBe("Mine.");
+        expect(JSON.parse(files["procedure_configs/support/Notes-1.json"]).content_file).toBe("Notes-1.md");
+    });
+});
