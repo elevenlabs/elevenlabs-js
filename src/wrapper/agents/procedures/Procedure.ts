@@ -9,7 +9,6 @@ import { toolPlaceholder } from "../workflow/WorkflowGraph";
 import { error, type ProcedureIssue, ProcedureValidationError } from "./errors";
 import {
     ProcedureContext,
-    procedurePlaceholder,
     procedurePlaceholderName,
     type SayOptions,
     SERIALIZER_OPTIONS,
