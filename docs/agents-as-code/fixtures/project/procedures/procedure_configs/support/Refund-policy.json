@@ -1,0 +1,6 @@
+{
+    "content_file": "Refund-policy.md",
+    "name": "Refund policy",
+    "trigger": "When the user asks about refunds",
+    "type": "free_form"
+}

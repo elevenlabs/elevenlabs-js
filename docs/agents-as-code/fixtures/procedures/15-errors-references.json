@@ -1,0 +1,63 @@
+{
+  "name": "Errors: references",
+  "description": "A procedure calling itself, a free-form and a folder used as sub-procedures, and a system tool in a tool step.",
+  "procedure": {
+    "structured": [
+      "Bad"
+    ]
+  },
+  "ops": [
+    {
+      "op": "subProcedure",
+      "args": [
+        {
+          "procedure": "Bad"
+        }
+      ]
+    },
+    {
+      "op": "subProcedure",
+      "args": [
+        {
+          "procedure": "Notes",
+          "kind": "freeForm"
+        }
+      ]
+    },
+    {
+      "op": "subProcedure",
+      "args": [
+        {
+          "procedure": "Box",
+          "kind": "folder"
+        }
+      ]
+    },
+    {
+      "op": "tool",
+      "args": [
+        {
+          "tool": "end_call"
+        },
+        {
+          "onFailure": {
+            "steps": [
+              {
+                "op": "tell",
+                "args": [
+                  "x"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "errors": [
+    "self_reference",
+    "sub_procedure_not_structured",
+    "folder_has_content",
+    "invalid_tool"
+  ]
+}

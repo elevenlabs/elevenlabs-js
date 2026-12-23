@@ -49,6 +49,7 @@ describe("agents.push", () => {
                 show_order: { id: "tool_new_1", action: "created" },
                 get_order: { id: "tool_new_2", action: "created" },
             },
+            procedures: {},
         });
         const sent = server.agents.get("agent_new_3") as any;
         expect(sent.conversation_config.agent.prompt.tool_ids).toEqual(["tool_new_1"]);
@@ -136,6 +137,7 @@ describe("agents.push", () => {
                 show_order: { id: "tool_new_1", action: "created" },
                 get_order: { id: "tool_new_2", action: "created" },
             },
+            procedures: {},
         });
     });
 
@@ -465,5 +467,71 @@ describe("tools push doesn't manage", () => {
         // Adding the loaded MCP object back, while its id is still in toolIds, attaches it once.
         agent.addTool(mcp);
         expect(toolIdsOf()).toEqual(["tool_mcp", "tool_order"]);
+    });
+});
+
+describe("comparing with a tool as the API stores it", () => {
+    // What the live API returned for a webhook tool created with only a name, description, URL and one path param.
+    const stored = (description: string) => ({
+        type: "webhook",
+        name: "get_order",
+        description,
+        response_timeout_secs: 20,
+        disable_interruptions: false,
+        interruption_mode: "allow",
+        force_pre_tool_speech: false,
+        pre_tool_speech: "auto",
+        assignments: [],
+        tool_call_sound_behavior: "auto",
+        tool_error_handling_mode: "auto",
+        large_result_handling: { enabled: true, max_text_result_length: null, max_voice_result_length: null },
+        dynamic_variables: { dynamic_variable_placeholders: {} },
+        execution_mode: "immediate",
+        api_schema: {
+            request_headers: {},
+            kind: "webhook",
+            url: "https://api.example.com/orders/{order_id}",
+            method: "GET",
+            path_params_schema: {
+                order_id: {
+                    type: "string",
+                    description: "The order number",
+                    is_system_provided: false,
+                    dynamic_variable: "",
+                    allowed_values_dynamic_variable: "",
+                    constant_value: "",
+                    is_omitted: false,
+                },
+            },
+            content_type: "application/json",
+            auth_resolved_params: [],
+            mtls_auth_connection: null,
+            mtls_on_token_request: false,
+        },
+        block_concurrent_calls: false,
+        follow_redirects: false,
+        follow_redirects_allowed_domains: [],
+    });
+    const push = async (tool: Tool, description = "Look up an order by its number") => {
+        const server = new FakeServer();
+        server.addAgent("agent_1", { name: "A", conversation_config: {} });
+        server.addTool("tool_1", stored(description), ["agent_1"]);
+        const agent = new Agent("A", { prompt: "p", tools: [tool] });
+        const result = await server.client().conversationalAi.agents.push(agent, { agentId: "agent_1" });
+        return { result, writes: server.writes() };
+    };
+
+    it("leaves a tool alone when only the API's defaults differ", async () => {
+        const { result, writes } = await push(getOrder());
+        expect(result.tools.get_order).toEqual({ id: "tool_1", action: "unchanged" });
+        expect(writes).toEqual(["PATCH /v1/convai/agents/agent_1"]);
+    });
+
+    it("still updates a tool whose definition differs", async () => {
+        const changed = await push(getOrder("Find an order"));
+        expect(changed.result.tools.get_order.action).toBe("updated");
+
+        const nonDefault = await push(getOrder().options({ responseTimeoutSecs: 30 }));
+        expect(nonDefault.result.tools.get_order.action).toBe("updated");
     });
 });

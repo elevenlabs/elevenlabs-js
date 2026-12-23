@@ -1,0 +1,91 @@
+{
+  "name": "Errors: failure handlers",
+  "description": "An empty handler, a tool call and a branch inside a handler, and retry before another step.",
+  "procedure": {
+    "structured": [
+      "Bad"
+    ]
+  },
+  "ops": [
+    {
+      "op": "tool",
+      "args": [
+        {
+          "tool": "a"
+        },
+        {
+          "onFailure": {
+            "steps": []
+          }
+        }
+      ]
+    },
+    {
+      "op": "tool",
+      "args": [
+        {
+          "tool": "b"
+        },
+        {
+          "onFailure": {
+            "steps": [
+              {
+                "op": "retry"
+              },
+              {
+                "op": "tell",
+                "args": [
+                  "x"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "op": "tool",
+      "args": [
+        {
+          "tool": "c"
+        },
+        {
+          "onFailure": {
+            "steps": [
+              {
+                "op": "tool",
+                "args": [
+                  {
+                    "tool": "d"
+                  }
+                ]
+              },
+              {
+                "op": "when",
+                "args": [
+                  "x",
+                  {
+                    "steps": [
+                      {
+                        "op": "tell",
+                        "args": [
+                          "y"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "errors": [
+    "empty_steps",
+    "retry_not_last",
+    "tool_in_failure_handler",
+    "nested_branch"
+  ]
+}

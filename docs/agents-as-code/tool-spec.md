@@ -198,6 +198,39 @@ The workflow spec's rules apply. Tool-specific notes:
 - **`required`.** Emitted in property insertion order, and left out when empty. A loaded schema keeps its `required` order for the properties it still has; new required properties follow in insertion order.
 - **Arrays the program builds** (`assignments`, `transfers`, `required_constraints`) keep call order.
 - **API defaults.** A config pulled from the API fills unset fields with defaults: `""` for `description` and `dynamic_variable`, `""` for a literal's `constant_value`, `false` for `is_system_provided` and `is_omitted`, and empty `required` and `properties`. A loaded default is not a value source. It is written back as loaded, and setting that field replaces it. `null` values are read as absent and are not written back.
+
+### Comparing with the API
+
+The API fills a stored tool with defaults for every field nobody set, so a tool read back never has the same JSON as the one that was sent. `push` therefore compares two configs only after taking these out of both:
+
+1. **`null`, at every level.** The API returns it for any optional field that isn't set. The inside of a literal's `constant_value` is the user's data and is never touched.
+2. **Named defaults**, each only in the field it belongs to and only when the field has exactly this value:
+
+| Where | Field | Default |
+|---|---|---|
+| top level | `response_timeout_secs` | `20` |
+| top level | `disable_interruptions`, `force_pre_tool_speech`, `block_concurrent_calls`, `follow_redirects`, `expects_response` | `false` |
+| top level | `interruption_mode` | `"allow"` |
+| top level | `pre_tool_speech`, `tool_call_sound_behavior`, `tool_error_handling_mode` | `"auto"` |
+| top level | `execution_mode` | `"immediate"` |
+| top level | `assignments`, `follow_redirects_allowed_domains` | `[]` |
+| top level | `large_result_handling` | `{ "enabled": true }` (what is left of it after step 1) |
+| top level | `dynamic_variables` | `{ "dynamic_variable_placeholders": {} }` |
+| `api_schema` | `request_headers` | `{}` |
+| `api_schema` | `content_type` | `"application/json"` |
+| `api_schema` | `auth_resolved_params` | `[]` |
+| `api_schema` | `mtls_on_token_request` | `false` |
+| parameter schema | `description`, `dynamic_variable`, `allowed_values_dynamic_variable`, `constant_value` | `""` |
+| parameter schema | `is_system_provided`, `is_omitted` | `false` |
+| parameter schema | `required` | `[]` |
+| parameter schema | `properties` | `{}` |
+
+A parameter schema is each value of `api_schema.path_params_schema`, `api_schema.query_params_schema`, `api_schema.request_body_schema`, a client tool's `parameters`, and every schema under those in `properties` and `items`.
+
+Nothing else is dropped. An explicit `false`, `""`, `[]` or `{}` in any other field (a header with an empty value, `large_result_handling.enabled: false`, a literal `false`) is a real setting and counts as a difference. The result is used for the comparison and nothing else: it is not sent and not written to a file.
+
+- A field set in code to its default equals an unset one, which is what the API stores either way.
+- The table was read from a webhook tool on 2026-12-23; `expects_response` is from the API schema, not from a stored client tool. A default the API adds later, or one for another tool type, shows as a tool that is `"updated"` on every push; add it here and in every implementation.
 - **Loaded fields the builder doesn't model** (such as a loaded `request_headers` value of a kind `Header` doesn't cover) are kept exactly as loaded.
 
 ## Validation

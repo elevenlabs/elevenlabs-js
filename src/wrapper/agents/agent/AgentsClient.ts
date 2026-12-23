@@ -16,6 +16,10 @@ export class AgentsClient extends GeneratedAgentsClient {
      *    project's `tools.json`, or, without a project, from the tools the agent (`agentId`) already uses, by name:
      *    on its main branch, or on `branchId` when given. Tools other agents use are never touched.
      * 3. Creates the agent, or updates it, with the tools' ids filled in.
+     * 4. If the agent has procedures: creates the new ones, updates the drafts of those that changed, and publishes
+     *    them with the agent. Procedures on the agent that aren't in code are left alone and reported as
+     *    `"unmanaged"`, or removed with `pruneProcedures`. If one of them has unpublished changes, `push` stops
+     *    before writing anything, since publishing can't leave a draft out.
      *
      * Settings the SDK doesn't model, kept from a loaded config, are sent too. Tools the agent stops using are
      * reported as `"detached"`, not deleted.
@@ -29,12 +33,12 @@ export class AgentsClient extends GeneratedAgentsClient {
      * await client.conversationalAi.agents.push(agent, { project });            // or let a project track the ids
      */
     public push(agent: Agent, options: AgentPushOptions = {}): Promise<AgentPushResult> {
-        return pushAgent({ agents: this, tools: this._pushTools() }, agent, options);
+        return pushAgent({ agents: this, tools: this._pushTools(), options: this._options }, agent, options);
     }
 
     /**
-     * Loads an existing agent as an `Agent`, with its webhook and client tools as `Tool` objects. With a project, also
-     * writes the agent and its tools there, in the CLI's layout, and records their ids.
+     * Loads an existing agent as an `Agent`, with its webhook and client tools as `Tool` objects and its published
+     * procedures as `Procedure` objects. With a project, also writes the agent, its tools and its procedures there, in the CLI's layout, and records their ids.
      *
      * @example
      * const agent = await client.conversationalAi.agents.pull(agentId, { project });
@@ -42,7 +46,7 @@ export class AgentsClient extends GeneratedAgentsClient {
      * await client.conversationalAi.agents.push(agent, { project });
      */
     public pull(agentId: string, options: AgentPullOptions = {}): Promise<Agent> {
-        return pullAgent({ agents: this, tools: this._pushTools() }, agentId, options);
+        return pullAgent({ agents: this, tools: this._pushTools(), options: this._options }, agentId, options);
     }
 
     private _pushTools(): GeneratedToolsClient {

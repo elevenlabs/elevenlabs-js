@@ -1,0 +1,61 @@
+{
+    "folder_parent_id": "agtprc_orders",
+    "name": "Cancel order",
+    "some_future_field": {
+        "kept": true
+    },
+    "steps": [
+        {
+            "instruction": "Ask the user for their order ID.",
+            "type": "ask"
+        },
+        {
+            "on_failure": {
+                "branches": [],
+                "fallback": [
+                    {
+                        "instruction": "Apologize and say you will try once more.",
+                        "type": "tell"
+                    },
+                    {
+                        "max_retries": 1,
+                        "type": "retry"
+                    }
+                ]
+            },
+            "tool_id": "tool_lookup",
+            "tool_name": "lookup_order",
+            "type": "tool_call"
+        },
+        {
+            "on_failure": {
+                "branches": [],
+                "fallback": [
+                    {
+                        "procedure_id": "agtprc_escalate",
+                        "type": "sub_procedure"
+                    }
+                ]
+            },
+            "tool_id": "tool_external",
+            "tool_name": "cancel_order",
+            "type": "tool_call"
+        },
+        {
+            "detail": {
+                "kept": true
+            },
+            "type": "some_future_step"
+        },
+        {
+            "message": "Your order is cancelled. Goodbye.",
+            "type": "say"
+        },
+        {
+            "system_tool_name": "end_call",
+            "type": "system_tool"
+        }
+    ],
+    "trigger": "When the user asks to cancel an order",
+    "type": "deterministic"
+}

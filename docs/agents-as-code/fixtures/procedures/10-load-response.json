@@ -1,0 +1,25 @@
+{
+  "name": "Load an API response",
+  "description": "A get-draft response: content is a JSON string, a trigger inside it is dropped, and response-only fields are not part of the config.",
+  "from": {
+    "procedure_id": "agtprc_1",
+    "name": "Greet",
+    "type": "deterministic",
+    "trigger": "When the call starts",
+    "has_draft": true,
+    "guardrails": [],
+    "content": "{\"trigger\":\"ignored\",\"steps\":[{\"type\":\"say\",\"message\":\"Hello.\"}]}"
+  },
+  "expected": {
+    "name": "Greet",
+    "steps": [
+      {
+        "message": "Hello.",
+        "type": "say"
+      }
+    ],
+    "trigger": "When the call starts",
+    "type": "deterministic"
+  },
+  "expectedContent": "{\"steps\":[{\"message\":\"Hello.\",\"type\":\"say\"}]}"
+}

@@ -1,0 +1,11 @@
+{
+    "name": "Escalate",
+    "steps": [
+        {
+            "instruction": "Say you are passing the case to a colleague.",
+            "type": "tell"
+        }
+    ],
+    "trigger": "",
+    "type": "deterministic"
+}

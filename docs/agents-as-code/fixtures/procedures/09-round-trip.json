@@ -1,0 +1,84 @@
+{
+  "name": "Round trip",
+  "description": "A config with a step type and fields this SDK doesn't model, an unknown folder id and an unknown top-level field is written back unchanged.",
+  "from": {
+    "custom_field": {
+      "b": 1,
+      "a": 2
+    },
+    "folder_parent_id": "agtprc_folder",
+    "name": "Future",
+    "steps": [
+      {
+        "type": "ask",
+        "instruction": "Ask.",
+        "future_flag": true
+      },
+      {
+        "type": "wait",
+        "seconds": 3
+      },
+      {
+        "type": "branch",
+        "branches": [
+          {
+            "condition": {
+              "type": "llm",
+              "condition": "Yes",
+              "label": "x"
+            },
+            "steps": [
+              {
+                "type": "tell",
+                "instruction": "Ok."
+              }
+            ]
+          }
+        ],
+        "fallback": []
+      }
+    ],
+    "trigger": "When needed",
+    "type": "deterministic"
+  },
+  "expected": {
+    "custom_field": {
+      "a": 2,
+      "b": 1
+    },
+    "folder_parent_id": "agtprc_folder",
+    "name": "Future",
+    "steps": [
+      {
+        "future_flag": true,
+        "instruction": "Ask.",
+        "type": "ask"
+      },
+      {
+        "seconds": 3,
+        "type": "wait"
+      },
+      {
+        "branches": [
+          {
+            "condition": {
+              "condition": "Yes",
+              "label": "x",
+              "type": "llm"
+            },
+            "steps": [
+              {
+                "instruction": "Ok.",
+                "type": "tell"
+              }
+            ]
+          }
+        ],
+        "fallback": [],
+        "type": "branch"
+      }
+    ],
+    "trigger": "When needed",
+    "type": "deterministic"
+  }
+}

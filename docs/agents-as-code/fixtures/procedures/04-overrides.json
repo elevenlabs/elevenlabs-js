@@ -1,0 +1,99 @@
+{
+  "name": "Schema overrides",
+  "description": "Every override source, emitted with sorted paths.",
+  "procedure": {
+    "structured": [
+      "Update ticket",
+      {
+        "trigger": "When a ticket needs updating"
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "tool",
+      "args": [
+        {
+          "tool": "update_ticket"
+        },
+        {
+          "schemaOverrides": {
+            "request_body.status": {
+              "constant": "pending"
+            },
+            "request_body.ticket_id": {
+              "variable": "ticket_id"
+            },
+            "request_body.note": {
+              "llm": {
+                "prompt": "A one-line summary"
+              }
+            },
+            "request_body.plain": {
+              "llm": {}
+            },
+            "request_body.internal": {
+              "omit": true
+            }
+          },
+          "onFailure": {
+            "steps": [
+              {
+                "op": "tell",
+                "args": [
+                  "Say the update failed."
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ids": {
+    "tools": {
+      "update_ticket": "tool_9"
+    }
+  },
+  "expected": {
+    "name": "Update ticket",
+    "steps": [
+      {
+        "on_failure": {
+          "branches": [],
+          "fallback": [
+            {
+              "instruction": "Say the update failed.",
+              "type": "tell"
+            }
+          ]
+        },
+        "schema_overrides": {
+          "request_body.internal": {
+            "source": "omit"
+          },
+          "request_body.note": {
+            "prompt": "A one-line summary",
+            "source": "llm"
+          },
+          "request_body.plain": {
+            "source": "llm"
+          },
+          "request_body.status": {
+            "constant_value": "pending",
+            "source": "constant"
+          },
+          "request_body.ticket_id": {
+            "dynamic_variable": "ticket_id",
+            "source": "dynamic_variable"
+          }
+        },
+        "tool_id": "tool_9",
+        "tool_name": "update_ticket",
+        "type": "tool_call"
+      }
+    ],
+    "trigger": "When a ticket needs updating",
+    "type": "deterministic"
+  }
+}

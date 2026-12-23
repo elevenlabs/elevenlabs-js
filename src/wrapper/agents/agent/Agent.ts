@@ -1,5 +1,8 @@
 import type * as ElevenLabs from "../../../api/index";
 import * as serializers from "../../../serialization/index";
+import { ProcedureValidationError } from "../procedures/errors";
+import type { Procedure } from "../procedures/Procedure";
+import { toolPlaceholderName } from "../procedures/Steps";
 import { type SystemTool, Tool } from "../tools/Tool";
 import { sortKeys } from "../workflow/util";
 import { Workflow } from "../workflow/Workflow";
@@ -37,6 +40,11 @@ export interface AgentOptions {
     /** The agent's workflow. Its tool nodes can take `Tool` objects, which `agents.push()` manages too. */
     workflow?: Workflow;
     /**
+     * The agent's procedures, folders included. `agents.push()` creates, updates and publishes them. Replaces the
+     * agent's procedures on `update()`.
+     */
+    procedures?: Procedure[];
+    /**
      * Any other conversation settings, merged under the typed options above. Setting a field here that a typed option
      * also sets is reported by `validate()`.
      */
@@ -64,6 +72,8 @@ export interface AgentLoadOptions {
      * other ids, including tools of other kinds such as `mcp`, stay as `toolIds`.
      */
     toolsById?: Record<string, Tool> | Map<string, Tool>;
+    /** The agent's procedures. They live outside the agent config, so they are passed alongside it. */
+    procedures?: Procedure[];
 }
 
 type TypedKey = "prompt" | "firstMessage" | "language" | "llm" | "temperature" | "voiceId" | "ttsModel";
@@ -126,6 +136,7 @@ export class Agent {
     private _tools: Tool[] = [];
     private _toolIds: string[] = [];
     private _workflow: Workflow | undefined;
+    private _procedures: Procedure[] = [];
     /** A loaded workflow nobody has edited yet, kept in API format so it round-trips exactly. */
     private _rawWorkflow: WireObject | undefined;
     private _toolsById: Map<string, Tool> = new Map();
@@ -204,6 +215,7 @@ export class Agent {
         if (isObject(workflow)) {
             agent._rawWorkflow = workflow;
         }
+        agent._procedures = [...(options.procedures ?? [])];
         return agent;
     }
 
@@ -226,7 +238,8 @@ export class Agent {
 
     /** Changes the agent. Typed options replace what was there; `conversationConfig` and `platformSettings` merge. */
     update(options: AgentOptions & { name?: string }): this {
-        const { name, tags, tools, toolIds, workflow, conversationConfig, platformSettings, ...typed } = options;
+        const { name, tags, tools, toolIds, workflow, procedures, conversationConfig, platformSettings, ...typed } =
+            options;
         if (name !== undefined) {
             this._name = name;
         }
@@ -250,6 +263,9 @@ export class Agent {
             this._workflow = workflow;
             this._rawWorkflow = undefined;
         }
+        if (procedures !== undefined) {
+            this._procedures = [...procedures];
+        }
         if (conversationConfig !== undefined) {
             this._rawConversationConfig.push(conversationConfig);
         }
@@ -266,14 +282,55 @@ export class Agent {
         return this;
     }
 
+    /** Adds a procedure or a folder of procedures. */
+    addProcedure(procedure: Procedure): this {
+        this._procedures.push(procedure);
+        return this;
+    }
+
     /**
-     * Every webhook and client tool the agent and its workflow use, each once: the tools `agents.push()` creates or
-     * updates. System tools aren't included; they live inside the agent's config. Nor are tools of other kinds (such
+     * The agent's procedures and every procedure they reference, each once, in first-use order: the procedures
+     * `agents.push()` creates, updates and publishes. A folder comes before its members.
+     */
+    procedures(): Procedure[] {
+        const seen = new Set<Procedure>();
+        const visiting = new Set<Procedure>();
+        const ordered: Procedure[] = [];
+        const visit = (procedure: Procedure): void => {
+            if (seen.has(procedure) || visiting.has(procedure)) {
+                return;
+            }
+            visiting.add(procedure);
+            if (procedure._folder !== undefined) {
+                visit(procedure._folder);
+            }
+            visiting.delete(procedure);
+            if (seen.has(procedure)) {
+                return;
+            }
+            seen.add(procedure);
+            ordered.push(procedure);
+            for (const member of procedure.asFolder()?.members ?? []) {
+                visit(member);
+            }
+            for (const referenced of procedure.procedures()) {
+                visit(referenced);
+            }
+        };
+        for (const procedure of this._procedures) {
+            visit(procedure);
+        }
+        return ordered;
+    }
+
+    /**
+     * Every webhook and client tool the agent, its workflow and its procedures use, each once: the tools
+     * `agents.push()` creates or updates. System tools aren't included; they live inside the agent's config. Nor are tools of other kinds (such
      * as `mcp`): they stay attached by the id the agent was loaded with, as pull leaves them.
      */
     tools(): Tool[] {
         const seen = new Set<Tool>();
-        return [...this._tools, ...this._workflowTools()].filter((tool) => {
+        return [...this._tools, ...this._workflowTools(), ...this._procedureTools()].filter((tool) => {
             if (!isManaged(tool) || seen.has(tool)) {
                 return false;
             }
@@ -289,6 +346,12 @@ export class Agent {
     private _knownId(tool: Tool): string | undefined {
         const ids = [...this._toolsById].filter(([, t]) => t === tool).map(([id]) => id);
         return ids.sort()[0];
+    }
+
+    private _procedureTools(structuredOnly = false): Tool[] {
+        return this.procedures()
+            .filter((procedure) => !structuredOnly || procedure.kind === "structured")
+            .flatMap((procedure) => procedure.tools());
     }
 
     private _workflowTools(): Tool[] {
@@ -384,7 +447,7 @@ export class Agent {
 
         // Tools: every one validates, and no two different tools share a name.
         const byName = new Map<string, Tool>();
-        const everyTool = [...this._tools, ...this._workflowTools()];
+        const everyTool = [...this._tools, ...this._workflowTools(), ...this._procedureTools()];
         for (const tool of everyTool) {
             const other = byName.get(tool.name);
             if (other !== undefined && other !== tool) {
@@ -442,6 +505,28 @@ export class Agent {
             }
             setPath(config, TOOL_IDS_PATH, keepOrder([...this._toolIds, ...attached], this._loadedToolIds));
         }
+        // A structured procedure can only call tools attached to the agent.
+        const current = getPath(config, TOOL_IDS_PATH);
+        const withProcedureTools = Array.isArray(current) ? [...(current as string[])] : [];
+        for (const tool of this._procedureTools(true)) {
+            const id = idOf(tool);
+            if (tool.kind !== "system" && !withProcedureTools.includes(id)) {
+                withProcedureTools.push(id);
+            }
+        }
+        // So do the tools their steps call by id (toolById(), or a loaded id that matched no Tool object).
+        for (const procedure of this.procedures()) {
+            for (const id of stepToolIds(procedure.asStructured()?.steps)) {
+                if (!withProcedureTools.includes(id)) {
+                    withProcedureTools.push(id);
+                }
+            }
+        }
+        if (withProcedureTools.length > (Array.isArray(current) ? current.length : 0)) {
+            setPath(config, TOOL_IDS_PATH, withProcedureTools);
+        }
+
+        checkProcedures(this.procedures(), issues);
         for (const tool of system) {
             const path = [...BUILT_IN_TOOLS_PATH, tool.systemToolType];
             if (getPath(raw, path) !== undefined) {
@@ -539,6 +624,71 @@ export class Agent {
         config.platform_settings = config.platform_settings ?? {};
         config.tags = this._tags ?? [];
         return sortKeys(config) as WireObject;
+    }
+}
+
+/** The tool ids a tree of steps calls directly, at any depth, in order. Placeholders for `Tool` objects are left out. */
+function stepToolIds(value: unknown): string[] {
+    if (Array.isArray(value)) {
+        return value.flatMap(stepToolIds);
+    }
+    if (!isObject(value)) {
+        return [];
+    }
+    const own =
+        value.type === "tool_call" &&
+        typeof value.tool_id === "string" &&
+        toolPlaceholderName(value.tool_id) === undefined
+            ? [value.tool_id]
+            : [];
+    // An override's constant is the user's data: a tool_call-shaped value in it isn't a step.
+    const nested = Object.entries(value).flatMap(([key, item]) => (key === "constant_value" ? [] : stepToolIds(item)));
+    return [...own, ...nested];
+}
+
+/** The agent-level procedure checks: each one's own, names, folders, and sub-procedures nothing calls. */
+function checkProcedures(procedures: Procedure[], issues: AgentIssue[]): void {
+    const byName = new Map<string, Procedure>();
+    const referenced = new Set<Procedure>(procedures.flatMap((procedure) => procedure.procedures()));
+    for (const procedure of procedures) {
+        const path = `procedures.${procedure.name}`;
+        if (byName.has(procedure.name)) {
+            issues.push({
+                code: "duplicate_procedure_name",
+                severity: "error",
+                message: `Two different procedures are named "${procedure.name}"`,
+                path,
+            });
+            continue;
+        }
+        byName.set(procedure.name, procedure);
+        try {
+            procedure.validate();
+        } catch (err) {
+            if (!(err instanceof ProcedureValidationError)) {
+                throw err;
+            }
+            issues.push({ code: "invalid_procedure", severity: "error", message: err.message, path });
+        }
+        for (const member of procedure.asFolder()?.members ?? []) {
+            if (member._folder !== procedure) {
+                issues.push({
+                    code: "duplicate_folder_member",
+                    severity: "error",
+                    message: `Procedure "${member.name}" is in two folders; it can be in one`,
+                    path: `procedures.${member.name}`,
+                });
+            }
+        }
+        const callable = procedure.kind === "structured" || procedure.kind === "freeForm";
+        if (callable && procedure.trigger.trim() === "" && !referenced.has(procedure)) {
+            issues.push({
+                code: "uncalled_sub_procedure",
+                severity: "warning",
+                message: `Procedure "${procedure.name}" has no trigger and nothing references it, so it never runs`,
+                path,
+            });
+        }
     }
 }
 

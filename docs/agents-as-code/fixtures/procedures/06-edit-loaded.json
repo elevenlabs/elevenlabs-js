@@ -1,0 +1,142 @@
+{
+  "name": "Edit a loaded procedure",
+  "description": "Loads a config, turns known ids into objects, then removes, inserts and replaces steps and renames it. Ids come back from the id maps.",
+  "from": {
+    "name": "Cancel order",
+    "trigger": "When the user asks to cancel",
+    "type": "deterministic",
+    "steps": [
+      {
+        "type": "ask",
+        "instruction": "Ask for the order ID."
+      },
+      {
+        "type": "tool_call",
+        "tool_id": "tool_1",
+        "tool_name": "get_order",
+        "on_failure": {
+          "branches": [],
+          "fallback": [
+            {
+              "type": "tell",
+              "instruction": "Apologize."
+            }
+          ]
+        }
+      },
+      {
+        "type": "sub_procedure",
+        "procedure_id": "agtprc_1"
+      },
+      {
+        "type": "say",
+        "message": "Bye."
+      }
+    ]
+  },
+  "load": {
+    "tools": {
+      "tool_1": "get_order"
+    },
+    "procedures": {
+      "agtprc_1": "Escalate"
+    }
+  },
+  "ops": [
+    {
+      "op": "removeStep",
+      "args": [
+        3
+      ]
+    },
+    {
+      "op": "insertAt",
+      "args": [
+        0,
+        {
+          "steps": [
+            {
+              "op": "say",
+              "args": [
+                "Hello."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "replaceStep",
+      "args": [
+        1,
+        {
+          "steps": [
+            {
+              "op": "ask",
+              "args": [
+                "Ask for the order number."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "endCall"
+    },
+    {
+      "op": "update",
+      "args": [
+        {
+          "name": "Cancel an order",
+          "trigger": "When the user wants to cancel"
+        }
+      ]
+    }
+  ],
+  "ids": {
+    "tools": {
+      "get_order": "tool_77"
+    },
+    "procedures": {
+      "Escalate": "agtprc_77"
+    }
+  },
+  "expected": {
+    "name": "Cancel an order",
+    "steps": [
+      {
+        "message": "Hello.",
+        "type": "say"
+      },
+      {
+        "instruction": "Ask for the order number.",
+        "type": "ask"
+      },
+      {
+        "on_failure": {
+          "branches": [],
+          "fallback": [
+            {
+              "instruction": "Apologize.",
+              "type": "tell"
+            }
+          ]
+        },
+        "tool_id": "tool_77",
+        "tool_name": "get_order",
+        "type": "tool_call"
+      },
+      {
+        "procedure_id": "agtprc_77",
+        "type": "sub_procedure"
+      },
+      {
+        "system_tool_name": "end_call",
+        "type": "system_tool"
+      }
+    ],
+    "trigger": "When the user wants to cancel",
+    "type": "deterministic"
+  }
+}

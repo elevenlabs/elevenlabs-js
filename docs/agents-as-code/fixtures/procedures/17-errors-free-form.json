@@ -1,0 +1,31 @@
+{
+  "name": "Errors: free-form",
+  "description": "A folder referenced from free-form content.",
+  "procedure": {
+    "freeForm": [
+      "Bad"
+    ]
+  },
+  "ops": [
+    {
+      "op": "tool",
+      "args": [
+        {
+          "tool": "get_order"
+        }
+      ]
+    },
+    {
+      "op": "procedure",
+      "args": [
+        {
+          "procedure": "Box",
+          "kind": "folder"
+        }
+      ]
+    }
+  ],
+  "errors": [
+    "folder_has_content"
+  ]
+}
