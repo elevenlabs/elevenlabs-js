@@ -255,10 +255,13 @@ export class SpeechEngineSession {
 
     private async streamResponse(stream: AsyncIterable<unknown>): Promise<void> {
         const eventId = this.currentEventId;
+        const signal = this.currentAbortController?.signal;
         let chunks = 0;
         for await (const chunk of stream) {
-            if (this.closed) {
-                this.log(`stream stopped: session closed after ${chunks} chunks, event_id=${eventId}`);
+            if (this.closed || signal?.aborted) {
+                this.log(
+                    `stream stopped: ${this.closed ? "session closed" : "interrupted"} after ${chunks} chunks, event_id=${eventId}`,
+                );
                 return;
             }
             const text = this.extractText(chunk);
@@ -267,7 +270,7 @@ export class SpeechEngineSession {
                 this.sendAgentResponse(text, false, eventId);
             }
         }
-        if (!this.closed) {
+        if (!this.closed && !signal?.aborted) {
             this.log(`stream complete: ${chunks} chunks sent, event_id=${eventId}`);
             this.sendAgentResponse("", true, eventId);
         }
