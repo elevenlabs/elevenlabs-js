@@ -327,6 +327,56 @@ describe("SpeechEngineSession", () => {
         expect(chunks[1]).toEqual({ type: "agent_response", content: "second", event_id: 7, is_final: false });
     });
 
+    it("stops streaming and omits terminator when interrupted by a new user_transcript", async () => {
+        ws.receiveMessage({ type: "user_transcript", user_transcript: transcript, event_id: 8 });
+
+        let releaseNext!: () => void;
+        const nextReady = new Promise<void>((resolve) => {
+            releaseNext = resolve;
+        });
+
+        async function* stubbornStream() {
+            yield "old-first";
+            await nextReady;
+            yield "old-stale";
+        }
+
+        const streaming = session.sendResponse(stubbornStream());
+        await new Promise((r) => setTimeout(r, 10));
+
+        ws.receiveMessage({ type: "user_transcript", user_transcript: transcript2, event_id: 9 });
+        releaseNext();
+        await streaming;
+
+        const sent = ws.sent.map((s) => JSON.parse(s));
+        expect(sent).toEqual([{ type: "agent_response", content: "old-first", event_id: 8, is_final: false }]);
+    });
+
+    it("stops streaming and omits terminator when a protocol close message arrives mid-stream", async () => {
+        ws.receiveMessage({ type: "user_transcript", user_transcript: transcript, event_id: 10 });
+
+        let releaseNext!: () => void;
+        const nextReady = new Promise<void>((resolve) => {
+            releaseNext = resolve;
+        });
+
+        async function* stubbornStream() {
+            yield "before-close";
+            await nextReady;
+            yield "after-close";
+        }
+
+        const streaming = session.sendResponse(stubbornStream());
+        await new Promise((r) => setTimeout(r, 10));
+
+        ws.receiveMessage({ type: "close" });
+        releaseNext();
+        await streaming;
+
+        const sent = ws.sent.map((s) => JSON.parse(s));
+        expect(sent).toEqual([{ type: "agent_response", content: "before-close", event_id: 10, is_final: false }]);
+    });
+
     // -----------------------------------------------------------------------
     // sendResponse (LLM stream formats)
     // -----------------------------------------------------------------------
