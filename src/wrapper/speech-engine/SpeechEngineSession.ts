@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { EventEmitter } from "node:events";
 import WebSocket from "ws";
 import {
@@ -5,12 +6,24 @@ import {
     type IncomingMessage,
     type SpeechEngineEventMap,
     type SpeechEngineEventName,
+    type TranscriptMessage,
     type WebSocketLike,
 } from "./types";
 import { SDK_VERSION } from "../../version";
 import { AUTH_SCHEME_HS256, AUTH_SCHEME_MLDSA, AUTH_SCHEME_NONE, type AuthScheme } from "./upstreamAuth";
 
 const SDK_NAME = "elevenlabs-js";
+
+/** One user transcript and the handlers answering it. */
+interface Turn {
+    session: SpeechEngineSession;
+    signal: AbortSignal;
+    /** True until every handler's promise settles. */
+    running: boolean;
+}
+
+/** The turn the current code was called from, so `sendResponse()` can tell whose reply it was given. */
+const turnContext = new AsyncLocalStorage<Turn>();
 
 /**
  * Wraps a WebSocket connection from the ElevenLabs Speech Engine API into a
@@ -29,7 +42,7 @@ const SDK_NAME = "elevenlabs-js";
  * wss.on("connection", (ws) => {
  *     const session = new SpeechEngine.Session(ws);
  *
- *     session.on(SpeechEngine.USER_TRANSCRIPT, async (transcript, { signal }) => {
+ *     session.on(SpeechEngine.USER_TRANSCRIPT, async (transcript, signal) => {
  *         const response = await llm.generate(transcript, { signal });
  *         session.sendResponse(response);
  *     });
@@ -102,6 +115,10 @@ export class SpeechEngineSession {
      * token-by-token responses, or an LLM stream that yields event objects
      * (e.g. an OpenAI Responses API stream). Event objects are automatically
      * parsed to extract text deltas.
+     *
+     * A reply from a handler that a newer transcript has interrupted is dropped,
+     * even if the handler never looked at its abort signal. This covers handlers
+     * that are still running, so await the work that leads up to the reply.
      */
     sendResponse(response: string | AsyncIterable<unknown>): Promise<void> {
         if (this.closed) {
@@ -113,6 +130,15 @@ export class SpeechEngineSession {
                 "Responses can only be sent in reply to a user transcript. " +
                 "To have the agent speak first, set a first message in your Speech Engine conversation config on the client.",
             );
+            return Promise.resolve();
+        }
+        // `currentEventId` already belongs to the newer transcript, so sending this
+        // would answer the new question with the reply to the old one. A turn whose
+        // handlers are done doesn't count: a connection opened during that turn and
+        // reused later still runs its callbacks in that turn's context.
+        const turn = turnContext.getStore();
+        if (turn?.session === this && turn.running && turn.signal.aborted) {
+            this.log(`dropping late response from an interrupted handler, event_id=${this.currentEventId} is current`);
             return Promise.resolve();
         }
         if (typeof response === "string") {
@@ -224,7 +250,7 @@ export class SpeechEngineSession {
                 this.log(`received transcript, event_id=${msg.event_id}, messages=${msg.user_transcript.length}`);
 
                 this.inTranscriptHandler = true;
-                this.emitter.emit("user_transcript", msg.user_transcript, this.currentAbortController.signal);
+                this.runTranscriptHandlers(msg.user_transcript, this.currentAbortController.signal);
                 break;
             }
 
@@ -251,6 +277,27 @@ export class SpeechEngineSession {
                 break;
             }
         }
+    }
+
+    /**
+     * Calls the transcript handlers like `emit()` would, but keeps their promises:
+     * they say when the turn is over, and a rejection (usually the LLM call that
+     * was just aborted) must not become an unhandled one, which ends the process.
+     */
+    private runTranscriptHandlers(transcript: TranscriptMessage[], signal: AbortSignal): void {
+        const turn: Turn = { session: this, signal, running: true };
+        const results = turnContext.run(turn, () =>
+            this.emitter.rawListeners("user_transcript").map((listener) => listener.call(this.emitter, transcript, signal)),
+        );
+        const handled = results.map((result) =>
+            Promise.resolve(result).catch((err) => {
+                if (isAbortError(err)) return;
+                this.emitError(err instanceof Error ? err : new Error(String(err)));
+            }),
+        );
+        void Promise.all(handled).then(() => {
+            turn.running = false;
+        });
     }
 
     private async streamResponse(stream: AsyncIterable<unknown>): Promise<void> {
