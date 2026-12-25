@@ -286,18 +286,24 @@ export class SpeechEngineSession {
      */
     private runTranscriptHandlers(transcript: TranscriptMessage[], signal: AbortSignal): void {
         const turn: Turn = { session: this, signal, running: true };
-        const results = turnContext.run(turn, () =>
-            this.emitter.rawListeners("user_transcript").map((listener) => listener.call(this.emitter, transcript, signal)),
-        );
-        const handled = results.map((result) =>
-            Promise.resolve(result).catch((err) => {
-                if (isAbortError(err)) return;
-                this.emitError(err instanceof Error ? err : new Error(String(err)));
-            }),
-        );
-        void Promise.all(handled).then(() => {
-            turn.running = false;
-        });
+        const handled: Promise<void>[] = [];
+        try {
+            for (const listener of this.emitter.rawListeners("user_transcript")) {
+                const result = turnContext.run(turn, () => listener.call(this.emitter, transcript, signal));
+                handled.push(
+                    Promise.resolve(result).catch((err) => {
+                        if (isAbortError(err)) return;
+                        this.emitError(err instanceof Error ? err : new Error(String(err)));
+                    }),
+                );
+            }
+        } finally {
+            // A listener that throws stops the later ones, like in `emit()`, but
+            // the promises of the earlier ones still need handling.
+            void Promise.all(handled).then(() => {
+                turn.running = false;
+            });
+        }
     }
 
     private async streamResponse(stream: AsyncIterable<unknown>): Promise<void> {

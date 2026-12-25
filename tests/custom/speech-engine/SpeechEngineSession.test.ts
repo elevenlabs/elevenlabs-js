@@ -567,6 +567,23 @@ describe("SpeechEngineSession", () => {
 
             expect(replies()).toEqual([{ type: "agent_response", content: "second", event_id: 2, is_final: false }]);
         });
+
+        it("still sends replies from a shared connection once the interrupted handler stops on its signal", async () => {
+            // Every reply arrives in the first turn's async context, because that turn opened the connection.
+            let onLlmMessage: ((text: string) => void) | undefined;
+            session.on(SpeechEngine.USER_TRANSCRIPT, async (_t, signal) => {
+                onLlmMessage ??= AsyncResource.bind((text: string) => void session.sendResponse(text));
+                await new Promise<void>((_, reject) => {
+                    signal.addEventListener("abort", () => reject(signal.reason));
+                });
+            });
+            ws.receiveMessage({ type: "user_transcript", user_transcript: transcript, event_id: 1 });
+            ws.receiveMessage({ type: "user_transcript", user_transcript: transcript2, event_id: 2 });
+            await settle();
+            onLlmMessage?.("second");
+
+            expect(replies()).toEqual([{ type: "agent_response", content: "second", event_id: 2, is_final: false }]);
+        });
     });
 
     it("does not leave an unhandled rejection when an interrupted handler rejects with an abort error", async () => {
@@ -587,6 +604,48 @@ describe("SpeechEngineSession", () => {
 
         expect(unhandled).not.toHaveBeenCalled();
         expect(onError).not.toHaveBeenCalled();
+    });
+
+    it("handles an earlier listener's rejection when a later listener throws", async () => {
+        const onError = jest.fn();
+        const unhandled = jest.fn();
+        const last = jest.fn();
+        process.on("unhandledRejection", unhandled);
+        session.on(SpeechEngine.ERROR, onError);
+        session.on(SpeechEngine.USER_TRANSCRIPT, async () => {
+            await Promise.resolve();
+            throw new Error("rejected");
+        });
+        session.on(SpeechEngine.USER_TRANSCRIPT, () => {
+            throw new Error("thrown");
+        });
+        session.on(SpeechEngine.USER_TRANSCRIPT, last);
+
+        ws.receiveMessage({ type: "user_transcript", user_transcript: transcript, event_id: 1 });
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        process.off("unhandledRejection", unhandled);
+
+        expect(unhandled).not.toHaveBeenCalled();
+        expect(onError.mock.calls.map(([err]) => err.message)).toEqual(["thrown", "rejected"]);
+        // emit() stops at a listener that throws, and so does this.
+        expect(last).not.toHaveBeenCalled();
+    });
+
+    it("ends the turn when a listener throws", async () => {
+        let reply: ((text: string) => void) | undefined;
+        session.on(SpeechEngine.ERROR, () => {});
+        session.on(SpeechEngine.USER_TRANSCRIPT, () => {
+            if (reply) return;
+            reply = AsyncResource.bind((text: string) => void session.sendResponse(text));
+            throw new Error("thrown");
+        });
+
+        ws.receiveMessage({ type: "user_transcript", user_transcript: transcript, event_id: 1 });
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        ws.receiveMessage({ type: "user_transcript", user_transcript: transcript2, event_id: 2 });
+        reply?.("second");
+
+        expect(JSON.parse(ws.sent[0])).toMatchObject({ content: "second", event_id: 2 });
     });
 
     it("emits error when a transcript handler rejects", async () => {
