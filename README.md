@@ -266,7 +266,9 @@ When auth is disabled the server accepts any client that can reach it and logs a
 | `init` | `onInit` | Session initialized with a conversation ID |
 | `close` | `onClose` | Clean disconnect from ElevenLabs |
 | `disconnected` | `onDisconnect` | WebSocket dropped unexpectedly |
-| `error` | `onError` | Protocol or WebSocket error |
+| `error` | `onError` | Protocol or WebSocket error, or an error thrown by your transcript handler |
+
+When the user interrupts, a reply from the handler that is still working on the previous transcript is dropped, so it can't be spoken as the answer to the new one. `await` the work that leads up to `sendResponse()`, as in the examples above: the SDK can only tell for handlers that are still running. If your replies arrive through callbacks on a connection that you reuse between transcripts, let the handler stop when its `signal` aborts. Until it does, the SDK can't tell replies on that connection from late ones and drops them.
 
 ## Agent workflows as code
 

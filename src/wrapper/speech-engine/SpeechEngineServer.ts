@@ -1,7 +1,7 @@
 import { createServer, type Server as HttpServer } from "node:http";
 import type { Duplex } from "node:stream";
 import WebSocket from "ws";
-import { isAbortError, type SpeechEngineCallbacks } from "./types";
+import type { SpeechEngineCallbacks } from "./types";
 import { SpeechEngineSession } from "./SpeechEngineSession";
 import { verifySpeechEngineJwt } from "./SpeechEngineResource";
 import {
@@ -198,13 +198,7 @@ export class SpeechEngineServer {
         const { onInit, onTranscript, onClose, onDisconnect, onError } = this.options;
         if (onInit) session.on("init", (id) => onInit.call(session, id, session));
         if (onTranscript) {
-            session.on("user_transcript", (t, s) => {
-                Promise.resolve(onTranscript.call(session, t, s, session)).catch((err) => {
-                    if (isAbortError(err)) return;
-                    const error = err instanceof Error ? err : new Error(String(err));
-                    if (onError) onError.call(session, error, session);
-                });
-            });
+            session.on("user_transcript", (t, s) => onTranscript.call(session, t, s, session));
         }
         if (onClose) session.on("close", () => onClose.call(session, session));
         if (onDisconnect) session.on("disconnected", () => onDisconnect.call(session, session));
