@@ -31,11 +31,13 @@ export interface MultipartResponse {
 export class Music {
     private _client: GeneratedMusic;
     private readonly _options: Music.Options;
+    private readonly _logger: core.logging.Logger;
     private _compositionPlan: CompositionPlanClient | undefined;
     private _finetunes: FinetunesClient | undefined;
 
     constructor(options: Music.Options = {}) {
         this._options = options;
+        this._logger = core.logging.createLogger(options.logging);
         this._client = new GeneratedMusic(options);
     }
 
@@ -305,9 +307,8 @@ export class Music {
                         const rawJson = JSON.parse(jsonLine);
                         // Convert snake_case keys to camelCase
                         jsonData = this.toCamelCase(rawJson);
-                        console.log("✓ Successfully parsed JSON metadata");
                     } catch (e) {
-                        console.warn("Failed to parse JSON:", e);
+                        this._logger.warn("Failed to parse JSON:", e);
                     }
                     break;
                 }
