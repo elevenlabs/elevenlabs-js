@@ -46,19 +46,61 @@ export async function pipeAudio(audio: AsyncIterable<Uint8Array>, stdin: NodeJS.
     }
 }
 
-export async function* toAsyncIterable(
+export function toAsyncIterable(
     stream: ReadableStream<Uint8Array>,
-): AsyncGenerator<Uint8Array<ArrayBufferLike>, void, unknown> {
-    const reader = stream.getReader();
-    try {
-        while (true) {
-            const { done, value } = await reader.read();
-            if (done) {
-                return;
-            }
-            yield value;
+): AsyncIterableIterator<Uint8Array<ArrayBufferLike>> {
+    let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+    let finished = false;
+
+    // Lock the stream lazily on the first read so constructing the iterator cannot throw
+    // (for example when the stream is already locked).
+    const getReader = (): ReadableStreamDefaultReader<Uint8Array> => {
+        if (!reader) {
+            reader = stream.getReader();
         }
-    } finally {
-        reader.releaseLock();
-    }
+        return reader;
+    };
+
+    const finish = async (): Promise<void> => {
+        if (finished) {
+            return;
+        }
+        finished = true;
+        const activeReader = reader;
+        if (!activeReader) {
+            // Never locked the stream (reader is acquired lazily), so cancel the source directly.
+            await stream.cancel().catch(() => {});
+            return;
+        }
+        await activeReader.cancel().catch(() => {});
+        activeReader.releaseLock();
+    };
+
+    return {
+        [Symbol.asyncIterator]() {
+            return this;
+        },
+        async next() {
+            if (finished) {
+                return { done: true, value: undefined };
+            }
+            try {
+                const activeReader = getReader();
+                const { done, value } = await activeReader.read();
+                if (done) {
+                    finished = true;
+                    activeReader.releaseLock();
+                    return { done: true, value: undefined };
+                }
+                return { done: false, value };
+            } catch (error) {
+                await finish();
+                throw error;
+            }
+        },
+        async return() {
+            await finish();
+            return { done: true, value: undefined };
+        },
+    };
 }

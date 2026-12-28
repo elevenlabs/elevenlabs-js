@@ -40,15 +40,20 @@ export async function stream(audio: ReadableStream<Uint8Array>): Promise<void> {
                             "mpv not found, necessary to stream audio.\n" +
                             "On mac you can install it with 'brew install mpv'.\n" +
                             "On linux and windows you can install it from https://mpv.io/",
-                    }),
+                        }),
                 );
                 return;
             }
             reject(new ElevenLabsError({ message: `Failed to start mpv: ${err.message}` }));
         });
-        pipeAudio(toAsyncIterable(audio), mpv.stdin).catch((error) => {
+        try {
+            pipeAudio(toAsyncIterable(audio), mpv.stdin).catch((error) => {
+                mpv.kill();
+                reject(error);
+            });
+        } catch (error) {
             mpv.kill();
             reject(error);
-        });
+        }
     });
 }
