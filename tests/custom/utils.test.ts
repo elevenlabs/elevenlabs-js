@@ -18,4 +18,16 @@ describe("toAsyncIterable", () => {
 
         expect(cancel).toHaveBeenCalledTimes(1);
     });
+
+    it("cancels the source stream while a read is pending", async () => {
+        const cancel = jest.fn(async () => {});
+        const source = new ReadableStream<Uint8Array>({ cancel });
+        const iterator = toAsyncIterable(source)[Symbol.asyncIterator]();
+
+        const pending = iterator.next();
+        await iterator.return?.();
+
+        expect(cancel).toHaveBeenCalledTimes(1);
+        await expect(pending).resolves.toEqual({ done: true, value: undefined });
+    });
 });

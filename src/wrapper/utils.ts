@@ -46,20 +46,45 @@ export async function pipeAudio(audio: AsyncIterable<Uint8Array>, stdin: NodeJS.
     }
 }
 
-export async function* toAsyncIterable(
+export function toAsyncIterable(
     stream: ReadableStream<Uint8Array>,
-): AsyncGenerator<Uint8Array<ArrayBufferLike>, void, unknown> {
+): AsyncIterableIterator<Uint8Array<ArrayBufferLike>> {
     const reader = stream.getReader();
-    try {
-        while (true) {
-            const { done, value } = await reader.read();
-            if (done) {
-                return;
-            }
-            yield value;
+    let finished = false;
+
+    const finish = async (): Promise<void> => {
+        if (finished) {
+            return;
         }
-    } finally {
+        finished = true;
         await reader.cancel().catch(() => {});
         reader.releaseLock();
-    }
+    };
+
+    return {
+        [Symbol.asyncIterator]() {
+            return this;
+        },
+        async next() {
+            if (finished) {
+                return { done: true, value: undefined };
+            }
+            try {
+                const { done, value } = await reader.read();
+                if (done) {
+                    finished = true;
+                    reader.releaseLock();
+                    return { done: true, value: undefined };
+                }
+                return { done: false, value };
+            } catch (error) {
+                await finish();
+                throw error;
+            }
+        },
+        async return() {
+            await finish();
+            return { done: true, value: undefined };
+        },
+    };
 }
