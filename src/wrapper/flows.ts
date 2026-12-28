@@ -107,8 +107,22 @@ export function pollDelayMs(headers: Headers, minIntervalSeconds: number): numbe
 
 /** @internal Indirection so tests can replace the wait between status checks. */
 export const pollTimer = {
-    sleep(ms: number): Promise<void> {
-        return new Promise((resolve) => setTimeout(resolve, ms));
+    sleep(ms: number, signal?: AbortSignal): Promise<void> {
+        return new Promise((resolve, reject) => {
+            if (signal?.aborted) {
+                reject(signal.reason);
+                return;
+            }
+            const timer = setTimeout(() => {
+                signal?.removeEventListener("abort", onAbort);
+                resolve();
+            }, ms);
+            const onAbort = () => {
+                clearTimeout(timer);
+                reject(signal?.reason);
+            };
+            signal?.addEventListener("abort", onAbort, { once: true });
+        });
     },
 };
 
@@ -146,6 +160,7 @@ async function waitUntilTerminal<T extends { id: string; status: string }>(args:
     waitTimeoutInSeconds: number | undefined;
     minPollIntervalInSeconds: number;
     templateId?: string;
+    abortSignal?: AbortSignal;
 }): Promise<T> {
     const id = args.first.data.id;
     let response: { status: string } = args.first.data;
@@ -164,7 +179,9 @@ async function waitUntilTerminal<T extends { id: string; status: string }>(args:
             }
             delay = Math.min(delay, remaining);
         }
-        await pollTimer.sleep(delay);
+        // The caller's abortSignal covers the create and status requests; it must
+        // also cut short the wait between them, which can be a long Retry-After.
+        await pollTimer.sleep(delay, args.abortSignal);
         const next = await args.get(id).withRawResponse();
         response = next.data;
         headers = next.rawResponse.headers;
@@ -202,6 +219,7 @@ async function createGenerationAndWait<Request>(
         startedAt,
         waitTimeoutInSeconds,
         minPollIntervalInSeconds,
+        abortSignal: requestOptions.abortSignal,
     });
     return generation as TerminalMediaGenerationResponse;
 }
@@ -284,6 +302,7 @@ export class FlowsTemplateRunsClient extends GeneratedRunsClient {
             waitTimeoutInSeconds,
             minPollIntervalInSeconds,
             templateId,
+            abortSignal: requestOptions.abortSignal,
         });
     }
 }
