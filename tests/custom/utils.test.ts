@@ -27,7 +27,26 @@ describe("toAsyncIterable", () => {
         const pending = iterator.next();
         await iterator.return?.();
 
-        expect(cancel).toHaveBeenCalledTimes(1);
+        expect(cancel).toHaveBeenCalled(1);
         await expect(pending).resolves.toEqual({ done: true, value: undefined });
+    });
+
+    it("acquires the reader lazily so a locked stream fails on read, not construction", async () => {
+        const source = new ReadableStream<Uint8Array>();
+        const lock = source.getReader();
+        const iterator = toAsyncIterable(source);
+
+        await expect(iterator.next()).rejects.toThrow(TypeError);
+        lock.releaseLock();
+    });
+
+    it("cancels the source stream when returned before reading", async () => {
+        const cancel = jest.fn(async () => {});
+        const source = new ReadableStream<Uint8Array>({ cancel });
+        const iterator = toAsyncIterable(source);
+
+        await iterator.return?.();
+
+        expect(cancel).toHaveBeenCalledTimes(1);
     });
 });

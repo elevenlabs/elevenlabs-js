@@ -32,7 +32,7 @@ export async function pipeAudio(audio: AsyncIterable<Uint8Array>, stdin: NodeJS.
             }
         },
         async return() {
-            await iterator.return?.();
+            await iterator.return();
             return { done: true, value: undefined };
         },
     };
@@ -49,16 +49,31 @@ export async function pipeAudio(audio: AsyncIterable<Uint8Array>, stdin: NodeJS.
 export function toAsyncIterable(
     stream: ReadableStream<Uint8Array>,
 ): AsyncIterableIterator<Uint8Array<ArrayBufferLike>> {
-    const reader = stream.getReader();
+    let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
     let finished = false;
+
+    // Lock the stream lazily on the first read so constructing the iterator cannot throw
+    // (for example when the stream is already locked).
+    const getReader = (): ReadableStreamDefaultReader<Uint8Array> => {
+        if (!reader) {
+            reader = stream.getReader();
+        }
+        return reader;
+    };
 
     const finish = async (): Promise<void> => {
         if (finished) {
             return;
         }
         finished = true;
-        await reader.cancel().catch(() => {});
-        reader.releaseLock();
+        const activeReader = reader;
+        if (!activeReader) {
+            // Never locked the stream (reader is acquired lazily), so cancel the source directly.
+            await stream.cancel().catch(() => {});
+            return;
+        }
+        await activeReader.cancel().catch(() => {});
+        activeReader.releaseLock();
     };
 
     return {
@@ -70,10 +85,11 @@ export function toAsyncIterable(
                 return { done: true, value: undefined };
             }
             try {
-                const { done, value } = await reader.read();
+                const activeReader = getReader();
+                const { done, value } = await activeReader.read();
                 if (done) {
                     finished = true;
-                    reader.releaseLock();
+                    activeReader.releaseLock();
                     return { done: true, value: undefined };
                 }
                 return { done: false, value };
