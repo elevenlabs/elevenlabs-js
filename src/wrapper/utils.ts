@@ -32,7 +32,7 @@ export async function pipeAudio(audio: AsyncIterable<Uint8Array>, stdin: NodeJS.
             }
         },
         async return() {
-            await iterator.return();
+            await iterator.return?.();
             return { done: true, value: undefined };
         },
     };
