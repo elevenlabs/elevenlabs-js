@@ -191,6 +191,30 @@ describe("flows createAndWait", () => {
         expect(sleeps).toEqual([5000]);
     });
 
+    it("aborting cuts short the wait between status checks", async () => {
+        // Use the real timer: with a mocked sleep this would pass even if the
+        // abortSignal never reached the wait.
+        jest.restoreAllMocks();
+        const { client, seen } = makeClient([
+            { body: { id: "gen_1", status: "pending" }, headers: { "Retry-After": "30" } },
+            { body: COMPLETED_IMAGE },
+        ]);
+        const controller = new AbortController();
+
+        const waiting = client.flows.image.createAndWait(
+            { modelId: "bytedance-seedream-5-lite", prompt: "a corgi" },
+            { abortSignal: controller.signal },
+        );
+        // Let the create call finish and the 30s poll wait begin.
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        controller.abort();
+
+        const error = await waiting.catch((e: unknown) => e);
+        expect((error as Error).name).toBe("AbortError");
+        // No status check runs after the abort.
+        expect(seen).toHaveLength(1);
+    });
+
     it("carries templateId on a template run timeout", async () => {
         const { client } = makeClient([{ body: run("pending") }]);
 
