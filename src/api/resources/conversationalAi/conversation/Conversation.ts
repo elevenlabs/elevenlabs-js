@@ -61,6 +61,7 @@ export class Conversation extends EventEmitter {
 
     // Internal state
     private ws?: WebSocketInterface;
+    private fetchingSignedUrl: boolean = false;
     private shouldStop: boolean = false;
     private socketError?: Error;
     private conversationId?: string;
@@ -103,14 +104,32 @@ export class Conversation extends EventEmitter {
     /**
      * Starts the conversation session.
      *
-     * Will run until `endSession` is called.
+     * Will run until `endSession` is called. A conversation runs one session: once that has ended,
+     * or its connection has failed, create a new `Conversation` to start another.
+     *
+     * Rejects if the session has already started or ended, or if `endSession` is called while the
+     * signed URL is being fetched.
      */
     public async startSession(): Promise<void> {
-        if (this.ws) {
+        if (this.shouldStop) {
+            throw new Error("Session already ended; create a new Conversation to start another one");
+        }
+        // `ws` is only set once the signed URL has arrived, so on its own it lets a second start through.
+        if (this.ws || this.fetchingSignedUrl) {
             throw new Error("Session already started");
         }
 
-        const wsUrl = this.requiresAuth ? await this._getSignedUrl() : this._getWssUrl();
+        let wsUrl: string;
+        this.fetchingSignedUrl = true;
+        try {
+            wsUrl = this.requiresAuth ? await this._getSignedUrl() : this._getWssUrl();
+        } finally {
+            this.fetchingSignedUrl = false;
+        }
+        // endSession() had no socket to close while the signed URL was being fetched.
+        if (this.shouldStop) {
+            throw new Error("Session ended before it was connected");
+        }
 
         return new Promise((resolve, reject) => {
             this.ws = this.webSocketFactory.create(wsUrl, {
