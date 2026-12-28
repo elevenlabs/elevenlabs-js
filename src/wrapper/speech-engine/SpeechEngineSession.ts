@@ -1,5 +1,6 @@
 import { EventEmitter } from "node:events";
 import WebSocket from "ws";
+import { emitSafeError } from "../emitSafeError";
 import {
     isAbortError,
     type IncomingMessage,
@@ -124,7 +125,11 @@ export class SpeechEngineSession {
             this.log(`starting streamed response, event_id=${this.currentEventId}`);
             return this.streamResponse(response).catch((err) => {
                 if (isAbortError(err)) return;
-                this.emitError(err instanceof Error ? err : new Error(String(err)));
+                emitSafeError(
+                    this.emitter,
+                    "error",
+                    err instanceof Error ? err : new Error(String(err)),
+                );
             });
         }
     }
@@ -159,28 +164,17 @@ export class SpeechEngineSession {
     // Internals
     // -----------------------------------------------------------------------
 
-    /**
-     * Emits the "error" event when a listener is attached. An unhandled
-     * "error" event on a plain EventEmitter throws and would take down the
-     * whole process (including every other live session), so the error is
-     * logged instead when nobody is listening, mirroring
-     * RealtimeConnection.fail().
-     */
-    private emitError(err: Error): void {
-        if (this.emitter.listenerCount("error") > 0) {
-            this.emitter.emit("error", err);
-        } else {
-            console.error(err);
-        }
-    }
-
     private setupWebSocket(): void {
         this.ws.on("message", (data: WebSocket.Data) => {
             try {
                 const msg = JSON.parse(data.toString()) as IncomingMessage;
                 this.handleMessage(msg);
             } catch (err) {
-                this.emitError(err instanceof Error ? err : new Error(String(err)));
+                emitSafeError(
+                    this.emitter,
+                    "error",
+                    err instanceof Error ? err : new Error(String(err)),
+                );
             }
         });
 
@@ -192,7 +186,7 @@ export class SpeechEngineSession {
         });
 
         this.ws.on("error", (err: Error) => {
-            this.emitError(err);
+            emitSafeError(this.emitter, "error", err);
         });
     }
 
@@ -241,7 +235,7 @@ export class SpeechEngineSession {
             }
 
             case "error": {
-                this.emitError(new Error(msg.message));
+                emitSafeError(this.emitter, "error", new Error(msg.message));
                 break;
             }
 
