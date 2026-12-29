@@ -99,6 +99,8 @@ jest.mock("node:child_process", () => {
                 stderr: new PassThrough(),
                 kill: () => true,
             });
+            // Like a real child process, "close" follows once its output has been read to the end.
+            process.stdout.on("end", () => process.emit("close", 0, null));
             mockFfmpeg.push(process);
             return process;
         },
@@ -1443,6 +1445,88 @@ describe("ScribeRealtime session resume", () => {
             "xi-resume-token": "token-1",
             "xi-resume-last-segment-index": "-1",
         });
+    });
+
+    it("still reports the connection as open while it reconnects, so URL audio is held, not dropped", async () => {
+        const scribe = new ScribeRealtime({ apiKey: "test_api_key" });
+        const connection = await scribe.connect({ ...options, sessionResume: true });
+        connections.push(connection);
+        const first = mockSockets[0];
+        expect(connection.isOpen()).toBe(false); // first socket still connecting: send() would throw
+        first.open();
+        expect(connection.isOpen()).toBe(true);
+        first.deliver(started("s1", "token-1"));
+
+        first.drop();
+        expect(connection.isOpen()).toBe(true);
+        expect(() => connection.send({ audioBase64: pcm(0, 0.1) })).not.toThrow();
+        await until(() => mockSockets.length === 2, 3000);
+        expect(connection.isOpen()).toBe(true);
+
+        connection.close();
+        expect(connection.isOpen()).toBe(false);
+    });
+
+    it("holds the final commit of a URL stream that ends just as the connection drops", async () => {
+        mockFfmpeg.length = 0;
+        const scribe = new ScribeRealtime({ apiKey: "test_api_key" });
+        const connection = await scribe.connect({
+            modelId: "scribe_v2_realtime",
+            url: "https://example.com/stream.mp3",
+            sessionResume: true,
+        });
+        connections.push(connection);
+        const closes: unknown[] = [];
+        connection.on(RealtimeEvents.CLOSE, () => closes.push(true));
+        const first = mockSockets[0];
+        first.open();
+        await until(() => mockFfmpeg.length === 1);
+        first.deliver(started("s1", "token-1"));
+        mockFfmpeg[0].stdout.write(Buffer.from(pcm(0, 0.5), "base64"));
+        await until(() => first.sent.length === 1);
+
+        // ffmpeg finishes while the socket is down: its last chunk and the final commit must be held.
+        first.drop();
+        mockFfmpeg[0].stdout.emit("data", Buffer.from(pcm(0.5 * RATE, 0.5), "base64"));
+        mockFfmpeg[0].emit("close", 0, null);
+        expect(closes).toEqual([]);
+
+        await until(() => mockSockets.length === 2, 3000);
+        const second = mockSockets[1];
+        second.open();
+        second.deliver(resumed(0, "token-2", null));
+        await until(() => closes.length === 1);
+
+        const sent = second.sent.filter((m) => m.message_type === "input_audio_chunk");
+        // The uncommitted first half second is resent, then the held last half second: nothing lost.
+        expect(samplesOf(sent).length).toBe(RATE * 2);
+        expect(sent.at(-1)?.commit).toBe(true);
+    });
+
+    it("does not resume a URL stream whose ffmpeg failed while reconnecting", async () => {
+        mockFfmpeg.length = 0;
+        const errors: unknown[] = [];
+        const scribe = new ScribeRealtime({ apiKey: "test_api_key" });
+        const connection = await scribe.connect({
+            modelId: "scribe_v2_realtime",
+            url: "https://example.com/stream.mp3",
+            sessionResume: true,
+        });
+        connections.push(connection);
+        connection.on(RealtimeEvents.ERROR, (error) => errors.push(error));
+        const closes: unknown[] = [];
+        connection.on(RealtimeEvents.CLOSE, () => closes.push(true));
+        const first = mockSockets[0];
+        first.open();
+        await until(() => mockFfmpeg.length === 1);
+        first.deliver(started("s1", "token-1"));
+        first.drop();
+
+        mockFfmpeg[0].emit("close", 1, null);
+
+        expect(errors).toHaveLength(1);
+        expect(String((errors[0] as Error).message)).toContain("ffmpeg exited with code 1");
+        await until(() => closes.length === 1);
     });
 
     it("pauses a URL stream while reconnecting and closes after its final commit goes out", async () => {
