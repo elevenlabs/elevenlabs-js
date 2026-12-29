@@ -234,6 +234,145 @@ describe("Conversation initiation client data", () => {
     });
 });
 
+describe("Conversation session start", () => {
+    function createConversation() {
+        const requests: { resolve: () => void; reject: (error: Error) => void }[] = [];
+        const sockets: FakeSocket[] = [];
+        const audio = new FakeAudio();
+        const webSocketFactory = {
+            create: () => {
+                const socket = new FakeSocket();
+                sockets.push(socket);
+                return socket;
+            },
+        };
+        const conversation = new Conversation({
+            client: new ElevenLabsClient({ apiKey: "test" }),
+            conversationClient: {
+                conversationalAi: {
+                    conversations: {
+                        getSignedUrl: () =>
+                            new Promise((resolve, reject) => {
+                                requests.push({
+                                    resolve: () => resolve({ signedUrl: "wss://example.test/convai?token=t" }),
+                                    reject,
+                                });
+                            }),
+                    },
+                },
+            },
+            webSocketFactory,
+            agentId: "agent_1",
+            requiresAuth: true,
+            audioInterface: audio,
+        });
+        const audioStart = jest.spyOn(audio, "start");
+        const sessionStarted = jest.fn();
+        conversation.on("session_started", sessionStarted);
+        return { conversation, requests, sockets, webSocketFactory, audioStart, sessionStarted };
+    }
+
+    async function openSession({ conversation, requests, sockets }: ReturnType<typeof createConversation>) {
+        const started = conversation.startSession();
+        requests[requests.length - 1].resolve();
+        await new Promise(setImmediate);
+        sockets[sockets.length - 1].emit("open");
+        await started;
+    }
+
+    it("does not connect when endSession is called during the signed URL request", async () => {
+        const { conversation, requests, sockets } = createConversation();
+
+        const rejected = expect(conversation.startSession()).rejects.toThrow("Session ended before it was connected");
+        conversation.endSession();
+        requests[0].resolve();
+        await new Promise(setImmediate);
+
+        expect(sockets).toHaveLength(0);
+        await rejected;
+    });
+
+    it("opens one session when startSession is called again during the signed URL request", async () => {
+        const { conversation, requests, sockets, audioStart, sessionStarted } = createConversation();
+
+        const first = conversation.startSession();
+        const rejected = expect(conversation.startSession()).rejects.toThrow("Session already started");
+        for (const request of requests) {
+            request.resolve();
+        }
+        await new Promise(setImmediate);
+
+        expect(sockets).toHaveLength(1);
+        await rejected;
+        sockets[0].emit("open");
+        await first;
+        await expect(conversation.startSession()).rejects.toThrow("Session already started");
+        expect(audioStart).toHaveBeenCalledTimes(1);
+        expect(sessionStarted).toHaveBeenCalledTimes(1);
+    });
+
+    it.each<[string, (session: ReturnType<typeof createConversation>) => void]>([
+        ["the signed URL request fails", ({ requests }) => requests[0].reject(new Error("no session"))],
+        [
+            "creating the socket throws",
+            ({ requests, webSocketFactory }) => {
+                jest.spyOn(webSocketFactory, "create").mockImplementationOnce(() => {
+                    throw new Error("no session");
+                });
+                requests[0].resolve();
+            },
+        ],
+    ])("can be started again after %s", async (_name, fail) => {
+        const session = createConversation();
+
+        const failed = expect(session.conversation.startSession()).rejects.toThrow("no session");
+        fail(session);
+        await failed;
+        await openSession(session);
+
+        expect(session.sessionStarted).toHaveBeenCalledTimes(1);
+    });
+
+    it.each<[string, (session: ReturnType<typeof createConversation>) => Promise<void> | void]>([
+        [
+            "endSession",
+            async (session) => {
+                await openSession(session);
+                session.conversation.endSession();
+            },
+        ],
+        [
+            "a server close",
+            async (session) => {
+                await openSession(session);
+                session.sockets[0].serverClose(1000, "");
+            },
+        ],
+        [
+            "a failed connection",
+            async ({ conversation, requests, sockets }) => {
+                conversation.on("error", () => {});
+                const failed = expect(conversation.startSession()).rejects.toThrow("ECONNREFUSED");
+                requests[0].resolve();
+                await new Promise(setImmediate);
+                sockets[0].emit("error", new Error("connect ECONNREFUSED"));
+                sockets[0].serverClose(1006, "");
+                await failed;
+            },
+        ],
+        ["endSession before any start", ({ conversation }) => conversation.endSession()],
+    ])("cannot be started after %s", async (_name, end) => {
+        const session = createConversation();
+        await end(session);
+        const requestsBefore = session.requests.length;
+
+        const rejected = expect(session.conversation.startSession()).rejects.toThrow("Session already ended");
+
+        expect(session.requests).toHaveLength(requestsBefore);
+        await rejected;
+    });
+});
+
 describe("Conversation URL", () => {
     function connect(options: { requiresAuth: boolean; signedUrl?: string }): jest.Mock {
         const create = jest.fn((_url: string) => new FakeSocket());
